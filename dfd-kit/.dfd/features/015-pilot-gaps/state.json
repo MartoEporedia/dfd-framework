@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "015-pilot-gaps",
+  "title": "Ondata 3: lacune emerse dal pilota reale della 0.3.0",
+  "domain": "dfd-kit",
+  "kind": "feature",
+  "scope": "CLI e skill di dfd-kit: registrazione della CI, messaggi su evidenze invalidate, avvisi sui file non dichiarati, piano per criteri di misura, suite_entrypoints e lockfile, data dell'epic, conferma della Fase 0, default del lifecycle, controllo dei no-go prima del codice",
+  "phase": "design",
+  "created_at": "2026-11-19T14:03:38.028475Z",
+  "risk": "high",
+  "route": "full-complete",
+  "assessment_hash": "1cf3d943b2f51c4b170e700f7f41d8ab16fdd6424aca223090093c175f11706b",
+  "decisions": [],
+  "selective_review": true
+}
