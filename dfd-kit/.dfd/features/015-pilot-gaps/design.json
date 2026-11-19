@@ -10,8 +10,8 @@
   ],
   "epic": {
     "reference": "Richiesta del manutentore in chat il 2026-11-19 ('si' alla proposta di specificare le dieci lacune del pilota su martoranamarco-site)",
-    "approved_by": "",
-    "approved_at": ""
+    "approved_by": "Marco Martorana",
+    "approved_at": "2026-11-19T14:07:29Z"
   },
   "criteria": [
     {
@@ -41,7 +41,7 @@
     {
       "id": "SEC-03",
       "applicability": "applicable",
-      "implementation": "--kind ci non attesta run senza eseguirli; conferma della Fase 0 come decisione umana dichiarata, se scelta.",
+      "implementation": "--kind ci non attesta run senza eseguirli; la conferma della Fase 0 è una decisione umana dichiarata (dfd decide --stage setup); regression false richiede una motivazione visibile in review.",
       "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
     },
     {
@@ -85,11 +85,7 @@
       "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
     }
   ],
-  "test_plan": "Un red/green per ogni lacuna implementata nella CLI (G1 exec --kind ci, G2 messaggi, G3 avviso riassuntivo, G6 lockfile nel fingerprint, G7 data dell'epic, G9 avviso lifecycle; G8 e G4 secondo le risposte); mutanti su --kind ci, fingerprint con lockfile e gate della Fase 0; suite completa e CI; ripetizione sul pilota martoranamarco-site.",
+  "test_plan": "Un red/green per ogni lacuna implementata nella CLI (G1 exec --kind ci, G2 messaggi, G3 avviso riassuntivo, G6 lockfile nel fingerprint, G7 data dell'epic, G9 avviso lifecycle, G8 stage setup di decide, G4 task con regression false); mutanti su --kind ci, fingerprint con lockfile e gate della Fase 0; suite completa e CI; ripetizione sul pilota martoranamarco-site.",
   "guardrails": "Nessun gate più permissivo senza test sul caso disonesto; nessuna rete nella CLI; compatibilità dei progetti esistenti con migrazioni annunciate.",
-  "open_questions": [
-    "Q1 ambito: (a) pacchetti A, B e C insieme; (b) solo A e B; (c) solo A",
-    "Q2 Fase 0 confermata da una persona: (a) stage setup di dfd decide; (b) solo avviso; (c) nessun cambiamento",
-    "Q3 criteri di sola misura: (a) task con regression false e motivazione; (b) solo istruzioni nella skill dfd-plan; (c) rimandare"
-  ]
+  "open_questions": []
 }

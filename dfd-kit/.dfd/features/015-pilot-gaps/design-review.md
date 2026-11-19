@@ -1,11 +1,9 @@
 # DFD design review
 
-Gate: blocked
+Gate: awaiting-human-review
 
 ## Structural checks
 
-- Missing epic reference and approval.
-- Invalid epic approval date: use ISO 8601 with timezone, not in the future.
-- Design questions still open.
+No structural gaps found. Semantic review by the responsible person is required.
 
 Checks do not prove design quality or confer human approvals.

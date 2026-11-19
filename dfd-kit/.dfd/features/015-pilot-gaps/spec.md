@@ -32,7 +32,7 @@
 
 - Riferimento all'assessment: [risk.md](risk.md).
 - Rischio e percorso light/full: reliability high (gate e invalidazioni), architecture, business e security medium → full.
-- Motivazioni e dati ancora mancanti: l'ambito dipende dalle risposte in §7.
+- Motivazioni e dati ancora mancanti: nessuno; ambito fissato dalle risposte in §7.
 
 ## 3. Comportamenti e contratti
 
@@ -49,13 +49,13 @@ Le dieci lacune, raggruppate in pacchetti. Per ognuna: cosa è successo nel pilo
 
 5. **G7 – Data dell'epic.** Alla risposta "data di oggi" l'agente ha dovuto inventare un orario. Proposta: `epic.approved_at` accetta anche `YYYY-MM-DD` (inteso come la giornata intera, valido se non futuro).
 6. **G9 – Lifecycle di default silenzioso.** Senza `lifecycle.json` la CLI applicava "CI richiesta" e `setup` rispondeva `ready` senza dirlo. Proposta: `setup` aggiunge un avviso che nomina il default applicato e il file da creare.
-7. **G8 – Fase 0 senza conferma umana.** DoD, guardrail e processo scritti dall'agente diventavano `ready` senza conferma. Proposta e alternative in §7 (Q2).
+7. **G8 – Fase 0 senza conferma umana.** DoD, guardrail e processo scritti dall'agente diventavano `ready` senza conferma. Scelta (Q2a): nuovo stage `setup` di `dfd decide --stage setup --domain <dominio>`. `dfd setup` risponde `awaiting-human-review` quando i controlli strutturali passano ma manca una conferma attuale; la conferma salva un'impronta di DoD, catalogo, guardrail, processo e `lifecycle.json`, e un cambiamento successivo la rende `stale-review`. `review-design` richiede la Fase 0 confermata. I domini che oggi risultano `ready` senza conferma restano utilizzabili: la conferma diventa obbligatoria solo per i domini inizializzati con la nuova versione, segnati da un campo in `config.json`; per gli altri `setup` aggiunge un avviso che invita a confermare.
 
 ### Pacchetto C – Skill e processo
 
 8. **G5 – Workflow CI tra i `suite_entrypoints`.** Aggiungere un passo CI previsto dal design approvato rende la review `stale-review`. È il comportamento voluto (lo script della suite fa parte del design). Proposta: `dfd-specify` e `dfd-plan` dicono di completare il workflow prima della review o di mettere in conto la riconferma; nessun cambiamento alla CLI.
 9. **G10 – No-go controllati dopo il codice.** Nel pilota una dipendenza non dichiarata è emersa solo dopo averla usata. Proposta: `dfd-implement` chiede di confrontare ogni task con i no-go e le dipendenze dichiarate prima di scrivere codice e di fermarsi se serve una deroga.
-10. **G4 – Piano per criteri di sola misura.** Il piano generato chiede red e green per ogni criterio, anche per quelli verificati da misure prima e dopo; l'agente ha raggruppato i task a mano. Proposta e alternative in §7 (Q3).
+10. **G4 – Piano per criteri di sola misura.** Il piano generato chiede red e green per ogni criterio, anche per quelli verificati da misure prima e dopo; l'agente ha raggruppato i task a mano. Scelta (Q3a): un task di `plan.json` può dichiarare `"regression": false` con `"regression_justification"` non vuota. Per quel task `verify` richiede green e suite ma non red; la motivazione entra nell'hash del piano e compare in `development-review.md` e nella review di release. Un task senza motivazione, o con `regression: false` su un criterio la cui verifica nel design dice red/green, resta un errore strutturale.
 
 ### Errori, stati non previsti e recupero
 
@@ -72,7 +72,7 @@ Le dieci lacune, raggruppate in pacchetti. Per ognuna: cosa è successo nel pilo
 
 ### Compatibilità e migrazioni
 
-Nessuna migrazione obbligatoria salvo quanto deciso per G8 (Q2). Il cambio di fingerprint di G6 rende `stale-review` le feature con lockfile: va scritto nel CHANGELOG con l'istruzione di riconferma.
+Nessuna migrazione obbligatoria: G8 è obbligatorio solo per i domini inizializzati con la nuova versione. Il cambio di fingerprint di G6 rende `stale-review` le feature con lockfile: va scritto nel CHANGELOG con l'istruzione di riconferma.
 
 ## 4. Allineamento alla DoD del dominio
 
@@ -99,29 +99,23 @@ Nessuna migrazione obbligatoria salvo quanto deciso per G8 (Q2). Il cambio di fi
 
 ## 6. Test e validazione prevista
 
-- Test funzionali: un red/green per ogni lacuna implementata nella CLI (G1, G2, G3, G6, G7, G9 e, se scelte, G8 e G4).
+- Test funzionali: un red/green per ogni lacuna implementata nella CLI (G1, G2, G3, G4, G6, G7, G8, G9).
 - Test non funzionali: mutanti mirati su `--kind ci`, sul calcolo del fingerprint con lockfile e sul gate della Fase 0.
 - Verifiche manuali: lettura delle skill aggiornate nelle due lingue.
 - Validazione: ripetere sul pilota (martoranamarco-site) la registrazione della CI e lo `status` con la nuova CLI; release `v0.4.0` (G6 ed eventualmente G8 cambiano gate esistenti).
 
 ## 7. Domande aperte e review
 
-- Q1 Ambito di questa feature:
-  - (a, raccomandata) pacchetti A, B e C insieme, con G8 e G4 secondo Q2 e Q3;
-  - (b) solo A e B ora; C (skill) in una feature light successiva;
-  - (c) solo A (evidenze e CI).
-- Q2 Fase 0 confermata da una persona (G8):
-  - (a, raccomandata) nuovo stage `setup` di `dfd decide`: `setup` resta `awaiting-human-review` finché il manutentore non conferma, e la review di design lo richiede; i domini già `ready` sono considerati confermati (nessuna migrazione);
-  - (b) solo un avviso in `setup` finché non c'è una conferma, senza blocco;
-  - (c) nessun cambiamento: la conferma resta una domanda della prima feature, come nel pilota.
-- Q3 Criteri di sola misura (G4):
-  - (a, raccomandata) un task può dichiarare `"regression": false` con una motivazione: richiede green e suite, non red; la motivazione entra nel fingerprint del piano e compare nella review di release;
-  - (b) solo istruzioni nella skill `dfd-plan` (raggruppare i task, misure prima/dopo come green), senza cambiare la CLI;
-  - (c) rimandare.
+- Punti bloccanti da chiarire: nessuno. Scelte del manutentore (2026-11-19, in risposta a domande con opzioni):
+  - Q1: "A, B e C insieme";
+  - Q2: "Conferma con dfd decide" (G8, stage `setup`);
+  - Q3: "Task senza red, motivato" (G4, `regression: false`);
+  - richiesta approvata: "Sì, approvata da me oggi".
 - Condizioni e responsabili: nessuna finora.
 - Riferimento alla review e alla decisione umana: `design-review.md`, decisione del manutentore.
 
 ## 8. Revisioni
 
 - 2026-11-19: prima bozza dalle lacune del pilota.
+- 2026-11-19: scelte del manutentore Q1a, Q2a, Q3a; richiesta approvata.
 - Criteri aggiunti durante lo sviluppo: nessuno finora.
