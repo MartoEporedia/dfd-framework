@@ -1,0 +1,26 @@
+$ cargo test --locked --offline --test workflow lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint
+# executed_at: 2026-12-05T08:15:07.075492Z
+
+running 1 test
+test lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint ... FAILED
+
+failures:
+
+---- lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint stdout ----
+
+thread 'lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint' (20716329) panicked at tests/workflow.rs:3000:5:
+assertion `left == right` failed
+  left: String("approved")
+ right: "stale-review"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.89s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "owner": "manutentore del repository",
+  "objective": "Eliminare gli attriti emersi dal pilota reale della 0.3.0 che spingono l'agente a scorciatoie (CI scritta a mano, red artificiali, avvisi ignorati, decisioni prese al posto del manutentore), senza indebolire nessun gate.",
+  "business_metrics": [
+    "Ripetendo il percorso del pilota nessun campo di evidence.json va scritto a mano",
+    "Nessun red artificiale per criteri di sola misura",
+    "Avvisi sui file non dichiarati in una riga riassuntiva",
+    "Suite, mutanti nuovi e CI verdi"
+  ],
+  "epic": {
+    "reference": "Richiesta del manutentore in chat il 2026-11-19 ('si' alla proposta di specificare le dieci lacune del pilota su martoranamarco-site)",
+    "approved_by": "Marco Martorana",
+    "approved_at": "2026-11-19T14:07:29Z"
+  },
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "applicability": "applicable",
+      "implementation": "Messaggi distinti per green/red, avviso riassuntivo sui file non dichiarati, avviso sul lifecycle di default.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "OBS-02",
+      "applicability": "applicable",
+      "implementation": "Check ci con log e snapshot reali tramite dfd exec --kind ci.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SEC-01",
+      "applicability": "applicable",
+      "implementation": "Lockfile letto solo accanto al manifest dichiarato, dentro il progetto.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SEC-02",
+      "applicability": "applicable",
+      "implementation": "Nessuna riscrittura di file del progetto.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SEC-03",
+      "applicability": "applicable",
+      "implementation": "--kind ci non attesta run senza eseguirli; la conferma della Fase 0 è una decisione umana dichiarata (dfd decide --stage setup); regression false richiede una motivazione visibile in review.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SLO-01",
+      "applicability": "applicable",
+      "implementation": "Campi nuovi opzionali; cambio di fingerprint con lockfile annunciato nel CHANGELOG.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SLO-02",
+      "applicability": "applicable",
+      "implementation": "Suite, doctor, traduzioni, mutanti e CI verdi.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SLO-03",
+      "applicability": "excluded",
+      "justification": "Scritture atomiche e lock invariati."
+    },
+    {
+      "id": "COST-01",
+      "applicability": "excluded",
+      "justification": "Binario offline invariato; nessuna rete nella CLI."
+    },
+    {
+      "id": "COST-02",
+      "applicability": "applicable",
+      "implementation": "Mutanti solo sui gate toccati.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "UX-01",
+      "applicability": "applicable",
+      "implementation": "Contratto e skill descrivono i nuovi comportamenti in EN e IT.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "UX-02",
+      "applicability": "applicable",
+      "implementation": "Skill aggiornate in tutti gli adapter.",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    }
+  ],
+  "test_plan": "Un red/green per ogni lacuna implementata nella CLI (G1 exec --kind ci, G2 messaggi, G3 avviso riassuntivo, G6 lockfile nel fingerprint, G7 data dell'epic, G9 avviso lifecycle, G8 stage setup di decide, G4 task con regression false); mutanti su --kind ci, fingerprint con lockfile e gate della Fase 0; suite completa e CI; ripetizione sul pilota martoranamarco-site. Casi disonesti obbligatori: ci con comando che esce 0 senza run (documentato come esito del comando del progetto), regression false su criterio che nel design non lo dichiara, data dell'epic futura (anche solo giorno).",
+  "guardrails": "Nessun gate più permissivo senza test sul caso disonesto; nessuna rete nella CLI; compatibilità dei progetti esistenti con migrazioni annunciate.",
+  "open_questions": []
+}

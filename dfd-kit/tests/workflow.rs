@@ -89,6 +89,33 @@ impl Project {
         self.run(&["assess", id], 0);
     }
     fn ready(&self) {
+        self.ready_unconfirmed();
+        self.confirm_setup();
+    }
+    /// Human confirmation of Phase 0 (feature 015, G8), required for domains
+    /// initialized with this version.
+    fn confirm_setup(&self) {
+        self.run(
+            &[
+                "decide",
+                "--stage",
+                "setup",
+                "--domain",
+                "checkout",
+                "--decision",
+                "approved",
+                "--reviewer",
+                "TL",
+                "--role",
+                "tech-lead",
+                "--note",
+                "DoD, guardrail e processo rivisti",
+                "--human-confirmed",
+            ],
+            0,
+        );
+    }
+    fn ready_unconfirmed(&self) {
         self.init();
         self.write(
             ".dfd/domains/checkout/guardrails.md",
@@ -117,6 +144,10 @@ impl Project {
         }));
     }
     fn approve(&self) {
+        // Domain files changed since the Phase 0 confirmation are reviewed again first.
+        if self.run(&["setup", "--domain", "checkout"], 0)["gate"] != "ready" {
+            self.confirm_setup();
+        }
         self.run(
             &[
                 "decide",
@@ -313,6 +344,8 @@ fn changes_criteria_require_coverage_or_justified_exclusion() {
     let mut catalog = p.read(".dfd/domains/checkout/criteria.json");
     catalog["criteria"][1]["scope"] = json!("changes");
     p.save(".dfd/domains/checkout/criteria.json", &catalog);
+    // The catalog is part of Phase 0: the change is confirmed before the design review.
+    p.confirm_setup();
     assert_eq!(
         p.run(&["review-design", "001-paypal"], 2)["gate"],
         "blocked"
@@ -524,6 +557,121 @@ fn date_with_offset_is_accepted_and_future_date_is_rejected() {
     design["epic"]["approved_at"] = json!("2999-01-01T00:00:00Z");
     p.save(".dfd/features/001-paypal/design.json", &design);
     p.run(&["review-design", "001-paypal"], 2);
+}
+
+#[test]
+fn epic_date_without_time_means_start_of_the_day_in_utc() {
+    // Feature 015, G7: told "today's date", the pilot agent had to invent a time.
+    let p = Project::new();
+    p.ready();
+    let set = |value: String| {
+        let mut design = p.read(".dfd/features/001-paypal/design.json");
+        design["epic"]["approved_at"] = json!(value);
+        p.save(".dfd/features/001-paypal/design.json", &design);
+    };
+    let today = Utc::now().date_naive();
+    set(today.format("%Y-%m-%d").to_string());
+    p.run(&["review-design", "001-paypal"], 0);
+    // Dishonest case: a future day is rejected like a future timestamp.
+    set((today + chrono::Days::new(1))
+        .format("%Y-%m-%d")
+        .to_string());
+    let review = p.run(&["review-design", "001-paypal"], 2);
+    assert!(
+        review["errors"].to_string().contains("YYYY-MM-DD"),
+        "{review}"
+    );
+    // Other formats stay invalid.
+    set(today.format("%d/%m/%Y").to_string());
+    p.run(&["review-design", "001-paypal"], 2);
+}
+
+#[test]
+fn setup_warns_when_the_default_lifecycle_applies() {
+    // Feature 015, G9: without lifecycle.json setup answered ready, silently requiring CI.
+    let p = Project::new();
+    p.ready();
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    let warnings = setup["warnings"].to_string();
+    assert!(
+        warnings.contains("lifecycle.json") && warnings.contains("CI"),
+        "{setup}"
+    );
+    p.save(
+        ".dfd/domains/checkout/lifecycle.json",
+        &json!({"schema_version":1,"mode":"release-preparation","ci_required":true,
+            "rationale":"CI richiesta prima della pre-release"}),
+    );
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["warnings"], json!([]), "{setup}");
+}
+
+#[test]
+fn phase_zero_needs_a_human_confirmation_on_new_domains() {
+    // Feature 015, G8: DoD, guardrails and process written by the agent became ready
+    // without anyone confirming them.
+    let p = Project::new();
+    p.ready_unconfirmed();
+    assert_eq!(
+        p.read(".dfd/config.json")["setup_review"],
+        json!(["checkout"])
+    );
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["gate"], "awaiting-human-review", "{setup}");
+    assert_eq!(setup["next"], "dfd-setup");
+    let review = p.run(&["review-design", "001-paypal"], 2);
+    assert!(
+        review["errors"].to_string().contains("--stage setup"),
+        "{review}"
+    );
+    // Dishonest uses record nothing: no human confirmation, or a feature id.
+    let decide = |extra: &[&str], code: i32| {
+        let mut args = vec!["decide", "--stage", "setup", "--decision", "approved"];
+        args.extend(["--reviewer", "TL", "--role", "tech-lead", "--note", "ok"]);
+        args.extend(extra);
+        p.run(&args, code)
+    };
+    decide(&["--domain", "checkout"], 2);
+    decide(
+        &["--domain", "checkout", "--human-confirmed", "001-paypal"],
+        1,
+    );
+    decide(&["--human-confirmed"], 1);
+    assert!(!p
+        .path(".dfd/domains/checkout/setup-decisions.json")
+        .exists());
+    p.confirm_setup();
+    assert_eq!(
+        p.run(&["setup", "--domain", "checkout"], 0)["gate"],
+        "ready"
+    );
+    p.run(&["review-design", "001-paypal"], 0);
+    // A Phase 0 change after the confirmation makes it stale and names the file.
+    p.write(
+        ".dfd/domains/checkout/dod.md",
+        "# DoD Checkout\nOBS-01: contare gli errori del nuovo flusso e allertare.\nSLO-01: baseline legacy da migliorare.\n",
+    );
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["gate"], "stale-review", "{setup}");
+    assert_eq!(
+        setup["changes"]["changed"],
+        json!([".dfd/domains/checkout/dod.md"])
+    );
+    p.run(&["review-design", "001-paypal"], 2);
+    p.confirm_setup();
+    p.run(&["review-design", "001-paypal"], 0);
+    // Domains initialized by earlier versions keep working, with a warning.
+    let mut config = p.read(".dfd/config.json");
+    config.as_object_mut().unwrap().remove("setup_review");
+    p.save(".dfd/config.json", &config);
+    fs::remove_file(p.path(".dfd/domains/checkout/setup-decisions.json")).unwrap();
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["gate"], "ready");
+    assert!(
+        setup["warnings"].to_string().contains("--stage setup"),
+        "{setup}"
+    );
+    p.run(&["review-design", "001-paypal"], 0);
 }
 
 #[test]
@@ -2972,6 +3120,53 @@ fn suite_entrypoints_bind_the_suite_script_to_the_design() {
     }
 }
 
+#[test]
+fn lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint() {
+    // Feature 015, G6: package-lock.json was outside the fingerprint, package.json inside.
+    let policy = |entrypoints: Value| {
+        json!({"schema_version":1,"mode":"release-preparation","ci_required":true,
+            "rationale":"Pilota con CI richiesta prima della pre-release","suite_entrypoints":entrypoints})
+    };
+    let p = Project::new();
+    p.ready();
+    p.write("package.json", "{\"scripts\":{\"test\":\"node --test\"}}\n");
+    p.write("package-lock.json", "{\"lockfileVersion\":3}\n");
+    p.write("web/Cargo.toml", "[package]\nname = \"web\"\n");
+    p.save(
+        ".dfd/domains/checkout/lifecycle.json",
+        &policy(json!(["package.json", "web/Cargo.toml"])),
+    );
+    p.run(&["setup", "--domain", "checkout"], 0);
+    p.approve();
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "approved");
+    // A changed lockfile next to a declared manifest makes the review stale.
+    p.write(
+        "package-lock.json",
+        "{\"lockfileVersion\":3,\"packages\":{}}\n",
+    );
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["gate"], "stale-review");
+    assert_eq!(status["changes"]["changed"], json!(["package-lock.json"]));
+    p.approve();
+    // No lockfile is not an error; one appearing later is a change of the design.
+    p.write("web/Cargo.lock", "version = 4\n");
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["gate"], "stale-review");
+    assert_eq!(status["changes"]["added"], json!(["web/Cargo.lock"]));
+    p.approve();
+    // Several lockfiles for one manifest all count.
+    p.write("yarn.lock", "# yarn\n");
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "stale-review");
+    p.approve();
+    // A symlinked lockfile is refused explicitly, never silently skipped.
+    #[cfg(unix)]
+    {
+        fs::remove_file(p.path("yarn.lock")).unwrap();
+        std::os::unix::fs::symlink(p.path("package-lock.json"), p.path("yarn.lock")).unwrap();
+        p.run(&["status", "001-paypal"], 1);
+    }
+}
+
 impl Project {
     fn sha(&self, path: &str) -> String {
         self.file_evidence(path)["sha256"]
@@ -3237,16 +3432,161 @@ fn dfd_exec_runs_and_records_red_green_and_suite() {
         ],
         1,
     );
-    p.run(
-        &["exec", "001-paypal", "--kind", "ci", "--", dfd, "--version"],
-        2,
-    );
     assert_eq!(
         p.read(".dfd/features/001-paypal/evidence.json")["checks"]
             .as_array()
             .unwrap()
             .len(),
         3
+    );
+}
+
+#[test]
+fn task_without_red_needs_a_design_declaration_and_a_justification() {
+    // Feature 015, G4: measure-only criteria forced artificial reds in the pilot.
+    let dfd = env!("CARGO_BIN_EXE_dfd");
+    let p = Project::new();
+    p.ready();
+    p.write("src/checkout.rs", "// Fixture di implementazione\n");
+    p.save(
+        ".dfd/domains/checkout/lifecycle.json",
+        &json!({"schema_version":1,
+        "mode":"release-preparation","ci_required":false,"rationale":"Suite locale nel pilota"}),
+    );
+    let set_regression = |value: Option<bool>| {
+        let mut design = p.read(".dfd/features/001-paypal/design.json");
+        match value {
+            Some(v) => design["criteria"][0]["regression"] = json!(v),
+            None => {
+                design["criteria"][0]
+                    .as_object_mut()
+                    .unwrap()
+                    .remove("regression");
+            }
+        }
+        p.save(".dfd/features/001-paypal/design.json", &design);
+        p.approve();
+    };
+    set_regression(Some(false));
+    p.run(&["plan", "001-paypal"], 0);
+    let set_task = |justification: &str| {
+        let mut plan = p.read(".dfd/features/001-paypal/plan.json");
+        plan["tasks"][0]["regression"] = json!(false);
+        plan["tasks"][0]["regression_justification"] = json!(justification);
+        p.save(".dfd/features/001-paypal/plan.json", &plan);
+        let status = p.run(&["status", "001-paypal"], 2);
+        let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+        evidence["plan_hash"] = status["development"]["plan_hash"].clone();
+        evidence["design_fingerprint"] = status["development"]["design_fingerprint"].clone();
+        evidence["files"] = json!([p.file_evidence("src/checkout.rs")]);
+        evidence["refactor_notes"] = json!("Nessun refactor necessario");
+        p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    };
+    set_task("Misura prima/dopo: nessun comportamento da far fallire");
+    for kind in ["green", "suite"] {
+        let mut args = vec!["exec", "001-paypal", "--kind", kind];
+        if kind == "green" {
+            args.extend(["--task", "task-1"]);
+        }
+        args.extend(["--", dfd, "--version"]);
+        p.run(&args, 0);
+    }
+    let verified = p.run(&["verify", "001-paypal"], 0);
+    assert_eq!(verified["development"]["gate"], "ready-for-pre-release");
+    let report =
+        fs::read_to_string(p.path(".dfd/features/001-paypal/development-review.md")).unwrap();
+    assert!(report.contains("Misura prima/dopo"), "{report}");
+    // An empty justification is a structural error.
+    set_task(" ");
+    let blocked = p.run(&["verify", "001-paypal"], 2);
+    assert!(
+        blocked["development"]["errors"]
+            .to_string()
+            .contains("task-1"),
+        "{blocked}"
+    );
+    // Dishonest case: the design does not declare the criterion without regression.
+    set_regression(None);
+    // The refreshed plan already reports the task as structurally invalid.
+    p.run(&["plan", "001-paypal", "--refresh"], 2);
+    set_task("Misura prima/dopo: nessun comportamento da far fallire");
+    let blocked = p.run(&["verify", "001-paypal"], 2);
+    let errors = blocked["development"]["errors"].to_string();
+    assert!(
+        errors.contains("task-1") && errors.contains("OBS-01"),
+        "{blocked}"
+    );
+}
+
+#[test]
+fn dfd_exec_records_ci_check_and_keeps_the_ci_gate() {
+    // Feature 015, G1: exec --kind ci runs the project's command (e.g. gh run watch) and
+    // records a ci check with log and snapshot; its exit code is the outcome.
+    let dfd = env!("CARGO_BIN_EXE_dfd");
+    let p = Project::new();
+    p.ready();
+    p.write("src/checkout.rs", "// Fixture di implementazione\n");
+    p.save(
+        ".dfd/domains/checkout/lifecycle.json",
+        &json!({"schema_version":1,"mode":"release-preparation",
+        "ci_required":true,"rationale":"CI richiesta prima della pre-release"}),
+    );
+    p.approve();
+    p.run(&["plan", "001-paypal"], 0);
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["files"] = json!([p.file_evidence("src/checkout.rs")]);
+    evidence["refactor_notes"] = json!("Nessun refactor necessario");
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    let exec = |kind: &str, task: Option<&str>, args: &[&str], code: i32| {
+        let mut argv = vec!["exec", "001-paypal", "--kind", kind];
+        if let Some(task) = task {
+            argv.extend(["--task", task]);
+        }
+        argv.push("--");
+        argv.push(dfd);
+        argv.extend(args);
+        p.run(&argv, code)
+    };
+    // Dishonest order: a CI run before the green does not satisfy the gate.
+    exec("ci", None, &["--version"], 0);
+    exec("red", Some("task-1"), &["no-such-command"], 0);
+    exec("green", Some("task-1"), &["--version"], 0);
+    exec("suite", None, &["--version"], 0);
+    let blocked = p.run(&["verify", "001-paypal"], 2);
+    assert!(
+        blocked["development"]["errors"]
+            .to_string()
+            .contains("task-1"),
+        "{blocked}"
+    );
+    // A failed CI run is recorded with its exit code and keeps the gate blocked.
+    let failed = exec("ci", None, &["no-such-command"], 0);
+    assert_eq!(failed["check"]["kind"], "ci");
+    assert_eq!(failed["check"]["exit_code"], 2);
+    assert_eq!(failed["check"]["recorded_by"], "dfd");
+    assert!(failed["check"]["task"].is_null());
+    assert!(failed["check"]["snapshot"]["src/checkout.rs"].is_string());
+    p.run(&["verify", "001-paypal"], 2);
+    // As for the suite, a failed run stays in the evidence until removed by the developer.
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["checks"].as_array_mut().unwrap().pop();
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    // A passing CI run after green and suite completes development.
+    let passed = exec("ci", None, &["--version"], 0);
+    let log = fs::read_to_string(p.path(passed["log"].as_str().unwrap())).unwrap();
+    assert!(log.contains("# exit_code: 0"), "{log}");
+    assert_eq!(
+        p.run(&["verify", "001-paypal"], 0)["development"]["gate"],
+        "ready-for-pre-release"
+    );
+    // CI does not belong to a task and records nothing when misused.
+    exec("ci", Some("task-1"), &["--version"], 1);
+    assert_eq!(
+        p.read(".dfd/features/001-paypal/evidence.json")["checks"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
     );
 }
 
@@ -3394,6 +3734,82 @@ fn acceptance_files_bind_the_criterion_to_the_design() {
     let review = p.run(&["review-design", "001-paypal"], 2);
     assert_eq!(review["gate"], "blocked");
     assert!(review["errors"].to_string().contains("OBS-01"), "{review}");
+}
+
+#[test]
+fn undeclared_source_files_yield_one_summary_warning() {
+    // Feature 015, G3: with wide source_roots the pilot got 129-170 warnings.
+    let p = Project::new();
+    p.bound();
+    for n in 0..12 {
+        p.write(&format!("src/extra{n:02}.rs"), "// non dichiarato\n");
+    }
+    p.rebind();
+    let development = p.run(&["verify", "001-paypal"], 0)["development"].clone();
+    let warnings: Vec<_> = development["warnings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|w| w.as_str())
+        .filter(|w| w.contains("src/extra"))
+        .collect();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].contains("12"), "{warnings:?}");
+    assert!(warnings[0].contains("src/extra09.rs"), "{warnings:?}");
+    assert!(!warnings[0].contains("src/extra10.rs"), "{warnings:?}");
+    let listed: Vec<_> = development["undeclared_files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|f| f.as_str())
+        .filter(|f| f.starts_with("src/extra"))
+        .collect();
+    assert_eq!(listed.len(), 12, "{development}");
+}
+
+#[test]
+fn criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists() {
+    // Feature 015, G2: the pilot was told "new red/green" when a new green was enough.
+    let p = Project::new();
+    p.bound();
+    p.run(&["verify", "001-paypal"], 0);
+    let mut design = p.read(".dfd/features/001-paypal/design.json");
+    design["criteria"][0]["implementation"] = json!("Contatore errori e soglia di allarme");
+    p.save(".dfd/features/001-paypal/design.json", &design);
+    p.approve();
+    p.run(&["plan", "001-paypal", "--refresh"], 0);
+    let status = p.run(&["status", "001-paypal"], 2);
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["design_fingerprint"] = status["development"]["design_fingerprint"].clone();
+    evidence["plan_hash"] = status["development"]["plan_hash"].clone();
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    let changed = |p: &Project| {
+        p.run(&["verify", "001-paypal"], 2)["development"]["errors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|e| e.as_str())
+            .filter(|e| e.contains("OBS-01") && e.contains("task-1"))
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    // The task has a valid red: only a new green is required.
+    let messages = changed(&p);
+    assert_eq!(messages.len(), 1, "{messages:?}");
+    assert!(!messages[0].contains("red/green"), "{messages:?}");
+    assert!(messages[0].contains("green"), "{messages:?}");
+    // Without a valid red the message still asks for red and green.
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["checks"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|check| check["kind"] != "red");
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    let messages = changed(&p);
+    assert!(
+        messages.iter().any(|m| m.contains("red/green")),
+        "{messages:?}"
+    );
 }
 
 #[test]
@@ -3708,6 +4124,63 @@ fn kit_resources_adopt_unforeseen_states_revision() {
                 fs::read_to_string(p.path(file)).unwrap().contains(text),
                 "{language}: {file} lacks {text:?}"
             );
+        }
+    }
+}
+
+#[test]
+fn skills_guide_pilot_gaps_of_wave_three() {
+    // Feature 015: G5 (suite/CI scripts before the design review), G10 (no-go before
+    // code), G8 (Phase 0 confirmation) and G4 (tasks without red) in every adapter.
+    let cases = [
+        (
+            "en",
+            [
+                ("dfd-setup", "--stage setup"),
+                ("dfd-specify", "before the design review"),
+                ("dfd-plan", "regression_justification"),
+                ("dfd-implement", "before writing code"),
+                ("dfd-verify", "Tasks without red"),
+                ("dfd-review-design", "regression false"),
+            ],
+        ),
+        (
+            "it",
+            [
+                ("dfd-setup", "--stage setup"),
+                ("dfd-specify", "prima della review di design"),
+                ("dfd-plan", "regression_justification"),
+                ("dfd-implement", "prima di scrivere codice"),
+                ("dfd-verify", "Task senza red"),
+                ("dfd-review-design", "regression false"),
+            ],
+        ),
+    ];
+    for (adapter, directory) in [
+        ("codex", ".agents/skills"),
+        ("claude-code", ".claude/skills"),
+        ("opencode", ".opencode/skills"),
+        ("copilot", ".github/skills"),
+    ] {
+        for (language, expected) in &cases {
+            let p = Project::new();
+            p.run(
+                &[
+                    "--lang",
+                    language,
+                    "init",
+                    "--harness",
+                    adapter,
+                    "--domain",
+                    "checkout",
+                ],
+                0,
+            );
+            for (skill, text) in expected {
+                let body =
+                    fs::read_to_string(p.path(&format!("{directory}/{skill}/SKILL.md"))).unwrap();
+                assert!(body.contains(text), "{adapter} {language} {skill}: {text}");
+            }
         }
     }
 }

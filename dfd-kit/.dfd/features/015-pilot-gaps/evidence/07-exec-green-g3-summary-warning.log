@@ -1,0 +1,11 @@
+$ cargo test --locked --offline --test workflow undeclared_source_files_yield_one_summary_warning
+# executed_at: 2026-12-05T08:13:22.398223Z
+
+running 1 test
+test undeclared_source_files_yield_one_summary_warning ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 97 filtered out; finished in 1.05s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+# exit_code: 0

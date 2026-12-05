@@ -62,7 +62,7 @@
   {
     "id": "tdd-chronology",
     "file": "src/development.rs",
-    "before": "red[task] > green[task]\n            || suite.is_some_and(|date| date < green[task])\n            || (policy.ci_required && ci.is_some_and(|date| date < green[task]))",
+    "before": "red.get(task).is_some_and(|date| *date > green[task])\n            || suite.is_some_and(|date| date < green[task])\n            || (policy.ci_required && ci.is_some_and(|date| date < green[task]))",
     "after": "false",
     "tests": [
       "development_rejects_incomplete_unknown_failed_or_unordered_evidence"
@@ -623,8 +623,8 @@
   {
     "id": "bound-undeclared-warning",
     "file": "src/development.rs",
-    "before": "for path in current.keys().filter(|path| !declared.contains(path)) {",
-    "after": "for path in current.keys().filter(|_| false) {",
+    "before": "                .filter(|path| !declared.contains(path))\n                .cloned(),",
+    "after": "                .filter(|_| false)\n                .cloned(),",
     "tests": [
       "source_roots_bind_the_final_suite_to_the_current_files"
     ],
@@ -760,5 +760,166 @@
       "placeholder_design_blocks_approval"
     ],
     "purpose": "Un segnaposto nel testo libero della specifica continua a bloccare la review."
+  },
+  {
+    "id": "exec-ci-kind",
+    "file": "src/development.rs",
+    "before": "        ExecKind::Ci => CheckKind::Ci,",
+    "after": "        ExecKind::Ci => CheckKind::Suite,",
+    "tests": [
+      "dfd_exec_records_ci_check_and_keeps_the_ci_gate"
+    ],
+    "purpose": "exec --kind ci deve registrare un check ci, non una suite locale rietichettata."
+  },
+  {
+    "id": "tdd-ci-after-green",
+    "file": "src/development.rs",
+    "before": "            || (policy.ci_required && ci.is_some_and(|date| date < green[task]))",
+    "after": "            || false",
+    "tests": [
+      "dfd_exec_records_ci_check_and_keeps_the_ci_gate"
+    ],
+    "purpose": "Una CI eseguita prima del green non soddisfa il gate CI."
+  },
+  {
+    "id": "criterion-change-green-only-message",
+    "file": "src/development.rs",
+    "before": "errors.push(if valid_red {",
+    "after": "errors.push(if true {",
+    "tests": [
+      "criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists"
+    ],
+    "purpose": "Senza un red valido il messaggio deve continuare a chiedere red e green."
+  },
+  {
+    "id": "undeclared-summary-limit",
+    "file": "src/development.rs",
+    "before": "undeclared[..undeclared.len().min(10)]",
+    "after": "undeclared[..undeclared.len()]",
+    "tests": [
+      "undeclared_source_files_yield_one_summary_warning"
+    ],
+    "purpose": "L'avviso riassuntivo mostra al più dieci percorsi; il resto è in undeclared_files."
+  },
+  {
+    "id": "design-lockfile-fingerprint",
+    "file": "src/lib.rs",
+    "before": "                hashes.insert(lockfile, current);",
+    "after": "                let _ = (lockfile, current);",
+    "tests": [
+      "lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint"
+    ],
+    "purpose": "Un lockfile cambiato accanto a un manifest dichiarato deve rendere la review stale-review."
+  },
+  {
+    "id": "epic-date-not-future",
+    "file": "src/lib.rs",
+    "before": "        Some(date) if date <= Utc::now() => {}\n        _ => errors.push(crate::i18n::text(\n            \"Data approvazione epic",
+    "after": "        Some(_) => {}\n        _ => errors.push(crate::i18n::text(\n            \"Data approvazione epic",
+    "tests": [
+      "epic_date_without_time_means_start_of_the_day_in_utc",
+      "date_with_offset_is_accepted_and_future_date_is_rejected"
+    ],
+    "purpose": "Una data dell'epic futura, anche solo giorno, resta un errore strutturale."
+  },
+  {
+    "id": "setup-default-lifecycle-warning",
+    "file": "src/lib.rs",
+    "before": "    if !store\n        .path(&format!(\".dfd/domains/{domain}/lifecycle.json\"))?",
+    "after": "    if false && !store\n        .path(&format!(\".dfd/domains/{domain}/lifecycle.json\"))?",
+    "tests": [
+      "setup_warns_when_the_default_lifecycle_applies"
+    ],
+    "purpose": "setup deve nominare il lifecycle di default invece di applicarlo in silenzio."
+  },
+  {
+    "id": "setup-confirmation-required",
+    "file": "src/lib.rs",
+    "before": "        return Ok(required.then_some((\"awaiting-human-review\", Value::Null)));",
+    "after": "        return Ok(None);",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "Un dominio nuovo senza conferma della Fase 0 resta awaiting-human-review."
+  },
+  {
+    "id": "setup-confirmation-stale",
+    "file": "src/lib.rs",
+    "before": "    if latest.fingerprint != hash(&serde_json::to_vec(&current)?) {",
+    "after": "    if false {",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "Una DoD cambiata dopo la conferma rende la Fase 0 stale-review."
+  },
+  {
+    "id": "setup-confirmation-blocks-review",
+    "file": "src/lib.rs",
+    "before": "        errors.push(error);\n    }\n    Ok(errors)",
+    "after": "        let _ = error;\n    }\n    Ok(errors)",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "review-design e l'approvazione del design richiedono la Fase 0 confermata."
+  },
+  {
+    "id": "setup-confirmation-legacy-exempt",
+    "file": "src/lib.rs",
+    "before": "        .any(|name| name == domain);\n    let Some(latest) = decisions.last()",
+    "after": "        .any(|name| name == domain)\n        || true;\n    let Some(latest) = decisions.last()",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "I domini creati da CLI precedenti restano utilizzabili senza conferma, con un avviso."
+  },
+  {
+    "id": "setup-confirmation-init-marks",
+    "file": "src/lib.rs",
+    "before": "        config.setup_review.push(domain.to_string());\n",
+    "after": "",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "init segna i domini nuovi come soggetti alla conferma della Fase 0."
+  },
+  {
+    "id": "tdd-without-red-skips-red",
+    "file": "src/development.rs",
+    "before": "        let needs_red = !without_red.contains(task);",
+    "after": "        let needs_red = true;",
+    "tests": [
+      "task_without_red_needs_a_design_declaration_and_a_justification"
+    ],
+    "purpose": "Un task dichiarato senza red nel piano e nel design si verifica con green e suite."
+  },
+  {
+    "id": "tdd-without-red-only-normal-tasks",
+    "file": "src/development.rs",
+    "before": "        let needs_red = !without_red.contains(task);",
+    "after": "        let needs_red = false;",
+    "tests": [
+      "development_rejects_incomplete_unknown_failed_or_unordered_evidence"
+    ],
+    "purpose": "I task senza dichiarazione continuano a richiedere red e green."
+  },
+  {
+    "id": "plan-without-red-needs-design",
+    "file": "src/development.rs",
+    "before": "                .filter(|criterion| !without_red.contains(criterion.as_str()))",
+    "after": "                .filter(|_| false)",
+    "tests": [
+      "task_without_red_needs_a_design_declaration_and_a_justification"
+    ],
+    "purpose": "regression false su un criterio che nel design non lo dichiara resta un errore strutturale."
+  },
+  {
+    "id": "plan-without-red-needs-justification",
+    "file": "src/development.rs",
+    "before": "                .is_some_and(nonblank)",
+    "after": "                .is_some()",
+    "tests": [
+      "task_without_red_needs_a_design_declaration_and_a_justification"
+    ],
+    "purpose": "regression false richiede una motivazione non vuota."
   }
 ]

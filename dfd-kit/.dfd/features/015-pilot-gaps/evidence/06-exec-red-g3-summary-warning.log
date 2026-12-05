@@ -1,0 +1,26 @@
+$ cargo test --locked --offline --test workflow undeclared_source_files_yield_one_summary_warning
+# executed_at: 2026-12-05T08:12:42.041175Z
+
+running 1 test
+test undeclared_source_files_yield_one_summary_warning ... FAILED
+
+failures:
+
+---- undeclared_source_files_yield_one_summary_warning stdout ----
+
+thread 'undeclared_source_files_yield_one_summary_warning' (20701112) panicked at tests/workflow.rs:3484:5:
+assertion `left == right` failed: ["File under source_roots not declared in evidence.files: src/extra00.rs.", "File under source_roots not declared in evidence.files: src/extra01.rs.", "File under source_roots not declared in evidence.files: src/extra02.rs.", "File under source_roots not declared in evidence.files: src/extra03.rs.", "File under source_roots not declared in evidence.files: src/extra04.rs.", "File under source_roots not declared in evidence.files: src/extra05.rs.", "File under source_roots not declared in evidence.files: src/extra06.rs.", "File under source_roots not declared in evidence.files: src/extra07.rs.", "File under source_roots not declared in evidence.files: src/extra08.rs.", "File under source_roots not declared in evidence.files: src/extra09.rs.", "File under source_roots not declared in evidence.files: src/extra10.rs.", "File under source_roots not declared in evidence.files: src/extra11.rs."]
+  left: 12
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    undeclared_source_files_yield_one_summary_warning
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 97 filtered out; finished in 1.05s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

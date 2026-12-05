@@ -6,6 +6,20 @@ Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Aggiunto
+
+- `dfd exec --kind ci` registra un check ci con log e snapshot come gli altri tipi. Il comando deve attendere e scaricare un run CI reale della revisione corrente (per esempio `gh run watch RUN --exit-status && gh run view RUN --log`): l'esito è il suo exit code e la CLI continua a non contattare la rete. Un check ci registrato prima di un green continua a non soddisfare il gate.
+- `epic.approved_at` accetta anche `YYYY-MM-DD`, inteso come inizio di quel giorno in UTC: la data di oggi è valida, un giorno futuro no. Le date complete restano valide.
+- `setup` (e la sezione setup di `status`) aggiunge l'elenco `warnings`; senza `lifecycle.json` nomina la policy di default applicata (release-preparation, CI richiesta prima della pre-release) e il file da creare.
+- Task senza red: un criterio del design può dichiarare `"regression": false` e un task del piano che copre solo criteri di questo tipo può dichiarare `"regression": false` con `regression_justification`; si verifica con green e suite finale senza red, e la motivazione compare nelle review di sviluppo e di release. Un task senza la dichiarazione nel design o senza motivazione è un errore strutturale.
+
+### Modificato
+
+- Nota di aggiornamento: la Fase 0 di un dominio creato con questa versione richiede una conferma umana, `dfd decide --stage setup --domain <dominio> ... --human-confirmed`, prima della review di design: fino ad allora `setup` risponde `awaiting-human-review` (exit 0) e `stale-review` quando DoD, catalogo, guardrail, processo o lifecycle cambiano dopo. I domini creati da versioni precedenti continuano a funzionare con un avviso. I progetti nuovi scrivono `setup_review` in `.dfd/config.json`, che le CLI 0.3.x rifiutano.
+- Nota di aggiornamento: i lockfile accanto ai manifest dichiarati tra i suite_entrypoints (package.json, Cargo.toml, pyproject.toml, composer.json, Gemfile, go.mod) entrano ora nel fingerprint di design. Le feature di questi domini approvate con una versione precedente diventano `stale-review` una volta dopo l'aggiornamento: rivedere i lockfile elencati e riconfermare con `dfd decide`. I progetti senza lockfile accanto ai manifest non cambiano.
+- Quando un criterio cambia dopo il green di un task che ha un red valido, `verify` e `status` chiedono di rieseguire il green invece di "nuovi red/green"; un nuovo red serve solo se il criterio chiede un comportamento nuovo. Senza red valido il messaggio non cambia. Il gate non cambia: ha sempre richiesto solo un green dopo il cambiamento.
+- I file sotto source_roots assenti da evidence.files producono un solo avviso riassuntivo (numero e primi dieci percorsi) invece di un avviso per file; l'elenco completo è nel nuovo campo `development.undeclared_files`.
+
 ## [0.3.1] - 2026-11-19
 
 ### Corretto

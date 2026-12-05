@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dimensions": {
+    "architecture": {
+      "level": "medium",
+      "rationale": "Aggiunge un comando o un'opzione per registrare la CI, cambia il calcolo del fingerprint (lockfile, suite_entrypoints) e lo stato della Fase 0; contratto JSON e schemi da estendere in modo compatibile."
+    },
+    "business": {
+      "level": "medium",
+      "rationale": "Tocca il flusso quotidiano degli agenti negli harness: meno attrito (CI, avvisi) ma anche nuovi blocchi (conferma della Fase 0, lifecycle esplicito) che possono fermare progetti esistenti."
+    },
+    "cost": {
+      "level": "low",
+      "rationale": "Nessuna dipendenza o servizio nuovo; l'eventuale lettura della CI usa gh già presente, senza rete nella CLI se si registra da file."
+    },
+    "reliability": {
+      "level": "high",
+      "rationale": "Cambiano gate e invalidazioni: un errore può approvare evidenze non pertinenti (falso verde) o bloccare feature valide; richiede red/green per ogni gate toccato e mutanti mirati."
+    },
+    "security": {
+      "level": "medium",
+      "rationale": "La registrazione della CI non deve permettere di attestare run inesistenti o di altri commit; la conferma della Fase 0 è una decisione umana che la CLI registra senza autenticare (SEC-03)."
+    }
+  }
+}

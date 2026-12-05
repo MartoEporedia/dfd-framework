@@ -1,0 +1,24 @@
+$ cargo test --locked --offline --test workflow skills_guide_pilot_gaps_of_wave_three
+# executed_at: 2026-12-05T08:45:15.829190Z
+
+running 1 test
+test skills_guide_pilot_gaps_of_wave_three ... FAILED
+
+failures:
+
+---- skills_guide_pilot_gaps_of_wave_three stdout ----
+
+thread 'skills_guide_pilot_gaps_of_wave_three' (20889762) panicked at tests/workflow.rs:4182:17:
+codex en dfd-setup: --stage setup
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    skills_guide_pilot_gaps_of_wave_three
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.73s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

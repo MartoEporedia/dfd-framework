@@ -97,6 +97,9 @@ pub(super) fn plan(store: &Store, id: &str, refresh: bool) -> Result<(Value, i32
             criteria: vec![criterion.id.clone()],
             implementation: criterion.implementation.clone(),
             verification: criterion.verification.clone(),
+            // The justification is the developer's: the generated plan never invents it.
+            regression: None,
+            regression_justification: None,
         })
         .collect();
     let mut markdown = crate::localized_format!(
@@ -168,6 +171,12 @@ fn plan_errors(store: &Store, state: &State, plan: &Plan) -> Result<Vec<String>>
         .filter(|criterion| criterion.applicability == Applicability::Applicable)
         .map(|criterion| criterion.id.as_str())
         .collect();
+    let without_red: BTreeSet<_> = design
+        .criteria
+        .iter()
+        .filter(|criterion| criterion.regression == Some(false))
+        .map(|criterion| criterion.id.as_str())
+        .collect();
     let mut covered = BTreeSet::new();
     let mut ids = BTreeSet::new();
     if plan.tasks.is_empty() {
@@ -195,6 +204,37 @@ fn plan_errors(store: &Store, state: &State, plan: &Plan) -> Result<Vec<String>>
             errors.push(crate::localized_format!(
                 "Task incompleto: {}.",
                 "Incomplete task: {}.",
+                task.id
+            ));
+        }
+        if task.without_red() {
+            if !task
+                .regression_justification
+                .as_deref()
+                .is_some_and(nonblank)
+            {
+                errors.push(crate::localized_format!(
+                    "Task {}: regression false richiede regression_justification non vuota.",
+                    "Task {}: regression false requires a non-empty regression_justification.",
+                    task.id
+                ));
+            }
+            for criterion in task
+                .criteria
+                .iter()
+                .filter(|criterion| !without_red.contains(criterion.as_str()))
+            {
+                errors.push(crate::localized_format!(
+                    "Task {}: regression false ma il criterio {criterion} non dichiara regression false nel design approvato.",
+                    "Task {}: regression false but criterion {criterion} does not declare regression false in the approved design.",
+                    task.id,
+                    criterion = criterion
+                ));
+            }
+        } else if task.regression_justification.is_some() {
+            errors.push(crate::localized_format!(
+                "Task {}: regression_justification vale solo con regression false.",
+                "Task {}: regression_justification applies only with regression false.",
                 task.id
             ));
         }
@@ -303,6 +343,12 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         errors.push(crate::i18n::text("Documentare refactor e strumentazione osservabilità, oppure motivare perché non necessari."));
     }
     let task_ids: BTreeSet<_> = plan.tasks.iter().map(|task| task.id.as_str()).collect();
+    let without_red: BTreeSet<_> = plan
+        .tasks
+        .iter()
+        .filter(|task| task.without_red())
+        .map(|task| task.id.as_str())
+        .collect();
     let mut red = BTreeMap::new();
     let mut green = BTreeMap::new();
     let policy = lifecycle(store, &state.domain)?;
@@ -378,13 +424,23 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         }
     }
     for task in &task_ids {
-        if !red.contains_key(task) || !green.contains_key(task) {
-            errors.push(crate::localized_format!(
-                "Task {task}: servono evidenze red e green.",
-                "Task {task}: red and green evidence required.",
-                task = task
-            ));
-        } else if red[task] > green[task]
+        // Tasks declared without regression in plan and design need no red (G4).
+        let needs_red = !without_red.contains(task);
+        if !green.contains_key(task) || (needs_red && !red.contains_key(task)) {
+            errors.push(if needs_red {
+                crate::localized_format!(
+                    "Task {task}: servono evidenze red e green.",
+                    "Task {task}: red and green evidence required.",
+                    task = task
+                )
+            } else {
+                crate::localized_format!(
+                    "Task {task}: serve evidenza green (task senza red dichiarato).",
+                    "Task {task}: green evidence required (task declared without red).",
+                    task = task
+                )
+            });
+        } else if red.get(task).is_some_and(|date| *date > green[task])
             || suite.is_some_and(|date| date < green[task])
             || (policy.ci_required && ci.is_some_and(|date| date < green[task]))
         {
@@ -468,6 +524,7 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
     // Evidence bound to the files and the design it ran on (issue #3): only when the
     // domain declares source_roots.
     let current_criteria = criteria_fingerprints(store, state)?;
+    let mut undeclared: Vec<String> = Vec::new();
     if !policy.source_roots.is_empty() {
         let mut current = BTreeMap::new();
         for root in &policy.source_roots {
@@ -514,11 +571,23 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
             }
         }
         let declared: BTreeSet<_> = evidence.files.iter().map(|file| &file.path).collect();
-        for path in current.keys().filter(|path| !declared.contains(path)) {
+        undeclared.extend(
+            current
+                .keys()
+                .filter(|path| !declared.contains(path))
+                .cloned(),
+        );
+        if !undeclared.is_empty() {
+            // One summary line (feature 015, G3); the full list is in undeclared_files.
+            let mut shown = undeclared[..undeclared.len().min(10)].join(", ");
+            if undeclared.len() > 10 {
+                shown.push_str(", …");
+            }
             warnings.push(crate::localized_format!(
-                "File sotto source_roots non dichiarato in evidence.files: {}.",
-                "File under source_roots not declared in evidence.files: {}.",
-                path
+                "{} file sotto source_roots non dichiarati in evidence.files: {}. Elenco completo in development.undeclared_files.",
+                "{} files under source_roots not declared in evidence.files: {}. Full list in development.undeclared_files.",
+                undeclared.len(),
+                shown
             ));
         }
         for task in &plan.tasks {
@@ -538,18 +607,37 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
                 .max_by_key(|(date, _)| *date)
                 .map(|(_, check)| check);
             let Some(green) = latest_green else { continue };
+            // A failing red before that green still documents the covered requirement.
+            let green_at = DateTime::parse_from_rfc3339(&green.executed_at).ok();
+            let valid_red = evidence.checks.iter().any(|check| {
+                check.kind == CheckKind::Red
+                    && check.exit_code > 0
+                    && check.task.as_deref() == Some(task.id.as_str())
+                    && DateTime::parse_from_rfc3339(&check.executed_at)
+                        .ok()
+                        .is_some_and(|date| green_at.is_some_and(|green| date <= green))
+            });
             for criterion in &task.criteria {
                 let recorded = green
                     .criteria_fingerprints
                     .as_ref()
                     .and_then(|map| map.get(criterion));
                 if recorded != current_criteria.get(criterion) {
-                    errors.push(crate::localized_format!(
-                        "Task {}: criterio {} cambiato dopo il green: servono nuovi red/green.",
-                        "Task {}: criterion {} changed after the green: new red/green required.",
-                        task.id,
-                        criterion
-                    ));
+                    errors.push(if valid_red {
+                        crate::localized_format!(
+                            "Task {}: criterio {} cambiato dopo il green: rieseguire il green (il red valido resta; un nuovo red solo se il criterio chiede un comportamento nuovo).",
+                            "Task {}: criterion {} changed after the green: rerun the green (the valid red still holds; a new red only if the criterion asks for new behavior).",
+                            task.id,
+                            criterion
+                        )
+                    } else {
+                        crate::localized_format!(
+                            "Task {}: criterio {} cambiato dopo il green: servono nuovi red/green.",
+                            "Task {}: criterion {} changed after the green: new red/green required.",
+                            task.id,
+                            criterion
+                        )
+                    });
                 }
             }
         }
@@ -557,8 +645,32 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
     let ready = errors.is_empty();
     Ok(
         json!({"gate":if !ready {"blocked-evidence"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"ready-for-pre-release"}, "errors":errors,"lifecycle":policy,
-        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"criteria_fingerprints":current_criteria,"next":if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}}),
+        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"undeclared_files":undeclared,"criteria_fingerprints":current_criteria,"next":if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}}),
     )
+}
+
+/// Tasks verified without red and their justification, for development and release
+/// reviews (feature 015, G4). Empty when every task has red and green.
+pub(crate) fn without_red_report(plan: &Plan) -> String {
+    let tasks: Vec<_> = plan
+        .tasks
+        .iter()
+        .filter(|task| task.without_red())
+        .collect();
+    if tasks.is_empty() {
+        return String::new();
+    }
+    let mut report =
+        crate::localized_format!("\n## Task senza red\n\n", "\n## Tasks without red\n\n");
+    for task in tasks {
+        report.push_str(&format!(
+            "- {} ({}): {}\n",
+            task.id,
+            task.criteria.join(", "),
+            task.regression_justification.as_deref().unwrap_or_default()
+        ));
+    }
+    report
 }
 
 pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
@@ -586,6 +698,8 @@ pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
             report.push_str(&format!("- {}\n", warning.as_str().unwrap_or_default()));
         }
     }
+    let plan: Plan = store.json(&format!(".dfd/features/{id}/plan.json"))?;
+    report.push_str(&without_red_report(&plan));
     report.push_str(&crate::i18n::text("\nControlli strutturali su evidenze dichiarate e hash locali; non certificano autenticità dei log, qualità del codice o approvazione del rilascio.\n"));
     store.write(
         &format!(".dfd/features/{id}/development-review.md"),
@@ -633,12 +747,13 @@ pub(super) fn exec(
         ExecKind::Red => CheckKind::Red,
         ExecKind::Green => CheckKind::Green,
         ExecKind::Suite => CheckKind::Suite,
+        ExecKind::Ci => CheckKind::Ci,
     };
     let criteria = match (kind, &task) {
-        (CheckKind::Suite, None) => None,
-        (CheckKind::Suite, Some(_)) => {
+        (CheckKind::Suite | CheckKind::Ci, None) => None,
+        (CheckKind::Suite | CheckKind::Ci, Some(_)) => {
             return Err(Error::message(
-                "La suite non appartiene a un task: omettere --task.",
+                "Suite e CI non appartengono a un task: omettere --task.",
             ))
         }
         (_, None) => return Err(Error::message("Red e green richiedono --task.")),

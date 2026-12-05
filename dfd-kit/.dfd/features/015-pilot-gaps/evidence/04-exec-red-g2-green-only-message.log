@@ -1,0 +1,24 @@
+$ cargo test --locked --offline --test workflow criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists
+# executed_at: 2026-12-05T08:10:10.079240Z
+
+running 1 test
+test criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists ... FAILED
+
+failures:
+
+---- criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists stdout ----
+
+thread 'criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists' (20684048) panicked at tests/workflow.rs:3496:5:
+["Task task-1: criterion OBS-01 changed after the green: new red/green required."]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 96 filtered out; finished in 1.16s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

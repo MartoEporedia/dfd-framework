@@ -1,0 +1,11 @@
+$ cargo test --locked --offline --test workflow skills_guide_pilot_gaps_of_wave_three
+# executed_at: 2026-12-05T08:50:12.115613Z
+
+running 1 test
+test skills_guide_pilot_gaps_of_wave_three ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 103 filtered out; finished in 2.70s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+# exit_code: 0

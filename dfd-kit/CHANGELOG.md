@@ -6,6 +6,20 @@ All notable changes to DFD Kit. The format follows [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Added
+
+- `dfd exec --kind ci` records a ci check with log and snapshot like the other kinds. The command must wait for and fetch a real CI run of the current revision (for example `gh run watch RUN --exit-status && gh run view RUN --log`): its exit code is the outcome, and the CLI still does not contact the network. A ci check recorded before a green still does not satisfy the gate.
+- `epic.approved_at` also accepts `YYYY-MM-DD`, read as the start of that day in UTC: today's date is valid, a future day is not. Full timestamps remain valid.
+- `setup` (and the setup section of `status`) adds a `warnings` list; without `lifecycle.json` it names the default policy applied (release-preparation, CI required before pre-release) and the file to create.
+- Tasks without red: a design criterion may declare `"regression": false` and a plan task covering only such criteria may declare `"regression": false` with a `regression_justification`; it is verified by green and final suite without red, and the justification is listed in the development and release reviews. A task without the design declaration or the justification is a structural error.
+
+### Changed
+
+- Upgrade note: Phase 0 of a domain created with this version needs a human confirmation, `dfd decide --stage setup --domain <domain> ... --human-confirmed`, before design review: `setup` answers `awaiting-human-review` (exit 0) until then and `stale-review` when DoD, catalog, guardrails, process or lifecycle change afterwards. Domains created by earlier versions keep working with a warning. New projects write `setup_review` in `.dfd/config.json`, which 0.3.x CLIs reject.
+- Upgrade note: lockfiles next to manifests declared among the suite_entrypoints (package.json, Cargo.toml, pyproject.toml, composer.json, Gemfile, go.mod) now enter the design fingerprint. Features of such domains approved with an earlier version become `stale-review` once after the upgrade: review the listed lockfiles and reconfirm with `dfd decide`. Projects without lockfiles next to their manifests are unaffected.
+- When a criterion changes after the green of a task that has a valid red, `verify` and `status` ask to rerun the green instead of "new red/green"; a new red is needed only when the criterion asks for new behavior. Without a valid red the message is unchanged. The gate itself is unchanged: it always required only a green after the change.
+- Files under source_roots missing from evidence.files now yield one summary warning (number and first ten paths) instead of one warning per file; the full list is in the new `development.undeclared_files` field.
+
 ## [0.3.1] - 2026-11-19
 
 ### Fixed

@@ -122,6 +122,17 @@ pub struct Config {
     pub mode: Mode,
     pub domains: Vec<String>,
     pub created_at: DateTime<Utc>,
+    /// Domains whose Phase 0 needs a human confirmation (feature 015, G8): those
+    /// initialized with a CLI that knows the setup stage. Absent in older projects.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub setup_review: Vec<String>,
+}
+/// Human confirmations of a domain's Phase 0 (`dfd decide --stage setup`).
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetupDecisions {
+    pub schema_version: u32,
+    pub decisions: Vec<Decision>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -248,6 +259,10 @@ pub struct CriterionReference {
     /// fingerprints of designs without acceptance files do not change.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub acceptance: Vec<String>,
+    /// false when the criterion is verified without a failing red (feature 015, G4),
+    /// approved at design review. Absent means true, keeping older fingerprints.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub regression: Option<bool>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -280,6 +295,17 @@ pub struct Task {
     pub criteria: Vec<String>,
     pub implementation: String,
     pub verification: String,
+    /// false: green and suite without red, allowed only when every criterion of the
+    /// task declares regression false in the design (feature 015, G4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub regression: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub regression_justification: Option<String>,
+}
+impl Task {
+    pub fn without_red(&self) -> bool {
+        self.regression == Some(false)
+    }
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -325,12 +351,14 @@ pub struct Evidence {
     pub refactor_notes: String,
 }
 
-/// Checks that `dfd exec` can run locally; CI stays a real CI run.
+/// Checks that `dfd exec` can record. For ci the project's command must wait for and
+/// fetch a real CI run (e.g. `gh run watch RUN --exit-status`): its exit code is the outcome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ExecKind {
     Red,
     Green,
     Suite,
+    Ci,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
@@ -338,6 +366,7 @@ pub enum ExecKind {
 pub enum ReviewStage {
     Design,
     Release,
+    Setup,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

@@ -134,7 +134,7 @@ pub enum Command {
     /// Esegue un comando del progetto e registra il check con snapshot e log.
     Exec {
         id: String,
-        /// Tipo di check: red, green o suite (la CI resta una CI reale).
+        /// Tipo di check: red, green, suite o ci (il comando deve attendere un run CI reale).
         #[arg(long, value_enum)]
         kind: crate::model::ExecKind,
         /// Task del piano, obbligatorio per red e green.
@@ -155,7 +155,11 @@ pub enum Command {
     ReviewRelease { id: String },
     /// Registra una decisione umana dichiarata; non autentica il reviewer.
     Decide {
-        id: String,
+        /// Feature o record rapido; omesso con --stage setup, che usa --domain.
+        id: Option<String>,
+        /// Dominio di cui confermare la Fase 0, solo con --stage setup.
+        #[arg(long)]
+        domain: Option<String>,
         #[arg(long, value_enum, default_value = "design")]
         stage: crate::model::ReviewStage,
         #[arg(long, value_enum)]
