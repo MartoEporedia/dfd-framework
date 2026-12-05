@@ -5,7 +5,7 @@
   "domain": "dfd-kit",
   "kind": "feature",
   "scope": "CLI e skill di dfd-kit: registrazione della CI, messaggi su evidenze invalidate, avvisi sui file non dichiarati, piano per criteri di misura, suite_entrypoints e lockfile, data dell'epic, conferma della Fase 0, default del lifecycle, controllo dei no-go prima del codice",
-  "phase": "pre-release",
+  "phase": "release-reviewed",
   "created_at": "2026-11-19T14:03:38.028475Z",
   "risk": "high",
   "route": "full-complete",

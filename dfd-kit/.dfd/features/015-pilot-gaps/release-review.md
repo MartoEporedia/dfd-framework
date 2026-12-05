@@ -1,6 +1,6 @@
 # DFD release review
 
-Gate: "awaiting-human-review"
+Gate: "approved"
 
 - Warning: Log .dfd/features/015-pilot-gaps/evidence/24-exec-ci.log (ci, exit 0) contains the marker “skipped”.
 - Warning: Log .dfd/features/015-pilot-gaps/evidence/26-exec-ci.log (ci, exit 0) contains the marker “skipped”.
