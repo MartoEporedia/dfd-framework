@@ -2972,6 +2972,53 @@ fn suite_entrypoints_bind_the_suite_script_to_the_design() {
     }
 }
 
+#[test]
+fn lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint() {
+    // Feature 015, G6: package-lock.json was outside the fingerprint, package.json inside.
+    let policy = |entrypoints: Value| {
+        json!({"schema_version":1,"mode":"release-preparation","ci_required":true,
+            "rationale":"Pilota con CI richiesta prima della pre-release","suite_entrypoints":entrypoints})
+    };
+    let p = Project::new();
+    p.ready();
+    p.write("package.json", "{\"scripts\":{\"test\":\"node --test\"}}\n");
+    p.write("package-lock.json", "{\"lockfileVersion\":3}\n");
+    p.write("web/Cargo.toml", "[package]\nname = \"web\"\n");
+    p.save(
+        ".dfd/domains/checkout/lifecycle.json",
+        &policy(json!(["package.json", "web/Cargo.toml"])),
+    );
+    p.run(&["setup", "--domain", "checkout"], 0);
+    p.approve();
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "approved");
+    // A changed lockfile next to a declared manifest makes the review stale.
+    p.write(
+        "package-lock.json",
+        "{\"lockfileVersion\":3,\"packages\":{}}\n",
+    );
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["gate"], "stale-review");
+    assert_eq!(status["changes"]["changed"], json!(["package-lock.json"]));
+    p.approve();
+    // No lockfile is not an error; one appearing later is a change of the design.
+    p.write("web/Cargo.lock", "version = 4\n");
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["gate"], "stale-review");
+    assert_eq!(status["changes"]["added"], json!(["web/Cargo.lock"]));
+    p.approve();
+    // Several lockfiles for one manifest all count.
+    p.write("yarn.lock", "# yarn\n");
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "stale-review");
+    p.approve();
+    // A symlinked lockfile is refused explicitly, never silently skipped.
+    #[cfg(unix)]
+    {
+        fs::remove_file(p.path("yarn.lock")).unwrap();
+        std::os::unix::fs::symlink(p.path("package-lock.json"), p.path("yarn.lock")).unwrap();
+        p.run(&["status", "001-paypal"], 1);
+    }
+}
+
 impl Project {
     fn sha(&self, path: &str) -> String {
         self.file_evidence(path)["sha256"]

@@ -118,6 +118,40 @@
         "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "g6-lockfile",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint",
+      "executed_at": "2026-12-05T08:15:07.075492Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/08-exec-red-g6-lockfile.log",
+        "sha256": "063bea25fba0f8697bf75eddd9df213a82b2783199c0c7c0abdd134fc59f8acf"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-01": "c3c1a9ef9c92d66a67208f299324c57419bdc10c1ee6dc10cfb88bb58bc53a69",
+        "SLO-01": "c3c635851cf60506c9d2ec34258acf6cd22ef1fdd98512daa14ea0b7563eae34"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g6-lockfile",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint",
+      "executed_at": "2026-12-05T08:16:00.156079Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/09-exec-green-g6-lockfile.log",
+        "sha256": "5ddd16ee31e91fc94d47acfd6543835550bf80875d6efae52b38fdbed3335007"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-01": "c3c1a9ef9c92d66a67208f299324c57419bdc10c1ee6dc10cfb88bb58bc53a69",
+        "SLO-01": "c3c635851cf60506c9d2ec34258acf6cd22ef1fdd98512daa14ea0b7563eae34"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""

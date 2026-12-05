@@ -12,6 +12,7 @@ Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](htt
 
 ### Modificato
 
+- Nota di aggiornamento: i lockfile accanto ai manifest dichiarati tra i suite_entrypoints (package.json, Cargo.toml, pyproject.toml, composer.json, Gemfile, go.mod) entrano ora nel fingerprint di design. Le feature di questi domini approvate con una versione precedente diventano `stale-review` una volta dopo l'aggiornamento: rivedere i lockfile elencati e riconfermare con `dfd decide`. I progetti senza lockfile accanto ai manifest non cambiano.
 - Quando un criterio cambia dopo il green di un task che ha un red valido, `verify` e `status` chiedono di rieseguire il green invece di "nuovi red/green"; un nuovo red serve solo se il criterio chiede un comportamento nuovo. Senza red valido il messaggio non cambia. Il gate non cambia: ha sempre richiesto solo un green dopo il cambiamento.
 - I file sotto source_roots assenti da evidence.files producono un solo avviso riassuntivo (numero e primi dieci percorsi) invece di un avviso per file; l'elenco completo è nel nuovo campo `development.undeclared_files`.
 

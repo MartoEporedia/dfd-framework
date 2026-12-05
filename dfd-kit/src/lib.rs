@@ -1313,6 +1313,11 @@ fn design_inputs(store: &Store, state: &State) -> Result<(Snapshot, Value, Snaps
                 _ => "absent".into(),
             };
             hashes.insert(path.clone(), current);
+            // Lockfiles next to a known manifest (feature 015, G6): only when present.
+            for lockfile in manifest_lockfiles(store, path)? {
+                let current = store.hash(&lockfile)?;
+                hashes.insert(lockfile, current);
+            }
         }
     }
     hashes.insert(
@@ -1417,6 +1422,43 @@ fn design_fingerprint(store: &Store, state: &State) -> Result<String> {
 }
 /// Snapshot of the design inputs: same components as the fingerprint, with the
 /// selective aggregates broken down per criterion.
+/// Lockfiles that pin the dependencies of a manifest declared among the suite_entrypoints,
+/// present in the same directory, in name order. Symlinks and unreadable entries are errors.
+fn manifest_lockfiles(store: &Store, manifest: &str) -> Result<Vec<String>> {
+    let path = std::path::Path::new(manifest);
+    let names: &[&str] = match path.file_name().and_then(|name| name.to_str()) {
+        Some("package.json") => &[
+            "bun.lock",
+            "bun.lockb",
+            "npm-shrinkwrap.json",
+            "package-lock.json",
+            "pnpm-lock.yaml",
+            "yarn.lock",
+        ],
+        Some("Cargo.toml") => &["Cargo.lock"],
+        Some("pyproject.toml") => &["pdm.lock", "poetry.lock", "uv.lock"],
+        Some("composer.json") => &["composer.lock"],
+        Some("Gemfile") => &["Gemfile.lock"],
+        Some("go.mod") => &["go.sum"],
+        _ => &[],
+    };
+    let parent = path
+        .parent()
+        .and_then(|dir| dir.to_str())
+        .filter(|dir| !dir.is_empty());
+    let mut found = Vec::new();
+    for name in names {
+        let relative = match parent {
+            Some(dir) => format!("{dir}/{name}"),
+            None => (*name).to_string(),
+        };
+        if store.path(&relative)?.exists() {
+            found.push(relative);
+        }
+    }
+    Ok(found)
+}
+
 fn design_snapshot(store: &Store, state: &State) -> Result<Snapshot> {
     let (mut hashes, context, detail) = design_inputs(store, state)?;
     hashes.remove("selected-criteria");

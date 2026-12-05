@@ -1,0 +1,11 @@
+$ cargo test --locked --offline --test workflow lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint
+# executed_at: 2026-12-05T08:16:00.156079Z
+
+running 1 test
+test lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 1.22s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+# exit_code: 0

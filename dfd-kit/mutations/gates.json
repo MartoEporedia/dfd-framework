@@ -800,5 +800,15 @@
       "undeclared_source_files_yield_one_summary_warning"
     ],
     "purpose": "L'avviso riassuntivo mostra al più dieci percorsi; il resto è in undeclared_files."
+  },
+  {
+    "id": "design-lockfile-fingerprint",
+    "file": "src/lib.rs",
+    "before": "                hashes.insert(lockfile, current);",
+    "after": "                let _ = (lockfile, current);",
+    "tests": [
+      "lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint"
+    ],
+    "purpose": "Un lockfile cambiato accanto a un manifest dichiarato deve rendere la review stale-review."
   }
 ]

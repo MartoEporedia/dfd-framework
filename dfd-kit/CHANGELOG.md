@@ -12,6 +12,7 @@ All notable changes to DFD Kit. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
+- Upgrade note: lockfiles next to manifests declared among the suite_entrypoints (package.json, Cargo.toml, pyproject.toml, composer.json, Gemfile, go.mod) now enter the design fingerprint. Features of such domains approved with an earlier version become `stale-review` once after the upgrade: review the listed lockfiles and reconfirm with `dfd decide`. Projects without lockfiles next to their manifests are unaffected.
 - When a criterion changes after the green of a task that has a valid red, `verify` and `status` ask to rerun the green instead of "new red/green"; a new red is needed only when the criterion asks for new behavior. Without a valid red the message is unchanged. The gate itself is unchanged: it always required only a green after the change.
 - Files under source_roots missing from evidence.files now yield one summary warning (number and first ten paths) instead of one warning per file; the full list is in the new `development.undeclared_files` field.
 
