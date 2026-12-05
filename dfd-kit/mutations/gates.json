@@ -62,7 +62,7 @@
   {
     "id": "tdd-chronology",
     "file": "src/development.rs",
-    "before": "red[task] > green[task]\n            || suite.is_some_and(|date| date < green[task])\n            || (policy.ci_required && ci.is_some_and(|date| date < green[task]))",
+    "before": "red.get(task).is_some_and(|date| *date > green[task])\n            || suite.is_some_and(|date| date < green[task])\n            || (policy.ci_required && ci.is_some_and(|date| date < green[task]))",
     "after": "false",
     "tests": [
       "development_rejects_incomplete_unknown_failed_or_unordered_evidence"
@@ -623,8 +623,8 @@
   {
     "id": "bound-undeclared-warning",
     "file": "src/development.rs",
-    "before": "for path in current.keys().filter(|path| !declared.contains(path)) {",
-    "after": "for path in current.keys().filter(|_| false) {",
+    "before": "                .filter(|path| !declared.contains(path))\n                .cloned(),",
+    "after": "                .filter(|_| false)\n                .cloned(),",
     "tests": [
       "source_roots_bind_the_final_suite_to_the_current_files"
     ],
