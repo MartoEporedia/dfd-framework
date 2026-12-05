@@ -3465,6 +3465,51 @@ fn acceptance_files_bind_the_criterion_to_the_design() {
 }
 
 #[test]
+fn criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists() {
+    // Feature 015, G2: the pilot was told "new red/green" when a new green was enough.
+    let p = Project::new();
+    p.bound();
+    p.run(&["verify", "001-paypal"], 0);
+    let mut design = p.read(".dfd/features/001-paypal/design.json");
+    design["criteria"][0]["implementation"] = json!("Contatore errori e soglia di allarme");
+    p.save(".dfd/features/001-paypal/design.json", &design);
+    p.approve();
+    p.run(&["plan", "001-paypal", "--refresh"], 0);
+    let status = p.run(&["status", "001-paypal"], 2);
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["design_fingerprint"] = status["development"]["design_fingerprint"].clone();
+    evidence["plan_hash"] = status["development"]["plan_hash"].clone();
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    let changed = |p: &Project| {
+        p.run(&["verify", "001-paypal"], 2)["development"]["errors"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|e| e.as_str())
+            .filter(|e| e.contains("OBS-01") && e.contains("task-1"))
+            .map(str::to_owned)
+            .collect::<Vec<_>>()
+    };
+    // The task has a valid red: only a new green is required.
+    let messages = changed(&p);
+    assert_eq!(messages.len(), 1, "{messages:?}");
+    assert!(!messages[0].contains("red/green"), "{messages:?}");
+    assert!(messages[0].contains("green"), "{messages:?}");
+    // Without a valid red the message still asks for red and green.
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["checks"]
+        .as_array_mut()
+        .unwrap()
+        .retain(|check| check["kind"] != "red");
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    let messages = changed(&p);
+    assert!(
+        messages.iter().any(|m| m.contains("red/green")),
+        "{messages:?}"
+    );
+}
+
+#[test]
 fn acceptance_change_requires_new_green_for_the_criterion() {
     // With source_roots, a case changed after the green needs new red/green (F02, F11).
     let p = Project::new();

@@ -10,6 +10,10 @@ Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](htt
 
 - `dfd exec --kind ci` registra un check ci con log e snapshot come gli altri tipi. Il comando deve attendere e scaricare un run CI reale della revisione corrente (per esempio `gh run watch RUN --exit-status && gh run view RUN --log`): l'esito è il suo exit code e la CLI continua a non contattare la rete. Un check ci registrato prima di un green continua a non soddisfare il gate.
 
+### Modificato
+
+- Quando un criterio cambia dopo il green di un task che ha un red valido, `verify` e `status` chiedono di rieseguire il green invece di "nuovi red/green"; un nuovo red serve solo se il criterio chiede un comportamento nuovo. Senza red valido il messaggio non cambia. Il gate non cambia: ha sempre richiesto solo un green dopo il cambiamento.
+
 ## [0.3.1] - 2026-11-19
 
 ### Corretto

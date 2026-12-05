@@ -780,5 +780,15 @@
       "dfd_exec_records_ci_check_and_keeps_the_ci_gate"
     ],
     "purpose": "Una CI eseguita prima del green non soddisfa il gate CI."
+  },
+  {
+    "id": "criterion-change-green-only-message",
+    "file": "src/development.rs",
+    "before": "errors.push(if valid_red {",
+    "after": "errors.push(if true {",
+    "tests": [
+      "criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists"
+    ],
+    "purpose": "Senza un red valido il messaggio deve continuare a chiedere red e green."
   }
 ]

@@ -10,6 +10,10 @@ All notable changes to DFD Kit. The format follows [Keep a Changelog](https://ke
 
 - `dfd exec --kind ci` records a ci check with log and snapshot like the other kinds. The command must wait for and fetch a real CI run of the current revision (for example `gh run watch RUN --exit-status && gh run view RUN --log`): its exit code is the outcome, and the CLI still does not contact the network. A ci check recorded before a green still does not satisfy the gate.
 
+### Changed
+
+- When a criterion changes after the green of a task that has a valid red, `verify` and `status` ask to rerun the green instead of "new red/green"; a new red is needed only when the criterion asks for new behavior. Without a valid red the message is unchanged. The gate itself is unchanged: it always required only a green after the change.
+
 ## [0.3.1] - 2026-11-19
 
 ### Fixed

@@ -54,6 +54,38 @@
         "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "g2-green-only-message",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists",
+      "executed_at": "2026-12-05T08:10:10.079240Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/04-exec-red-g2-green-only-message.log",
+        "sha256": "866a06d864c8e7a40a64a00f9dd2d808128aefbad82f572683c37c0186406e07"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g2-green-only-message",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists",
+      "executed_at": "2026-12-05T08:10:30.655630Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/05-exec-green-g2-green-only-message.log",
+        "sha256": "a1327b5315b3260d521546ba00586f6cad5bd494af7f44188bba0ecde3a51223"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""

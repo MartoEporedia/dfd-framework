@@ -264,6 +264,7 @@
   "Suite eseguita su una versione diversa dei file: {}; rieseguire la suite.": "Suite run on a different version of the files: {}; rerun the suite.",
   "File sotto source_roots non dichiarato in evidence.files: {}.": "File under source_roots not declared in evidence.files: {}.",
   "Task {}: criterio {} cambiato dopo il green: servono nuovi red/green.": "Task {}: criterion {} changed after the green: new red/green required.",
+  "Task {}: criterio {} cambiato dopo il green: rieseguire il green (il red valido resta; un nuovo red solo se il criterio chiede un comportamento nuovo).": "Task {}: criterion {} changed after the green: rerun the green (the valid red still holds; a new red only if the criterion asks for new behavior).",
   "Evidenze assenti: eseguire prima dfd plan.": "Evidence missing: run dfd plan first.",
   "Suite e CI non appartengono a un task: omettere --task.": "Suite and CI do not belong to a task: omit --task.",
   "Red e green richiedono --task.": "Red and green require --task.",

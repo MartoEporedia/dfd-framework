@@ -538,18 +538,37 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
                 .max_by_key(|(date, _)| *date)
                 .map(|(_, check)| check);
             let Some(green) = latest_green else { continue };
+            // A failing red before that green still documents the covered requirement.
+            let green_at = DateTime::parse_from_rfc3339(&green.executed_at).ok();
+            let valid_red = evidence.checks.iter().any(|check| {
+                check.kind == CheckKind::Red
+                    && check.exit_code > 0
+                    && check.task.as_deref() == Some(task.id.as_str())
+                    && DateTime::parse_from_rfc3339(&check.executed_at)
+                        .ok()
+                        .is_some_and(|date| green_at.is_some_and(|green| date <= green))
+            });
             for criterion in &task.criteria {
                 let recorded = green
                     .criteria_fingerprints
                     .as_ref()
                     .and_then(|map| map.get(criterion));
                 if recorded != current_criteria.get(criterion) {
-                    errors.push(crate::localized_format!(
-                        "Task {}: criterio {} cambiato dopo il green: servono nuovi red/green.",
-                        "Task {}: criterion {} changed after the green: new red/green required.",
-                        task.id,
-                        criterion
-                    ));
+                    errors.push(if valid_red {
+                        crate::localized_format!(
+                            "Task {}: criterio {} cambiato dopo il green: rieseguire il green (il red valido resta; un nuovo red solo se il criterio chiede un comportamento nuovo).",
+                            "Task {}: criterion {} changed after the green: rerun the green (the valid red still holds; a new red only if the criterion asks for new behavior).",
+                            task.id,
+                            criterion
+                        )
+                    } else {
+                        crate::localized_format!(
+                            "Task {}: criterio {} cambiato dopo il green: servono nuovi red/green.",
+                            "Task {}: criterion {} changed after the green: new red/green required.",
+                            task.id,
+                            criterion
+                        )
+                    });
                 }
             }
         }
