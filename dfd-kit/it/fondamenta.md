@@ -190,6 +190,8 @@ In sintesi:
 - **Security**: review sicurezza, audit, protezione dati.
 - **Support**: feedback utenti, segnalazioni post-release.
 
+La modalità agentica autonoma è una delega esplicita, non un processo diverso: il responsabile umano conferma la policy del dominio e resta accountable delle decisioni dell'agente; l'agente può registrare decisioni di setup, design e release solo dentro quella delega confermata, sempre marcate come sue e ratificabili o revocabili. Controlli strutturali, evidenze, fingerprint e gate di review restano invariati, e una decisione dell'agente non conta mai come umana o come review indipendente.
+
 ---
 
 ## 5. DFD full vs DFD light

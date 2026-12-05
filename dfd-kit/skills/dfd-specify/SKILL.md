@@ -20,3 +20,5 @@ Read feature state/risk and domain dod.md, criteria.json, guardrails.md, process
 7. Run `dfd review-design <id>` for structural gaps; update both artifacts when design changes. Complete the suite scripts and CI workflows declared among suite_entrypoints before the design review: adding a CI step later changes the design fingerprint and requires reconfirmation. For a criterion verified only by measurements before and after, with no behavior that can fail first, propose `"regression": false` in design.json and say why in spec.md.
 
 Present specification/questions for review. Completed documents do not approve the design.
+
+In `supervised`/`autonomous` mode write doubts to the queue with `dfd ask` instead of asking in chat; keep blocking items for choices that stop the phase. A blocking design item makes the design gate `awaiting-answer` until `dfd answer`.

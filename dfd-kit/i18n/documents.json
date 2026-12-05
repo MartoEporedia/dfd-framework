@@ -98,8 +98,8 @@
     },
     "dfd-kit/CHANGELOG.md": {
       "italian": "dfd-kit/it/CHANGELOG.md",
-      "en_sha256": "3d52eca3dabdbc19b3c32f97d1d767df01f4588b6d35a0cbae8cdbd6ce832990",
-      "it_sha256": "160e971a4d9b7f23d2546058557b09b4904226906d0306f4434784f8a3f8e342"
+      "en_sha256": "03a7798136716528922833593a9a042392fbb770309c098acdf3922b9baefdcd",
+      "it_sha256": "b27050c3c61a95c150905e3127915e9427dffcf6ecb07bf7c94f3a8a42ab29fb"
     },
     "dfd-kit/CONTRIBUTING.md": {
       "italian": "dfd-kit/it/CONTRIBUTING.md",
@@ -108,8 +108,8 @@
     },
     "dfd-kit/README.md": {
       "italian": "dfd-kit/it/README.md",
-      "en_sha256": "36e2ee088ada56dcfbc8a8085e3adb9d55ea1810e0317caca479fc5ab44eea1d",
-      "it_sha256": "dc8d67c5709ceb3082739b769fbd69657a4337fda719d73d1038001c57c8ddb9"
+      "en_sha256": "d994e78e0d197ca153eae3e45cbd68426da3f61fc005e124f388b4b0d69cb3b8",
+      "it_sha256": "723d80ce2bc49ce387d5ddeadaeb14e21799e53264ed22359a23a12e09386008"
     },
     "dfd-kit/adozione.md": {
       "italian": "dfd-kit/it/adozione.md",
@@ -128,8 +128,8 @@
     },
     "dfd-kit/fondamenta.md": {
       "italian": "dfd-kit/it/fondamenta.md",
-      "en_sha256": "f2e075c90af95cdc56e405f16c1d8a0afc84aea22351dcaee094f617171dca7a",
-      "it_sha256": "4414f88e441a130f2cc10b2653d44a4a59cba80cae336220daa3f1bace390002"
+      "en_sha256": "f998c43b014a923ae4d7078c6c5184e708b219cf213f404a757a98d2c0c5b47f",
+      "it_sha256": "2e773e73f3e768004e831e26fc802e70662de0149707e9075502fc71ad89df72"
     },
     "dfd-kit/harness-proposta.md": {
       "italian": "dfd-kit/it/harness-proposta.md",
@@ -138,13 +138,13 @@
     },
     "dfd-kit/processo-e2e.md": {
       "italian": "dfd-kit/it/processo-e2e.md",
-      "en_sha256": "e3e1e61ce314ece6ac24d0f8222b2e3b21be80231ebedfd116b8796c0afe63ad",
-      "it_sha256": "8b6a42af38663343fb05f914e6b49cfdd821e90306a24eef8764fa21d360064c"
+      "en_sha256": "c31bdbc67caab679a016067fb86bf50f4620fd00f9f3cbff87a9d15003838b4f",
+      "it_sha256": "ad2de05f3d5c6f87660a26a7f95b7f20d7375964644c48d31f3f043a365816de"
     },
     "dfd-kit/raci.md": {
       "italian": "dfd-kit/it/raci.md",
-      "en_sha256": "92cb9bc5d7b55fb948c8fc1e7ba9d8ca0f8ce36d31ac2cd6fd0e652b59c857e4",
-      "it_sha256": "1e8fe6fd6a1db3683030c4943246094b4c758289c96ba3a7fafe2050f8bd8474"
+      "en_sha256": "587d57eed7e64bf495185fe35c1ad2bfaaa03f8b4dcc2b14df1f0793b60fc44d",
+      "it_sha256": "bf16f1bec5178417c5f132348e107b53a190915d60a44cc4b27a183e343e2f31"
     },
     "dfd-kit/rischio.md": {
       "italian": "dfd-kit/it/rischio.md",
@@ -155,6 +155,11 @@
       "italian": "dfd-kit/it/skills/dfd-assess/SKILL.md",
       "en_sha256": "b7b309749c4e98f6c6988461598500365764c09733a11201dec586ea0e480dfe",
       "it_sha256": "85c60433db538501fe6123af4737b8e44554c6699e549e9f473711503fe4bf52"
+    },
+    "dfd-kit/skills/dfd-auto/SKILL.md": {
+      "italian": "dfd-kit/it/skills/dfd-auto/SKILL.md",
+      "en_sha256": "5dc72f7e04b61a7780dc9f492cb4c2b8dde31c106beae7bb945eb22f19c4d4b6",
+      "it_sha256": "0effffee0457a5dd91616909ec89fda31288092c6c8e95fcf6a718eeff558914"
     },
     "dfd-kit/skills/dfd-feature/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-feature/SKILL.md",
@@ -183,28 +188,28 @@
     },
     "dfd-kit/skills/dfd-review-design/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-review-design/SKILL.md",
-      "en_sha256": "042408115e7a14328373e39ba28b22f069bc2e0a5f46878cbbcff4c274940c55",
-      "it_sha256": "d6849309324f5c6aa7b4452b3ab030f347259e5a23f81a6f5a0f11a64234d791"
+      "en_sha256": "38f879e3f2fb6fdf6afc95d9be22e7000b9998a0e8cd0fb2c9e8cb8b2d4089d4",
+      "it_sha256": "8cd082c817c615e3a0661137c31afd7d3688c1b627983d9fcfd806d8c6d06391"
     },
     "dfd-kit/skills/dfd-review-release/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-review-release/SKILL.md",
-      "en_sha256": "5a87ed5aa5f956cfcc7f2b349a69fbaacca9d36c806c2df23241486e3df3349d",
-      "it_sha256": "9abaa1cce843f94ee5419b02c2de998928aece28e132a0bb2f176589454276ca"
+      "en_sha256": "7c669516e372272eaa38279c6086e2a71ee6a57aad16e3c79975748c12e4610e",
+      "it_sha256": "95836232fbc92175ed4d5eb3ec186ec888e810671c53f19bd3d5e4967deefdf7"
     },
     "dfd-kit/skills/dfd-setup/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-setup/SKILL.md",
-      "en_sha256": "869c6925e7498c38c42004ff02a8d6e92a03563d54b2f90b6022352a4c88f1f5",
-      "it_sha256": "82cb984b87f6686ee8003e521dc6e64829c4e47216c474f2899ab793f23de420"
+      "en_sha256": "5de2250e92e4f5caeb65befea4c3ed90de5aef88c73eb07e768ba6dc6a9f9e99",
+      "it_sha256": "d38070e1d0de997844416bf41f063ae8cd95e8ebe101e2438c6a2d607f75c18b"
     },
     "dfd-kit/skills/dfd-specify/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-specify/SKILL.md",
-      "en_sha256": "1e222fa97f2ed554eca3b0f065d0ff9b8729fb0a63479e596b4b455d64c08941",
-      "it_sha256": "851be831f57183ecb576cd8e25bc37eb9decb61bf04d5c0c890248f8eaa67b5f"
+      "en_sha256": "fdbded572e73cd25d0ce14383a389229cbdf867ce3f1ff59b7b8169d1e089408",
+      "it_sha256": "9dfc1543038f52cf1e5917c72f9e680e0f5ba6623d3537a39a0af98947923a91"
     },
     "dfd-kit/skills/dfd-status/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-status/SKILL.md",
-      "en_sha256": "f743dc1fce8cec162c68e22fec1f8a166361011b3185ec95b1644c71060aef5c",
-      "it_sha256": "4f798a01a95bb4463c8256e1dfb553b73729afc602a83089146e78a8d44e1305"
+      "en_sha256": "a376b9b12c1918b93e7b2b1ba88d87a35865130ca96b7fbaad28bf2f33aae695",
+      "it_sha256": "8f22725d8962c7d4c1262a5d722c98bfca9d4c9e85a66108a6718399be388b03"
     },
     "dfd-kit/skills/dfd-verify/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-verify/SKILL.md",
@@ -233,8 +238,8 @@
     },
     "dfd-kit/templates/contratto_toolkit.md": {
       "italian": "dfd-kit/it/templates/contratto_toolkit.md",
-      "en_sha256": "3ba68e91850e5a2896e4a021d7fa955e4c3d7175802e8e42d474bb0711a40fbe",
-      "it_sha256": "f67a1bbf5ad68e1241d9293891f2e0a07683261ea6fcecc672f1e0fe48bef0d6"
+      "en_sha256": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+      "it_sha256": "c086eb3e42f73b265e79bb69933f6405d8e97f48bb58d41193f1c042bcd50c05"
     },
     "dfd-kit/templates/dod-estesa.md": {
       "italian": "dfd-kit/it/templates/dod-estesa.md",

@@ -298,6 +298,13 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         })
         .collect::<Result<Vec<_>>>()?;
     if !present.iter().any(|exists| *exists) {
+        if let Some(item) =
+            crate::inbox::first_blocking(store, &state.id, crate::inbox::Gate::Development)?
+        {
+            return Ok(
+                json!({"gate":"awaiting-answer","errors":[],"next":"dfd-answer","awaiting":item}),
+            );
+        }
         return Ok(json!({"gate":"not-started","errors":[],"next":"dfd-plan"}));
     }
     let mut errors = entry_errors(store, state)?;
@@ -643,10 +650,22 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         }
     }
     let ready = errors.is_empty();
-    Ok(
-        json!({"gate":if !ready {"blocked-evidence"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"ready-for-pre-release"}, "errors":errors,"lifecycle":policy,
-        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"undeclared_files":undeclared,"criteria_fingerprints":current_criteria,"next":if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}}),
-    )
+    let awaiting = crate::inbox::first_blocking(store, &state.id, crate::inbox::Gate::Development)?;
+    let gate = if awaiting.is_some() {
+        "awaiting-answer"
+    } else if !ready {
+        "blocked-evidence"
+    } else if policy.mode == LifecycleMode::DevelopmentOnly {
+        "development-complete"
+    } else {
+        "ready-for-pre-release"
+    };
+    let mut output = json!({"gate":gate, "errors":errors,"lifecycle":policy,
+        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"undeclared_files":undeclared,"criteria_fingerprints":current_criteria,"next":if awaiting.is_some() {"dfd-answer"} else if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}});
+    if let Some(item) = awaiting {
+        output["awaiting"] = json!(item);
+    }
+    Ok(output)
 }
 
 /// Tasks verified without red and their justification, for development and release
@@ -700,6 +719,7 @@ pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
     }
     let plan: Plan = store.json(&format!(".dfd/features/{id}/plan.json"))?;
     report.push_str(&without_red_report(&plan));
+    report.push_str(&crate::decisions_report(&state.decisions));
     report.push_str(&crate::i18n::text("\nControlli strutturali su evidenze dichiarate e hash locali; non certificano autenticità dei log, qualità del codice o approvazione del rilascio.\n"));
     store.write(
         &format!(".dfd/features/{id}/development-review.md"),

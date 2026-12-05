@@ -25,3 +25,5 @@ Presentare fase, blocco concreto e prossimo passo. Il campo `development` distin
 Con development-complete lo sviluppo è concluso nella modalità development-only: non proporre pre-release. Per una distribuzione serve una transizione esplicita di policy con rivalutazione e riconferma delle review; release.gate not-applicable indica questa separazione.
 
 status elenca changes rapidi e features; route rapid/light/full e gate guidano il prossimo passo. Il singolo dev può lavorare senza collaboration.json/team.json. Per rapido verificato fermarsi al completamento dello sviluppo; per distribuire promuovere a feature e valutare i requisiti di release. Non risolvere automaticamente conflitti Git su decisioni o evidenze.
+
+Leggere `autonomy` (modalità dichiarata/effettiva), `awaiting`, `inbox` e `pending_ratification`. `awaiting-answer` e `next: dfd-answer` indicano una voce bloccante da rispondere; le decisioni dell'agente restano distinguibili e ratificabili.

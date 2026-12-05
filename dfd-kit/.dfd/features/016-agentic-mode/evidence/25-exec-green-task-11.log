@@ -1,0 +1,3 @@
+$ sh -c grep -q "decisioni dell.agente" .dfd/domains/dfd-kit/dod.md
+# executed_at: 2026-12-05T22:51:09.203941Z
+# exit_code: 0

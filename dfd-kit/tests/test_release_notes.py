@@ -66,6 +66,18 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertNotIn("Prima release.", notes)
         self.assertNotIn("Lavoro non ancora rilasciato.", notes)
 
+    def test_agent_approved_release_is_declared_before_the_sections(self):
+        root = self.project()
+        feature = root / ".dfd" / "features" / "001-agent"
+        feature.mkdir(parents=True)
+        (feature / "release-decisions.json").write_text(
+            '{"schema_version":1,"decisions":[{"decision":"approved","actor":"agent",'
+            '"reviewer":"bot","recorded_at":"2026-01-01T00:00:00Z"}]}'
+        )
+        notes = load().notes(root, "v0.1.0")
+        self.assertIn("Agent-approved release by bot", notes)
+        self.assertLess(notes.index("Agent-approved release"), notes.index("## English"))
+
     def test_check_accepts_a_consistent_tag(self):
         self.assertEqual(load().check(self.project(), "v0.1.0"), [])
 

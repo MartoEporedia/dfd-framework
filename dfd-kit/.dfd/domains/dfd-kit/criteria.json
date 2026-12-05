@@ -24,7 +24,7 @@
     {
       "id": "SEC-03",
       "scope": "changes",
-      "statement": "Approvazioni umane sono registrate solo se espresse e pertinenti; modifiche invalidano i fingerprint previsti. Skill e CLI non inventano test, comunicazioni o decisioni."
+      "statement": "Decisioni umane registrate solo se espresse e pertinenti; decisioni dell'agente solo con una policy di autonomia confermata da un umano, sempre marcate come tali e mai conteggiate come umane o indipendenti; modifiche invalidano i fingerprint previsti. Skill e CLI non inventano test, evidenze o comunicazioni."
     },
     {
       "id": "SLO-01",

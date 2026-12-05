@@ -10,6 +10,7 @@ changelogs need a non-empty section `## [X.Y.Z]`. Standard library only.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -55,9 +56,33 @@ def check(root: Path, tag: str) -> list[str]:
     return errors
 
 
+def agent_approval(root: Path) -> dict | None:
+    """Latest release decision recorded by an agent, if it approved the release."""
+    latest = None
+    for path in sorted((root / ".dfd" / "features").glob("*/release-decisions.json")):
+        try:
+            decisions = json.loads(path.read_text()).get("decisions", [])
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not decisions:
+            continue
+        decision = decisions[-1]
+        if decision.get("actor") != "agent" or decision.get("decision") != "approved":
+            continue
+        if latest is None or decision.get("recorded_at", "") > latest.get("recorded_at", ""):
+            latest = decision
+    return latest
+
+
 def notes(root: Path, tag: str) -> str:
     version = TAG.match(tag).group(1)
     parts = []
+    approval = agent_approval(root)
+    if approval:
+        parts.append(
+            f"Agent-approved release by {approval.get('reviewer', 'agent')} "
+            f"({approval.get('recorded_at', '')}); pending human ratification."
+        )
     for name, language in CHANGELOGS:
         parts.append(f"## {language}\n\n{section((root / name).read_text(), version)}")
     return "\n\n".join(parts) + "\n"

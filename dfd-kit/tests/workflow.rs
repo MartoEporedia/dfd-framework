@@ -177,7 +177,7 @@ fn doctor_works_without_project_or_external_tools() {
     assert!(output.status.success());
     let value: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(value["runtime_dependencies"], json!([]));
-    assert_eq!(value["skills"].as_array().unwrap().len(), 12);
+    assert_eq!(value["skills"].as_array().unwrap().len(), 13);
 }
 
 #[test]
@@ -4239,4 +4239,733 @@ fn skills_guide_unforeseen_states_and_added_criteria() {
             }
         }
     }
+}
+
+fn confirm_policy(p: &Project, policy: Value) -> Value {
+    p.save(".dfd/domains/checkout/autonomy.json", &policy);
+    p.run(
+        &[
+            "decide",
+            "--stage",
+            "autonomy",
+            "--domain",
+            "checkout",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "TL",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Policy di autonomia confermata",
+            "--human-confirmed",
+        ],
+        0,
+    )
+}
+
+fn confirm_autonomy(p: &Project, agent: &str) -> Value {
+    confirm_policy(
+        p,
+        json!({"schema_version":1,"mode":"autonomous","agent":agent}),
+    )
+}
+
+#[test]
+fn autonomy_policy_confirmation_and_downgrade() {
+    let p = Project::new();
+    p.ready();
+    assert_eq!(
+        p.run(&["status", "001-paypal"], 0)["autonomy"]["mode"],
+        "interactive"
+    );
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"autonomous","agent":"claude-code"}),
+    );
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["autonomy"]["declared"], "autonomous");
+    assert_eq!(status["autonomy"]["mode"], "supervised");
+    assert_eq!(status["autonomy"]["confirmed"], false);
+    let confirmed = confirm_autonomy(&p, "claude-code");
+    assert_eq!(confirmed["confirmed"], true);
+    assert_eq!(
+        p.run(&["status", "001-paypal"], 0)["autonomy"]["mode"],
+        "autonomous"
+    );
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"autonomous","agent":"another-agent"}),
+    );
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["autonomy"]["mode"], "supervised");
+    assert_eq!(status["autonomy"]["stale"], true);
+    assert_eq!(status["autonomy"]["confirmed"], false);
+}
+
+#[test]
+fn autonomy_invalid_policy_fails_closed() {
+    let p = Project::new();
+    p.ready();
+    p.write(
+        ".dfd/domains/checkout/autonomy.json",
+        "{\"schema_version\":1,\"mode\":\"autonomous\"}",
+    );
+    p.run(&["status", "001-paypal"], 1);
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"autonomous","agent":"bot","stages":["autonomy"]}),
+    );
+    p.run(&["status", "001-paypal"], 1);
+    p.write(".dfd/domains/checkout/autonomy.json", "{not json");
+    p.run(&["status", "001-paypal"], 1);
+}
+
+#[test]
+fn queue_appends_dedupes_and_answers() {
+    let p = Project::new();
+    p.ready();
+    let first = p.run(
+        &[
+            "ask",
+            "001-paypal",
+            "--text",
+            "Quale provider usare?",
+            "--option",
+            "Provider A",
+            "--option",
+            "Provider B",
+            "--blocking",
+            "--stage",
+            "design",
+        ],
+        0,
+    );
+    let item = first["item"]["id"].as_str().unwrap().to_string();
+    assert_eq!(first["duplicated"], false);
+    assert!(first["item"]["answer_command"]
+        .as_str()
+        .unwrap()
+        .contains("--choice 1"));
+    let duplicate = p.run(
+        &[
+            "ask",
+            "001-paypal",
+            "--text",
+            "Quale provider usare?",
+            "--option",
+            "Provider A",
+            "--blocking",
+            "--stage",
+            "design",
+        ],
+        0,
+    );
+    assert_eq!(duplicate["duplicated"], true);
+    assert_eq!(duplicate["item"]["id"], item);
+    let inbox = p.run(&["inbox", "001-paypal"], 2);
+    assert_eq!(inbox["blocking"], true);
+    assert_eq!(inbox["items"].as_array().unwrap().len(), 1);
+    let answered = p.run(
+        &[
+            "answer",
+            "001-paypal",
+            &item,
+            "--choice",
+            "2",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    assert_eq!(answered["item"]["answer"], "Provider B");
+    assert_eq!(answered["item"]["answered_by"], "human");
+    assert_eq!(p.run(&["inbox", "001-paypal"], 0)["items"], json!([]));
+    p.run(
+        &[
+            "answer",
+            "001-paypal",
+            &item,
+            "--choice",
+            "1",
+            "--human-confirmed",
+        ],
+        1,
+    );
+    p.run(
+        &[
+            "answer",
+            "001-paypal",
+            "item-99",
+            "--choice",
+            "1",
+            "--human-confirmed",
+        ],
+        1,
+    );
+    p.run(
+        &[
+            "answer",
+            "001-paypal",
+            &item,
+            "--choice",
+            "9",
+            "--human-confirmed",
+        ],
+        1,
+    );
+}
+
+#[test]
+fn awaiting_answer_blocks_design_until_answered() {
+    let p = Project::new();
+    p.ready();
+    let item = p.run(
+        &[
+            "ask",
+            "001-paypal",
+            "--text",
+            "Provider da usare?",
+            "--option",
+            "A",
+            "--blocking",
+            "--stage",
+            "design",
+        ],
+        0,
+    )["item"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["gate"], "awaiting-answer");
+    assert_eq!(status["next"], "dfd-answer");
+    assert_eq!(status["awaiting"]["id"], item);
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "TL",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Tentativo prima della risposta",
+            "--human-confirmed",
+        ],
+        1,
+    );
+    p.run(
+        &[
+            "answer",
+            "001-paypal",
+            &item,
+            "--choice",
+            "1",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    p.approve();
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "approved");
+}
+
+#[test]
+fn agent_decisions_require_confirmed_policy_and_are_marked() {
+    let p = Project::new();
+    p.ready();
+    confirm_autonomy(&p, "claude-code");
+    let output = p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Design approvato dall'agente",
+            "--rationale",
+            "Test e guardrail verificati",
+            "--actor",
+            "agent",
+        ],
+        0,
+    );
+    assert_eq!(output["gate"], "approved");
+    let status = p.run(&["status", "001-paypal"], 0);
+    let decision = status["decisions"].as_array().unwrap().last().unwrap();
+    assert_eq!(decision["actor"], "agent");
+    assert_eq!(decision["reviewer"], "claude-code");
+    assert!(decision["autonomy_fingerprint"].is_string());
+    assert_eq!(decision["rationale"], "Test e guardrail verificati");
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"autonomous","agent":"claude-code","escalate":[{"dimension":"security","level":"high"}]}),
+    );
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["gate"], "stale-review");
+    assert_eq!(status["autonomy_stale"], true);
+}
+
+#[test]
+fn agent_decision_rejections_are_explicit() {
+    let p = Project::new();
+    p.ready();
+    let agent = |p: &Project| {
+        p.run(
+            &[
+                "decide",
+                "001-paypal",
+                "--decision",
+                "approved",
+                "--role",
+                "tech-lead",
+                "--note",
+                "Design",
+                "--rationale",
+                "Verificato",
+                "--actor",
+                "agent",
+            ],
+            1,
+        )
+    };
+    // No policy.
+    agent(&p);
+    // Supervised policy.
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"supervised","agent":"bot"}),
+    );
+    agent(&p);
+    // Autonomous but unconfirmed.
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"autonomous","agent":"bot"}),
+    );
+    agent(&p);
+    // Delegated stage excludes design.
+    confirm_policy(
+        &p,
+        json!({"schema_version":1,"mode":"autonomous","agent":"bot","stages":["release"]}),
+    );
+    agent(&p);
+    // Escalation on the current risk.
+    let mut risk = p.read(".dfd/features/001-paypal/risk.json");
+    risk["dimensions"]["security"]["level"] = json!("high");
+    p.save(".dfd/features/001-paypal/risk.json", &risk);
+    p.run(&["assess", "001-paypal"], 0);
+    confirm_policy(
+        &p,
+        json!({"schema_version":1,"mode":"autonomous","agent":"bot","escalate":[{"dimension":"security","level":"high"}]}),
+    );
+    agent(&p);
+    // Agent and human confirmation together.
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Design",
+            "--rationale",
+            "Verificato",
+            "--actor",
+            "agent",
+            "--human-confirmed",
+        ],
+        2,
+    );
+    // The autonomy stage is never delegable.
+    p.run(
+        &[
+            "decide",
+            "--stage",
+            "autonomy",
+            "--domain",
+            "checkout",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Autonomia",
+            "--reviewer",
+            "bot",
+            "--rationale",
+            "Autoconcessa",
+            "--actor",
+            "agent",
+        ],
+        1,
+    );
+}
+
+#[test]
+fn agent_answers_and_links_queue_items() {
+    let p = Project::new();
+    p.ready();
+    confirm_autonomy(&p, "bot");
+    let item = p.run(
+        &[
+            "ask",
+            "001-paypal",
+            "--text",
+            "Provider da usare?",
+            "--option",
+            "A",
+            "--blocking",
+            "--stage",
+            "design",
+        ],
+        0,
+    )["item"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let answered = p.run(
+        &[
+            "answer",
+            "001-paypal",
+            &item,
+            "--choice",
+            "1",
+            "--actor",
+            "agent",
+            "--rationale",
+            "Scelta coerente con i guardrail",
+        ],
+        0,
+    );
+    assert_eq!(answered["item"]["answered_by"], "agent");
+    let output = p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Design approvato",
+            "--rationale",
+            "Guardrail e test verificati",
+            "--actor",
+            "agent",
+            "--inbox",
+            &item,
+        ],
+        0,
+    );
+    assert_eq!(output["gate"], "approved");
+    let decision = p.run(&["status", "001-paypal"], 0)["decisions"]
+        .as_array()
+        .unwrap()
+        .last()
+        .unwrap()
+        .clone();
+    assert_eq!(decision["inbox_refs"], json!([item]));
+
+    let p = Project::new();
+    p.ready();
+    confirm_autonomy(&p, "bot");
+    let item = p.run(
+        &[
+            "ask",
+            "001-paypal",
+            "--text",
+            "Provider da usare?",
+            "--option",
+            "A",
+            "--blocking",
+            "--stage",
+            "design",
+        ],
+        0,
+    )["item"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    p.run(
+        &[
+            "answer",
+            "001-paypal",
+            &item,
+            "--choice",
+            "1",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Design approvato",
+            "--rationale",
+            "Verificato",
+            "--actor",
+            "agent",
+            "--inbox",
+            &item,
+        ],
+        1,
+    );
+}
+
+#[test]
+fn pending_ratification_appears_and_human_decision_closes_it() {
+    let p = Project::new();
+    p.ready();
+    confirm_autonomy(&p, "bot");
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Design approvato dall'agente",
+            "--rationale",
+            "Verificato",
+            "--actor",
+            "agent",
+        ],
+        0,
+    );
+    let pending = p.run(&["status", "001-paypal"], 0)["pending_ratification"].clone();
+    assert_eq!(pending.as_array().unwrap().len(), 1);
+    assert_eq!(pending[0]["stage"], "design");
+    assert_eq!(pending[0]["actor"], "agent");
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "TL",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Ratifica umana",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["pending_ratification"], json!([]));
+    assert_eq!(status["decisions"].as_array().unwrap().len(), 2);
+    assert_eq!(status["decisions"][1]["actor"], Value::Null);
+}
+
+#[test]
+fn release_queue_blocks_release_until_answered() {
+    let p = Project::new();
+    p.pre_release_ready();
+    let item = p.run(
+        &[
+            "ask",
+            "001-paypal",
+            "--text",
+            "Finestra di rilascio?",
+            "--option",
+            "Oggi",
+            "--blocking",
+            "--stage",
+            "release",
+        ],
+        0,
+    )["item"]["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let review = p.run(&["review-release", "001-paypal"], 0);
+    assert_eq!(review["release"]["gate"], "awaiting-answer");
+    assert_eq!(review["release"]["next"], "dfd-answer");
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--stage",
+            "release",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "TL",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Release",
+            "--human-confirmed",
+        ],
+        1,
+    );
+    p.run(
+        &[
+            "answer",
+            "001-paypal",
+            &item,
+            "--choice",
+            "1",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    p.approve_release();
+}
+
+#[test]
+fn review_reports_mark_the_decision_actor() {
+    let p = Project::new();
+    p.ready();
+    confirm_autonomy(&p, "bot");
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Design approvato dall'agente",
+            "--rationale",
+            "Verificato",
+            "--actor",
+            "agent",
+        ],
+        0,
+    );
+    p.run(&["review-design", "001-paypal"], 0);
+    let report = fs::read_to_string(p.path(".dfd/features/001-paypal/design-review.md")).unwrap();
+    assert!(report.contains("agent (bot)"), "{report}");
+}
+
+#[test]
+fn agent_can_approve_release_with_a_confirmed_policy() {
+    let p = Project::new();
+    p.pre_release_ready();
+    confirm_autonomy(&p, "bot");
+    let output = p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--stage",
+            "release",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Release approvata dall'agente",
+            "--rationale",
+            "Rollout e soglie verificati",
+            "--actor",
+            "agent",
+        ],
+        0,
+    );
+    assert_eq!(output["release"]["gate"], "approved");
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["release"]["gate"], "approved");
+    let pending = status["pending_ratification"].as_array().unwrap();
+    assert!(pending.iter().any(|item| item["stage"] == "release"));
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--stage",
+            "release",
+            "--decision",
+            "changes-requested",
+            "--reviewer",
+            "TL",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Revoca umana della release",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    let status = p.run(&["status", "001-paypal"], 0);
+    assert_eq!(status["release"]["gate"], "changes-requested");
+}
+
+#[test]
+fn independent_review_rejects_an_agent_release_decision() {
+    let p = Project::new();
+    p.pre_release_ready();
+    p.save(
+        ".dfd/domains/checkout/team.json",
+        &json!({"schema_version":1,"independent_review":true,"integrated_checks_required":false}),
+    );
+    p.run(
+        &[
+            "context",
+            "001-paypal",
+            "--owner",
+            "Alice",
+            "--branch",
+            "feature/a",
+            "--revision",
+            "integrated-1",
+            "--pull-request",
+            "pr-1",
+        ],
+        0,
+    );
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "Bob",
+            "--role",
+            "reviewer",
+            "--note",
+            "Review PR corrente",
+            "--human-confirmed",
+            "--file",
+            "src/checkout.rs",
+            "--file",
+            "tests/checkout.rs",
+        ],
+        0,
+    );
+    confirm_autonomy(&p, "bot");
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--stage",
+            "release",
+            "--decision",
+            "approved",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Release approvata dall'agente",
+            "--rationale",
+            "Rollout verificato",
+            "--actor",
+            "agent",
+        ],
+        1,
+    );
 }

@@ -1,8 +1,652 @@
 {
   "schema_version": 1,
-  "design_fingerprint": "165d7fc4b8cbb3933541b0c341c2d6abdf89cec198b8c3364c7ffffdccafaf76",
-  "plan_hash": "fd4c6c4859d8fa7fe45815c05d70f63110295cfd35320003e74f83d97edd9e43",
-  "files": [],
-  "checks": [],
-  "refactor_notes": ""
+  "design_fingerprint": "59d4d7d7381b2694f5700714cc63258a1a7a9c0fcc3bb07178524e1bf0221b55",
+  "plan_hash": "28387f437ad9e108f36966532e4db57287e1170788fc0ff51d75e017df653fbe",
+  "files": [
+    {
+      "path": "src/model.rs",
+      "sha256": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd"
+    },
+    {
+      "path": "src/autonomy.rs",
+      "sha256": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff"
+    },
+    {
+      "path": "src/inbox.rs",
+      "sha256": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0"
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "73b2aa230453903b16b6d3a1be51609d2a96187e778406159cedd4e0168482f8"
+    },
+    {
+      "path": "src/development.rs",
+      "sha256": "42f2232ac6c0acafd6cf1304102a1d4986e07ae78f684f6e05b9542cdb682fa6"
+    },
+    {
+      "path": "src/release.rs",
+      "sha256": "847eeecaef3a534c1e2bb5d1f873efb1dd84f83d18800b8d70c1edcc326078b6"
+    },
+    {
+      "path": "src/collaboration.rs",
+      "sha256": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46"
+    },
+    {
+      "path": "src/quick.rs",
+      "sha256": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f"
+    },
+    {
+      "path": "src/cli.rs",
+      "sha256": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8"
+    },
+    {
+      "path": "tests/workflow.rs",
+      "sha256": "751cee5c44baf35c5e5f55dfdf9ed2783c3ea3f36cbb3713c34931528a06eeb6"
+    },
+    {
+      "path": "tests/test_release_notes.py",
+      "sha256": "3f2782f137280e265b43dd728cfa8e663dbc08427228382da740342b636a8444"
+    },
+    {
+      "path": "scripts/release_notes.py",
+      "sha256": "85b528ae3ae9193d2b0c1fc5a6b088f6d1a5eae1d25874db69101bf752054273"
+    },
+    {
+      "path": "scripts/mutation_test.py",
+      "sha256": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45"
+    },
+    {
+      "path": "mutations/gates.json",
+      "sha256": "382c49e9af9bc5f1d550a132e8c8ef8c4b5591a926dd7cc09492f488b3ebcbff"
+    },
+    {
+      "path": "i18n/en.json",
+      "sha256": "86ab5b4c16b2e57fd88537e84559e2d0606197c87c7f7b63f48bec43e28a7fa2"
+    },
+    {
+      "path": "i18n/documents.json",
+      "sha256": "82440b5dec8145dc319197c705ae3511b89aa12242e5f383f92866a0f8a26bbe"
+    },
+    {
+      "path": "templates/contratto_toolkit.md",
+      "sha256": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "03a7798136716528922833593a9a042392fbb770309c098acdf3922b9baefdcd"
+    }
+  ],
+  "checks": [
+    {
+      "task": "task-1",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow autonomy_invalid_policy_fails_closed",
+      "executed_at": "2026-12-05T22:49:57.706746Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/01-exec-red-task-1.log",
+        "sha256": "5c9153798cc2e34989e67faea1a67fde6bc1ccfca1464ec80c21835dadffa4f5"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-01": "bb4c537376599e6c88603da1d9e4cb7ff2e061f5f7ecdbc71ac76f07e13c93e0",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3",
+        "SLO-03": "cff14486553ce3d66ed735d22a7f45e7ee31f02a6dfca61b20b72ec5472a9876"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-2",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow autonomy_policy_confirmation_and_downgrade",
+      "executed_at": "2026-12-05T22:49:58.647157Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/02-exec-red-task-2.log",
+        "sha256": "8d8769d2cc1f68ba99094f2f9f52321320aa938903ce0a6f4c53de161fa808f6"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-3",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow queue_appends_dedupes_and_answers",
+      "executed_at": "2026-12-05T22:49:59.604831Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/03-exec-red-task-3.log",
+        "sha256": "fbf4fe1ed4944b8dd34fb563ade5fb66601e7fa32d7dffbed96338e9c051d489"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "SEC-01": "bb4c537376599e6c88603da1d9e4cb7ff2e061f5f7ecdbc71ac76f07e13c93e0",
+        "SEC-02": "5fd08a2b26d610bf540c7c1c61e29d39768ac6c88239f2013315935cf375487b",
+        "SLO-03": "cff14486553ce3d66ed735d22a7f45e7ee31f02a6dfca61b20b72ec5472a9876"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-4",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow awaiting_answer_blocks_design_until_answered",
+      "executed_at": "2026-12-05T22:50:00.597789Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/04-exec-red-task-4.log",
+        "sha256": "f3cc79683d6f39e9df01b4ddf1ee56c9e630a944973d75180530f539d73dd229"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-5",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow queue_appends_dedupes_and_answers",
+      "executed_at": "2026-12-05T22:50:01.557299Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/05-exec-red-task-5.log",
+        "sha256": "3b3f2023194cbdd2178799919ccd7d37402b58e5a8803c211ee52768511795ad"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "SEC-02": "5fd08a2b26d610bf540c7c1c61e29d39768ac6c88239f2013315935cf375487b"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-6",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow agent_decisions_require_confirmed_policy_and_are_marked",
+      "executed_at": "2026-12-05T22:50:02.502586Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/06-exec-red-task-6.log",
+        "sha256": "1cd44a8e225150071012a642dc41328f18b9ddbaedffc5809926bb714c03a177"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183",
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-7",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow agent_answers_and_links_queue_items",
+      "executed_at": "2026-12-05T22:50:03.449635Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/07-exec-red-task-7.log",
+        "sha256": "453bb6c11eecb01addf9fc8c92e6aa4937a4a728e18b0aa02f4ca0640cb5089e"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183",
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-8",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow independent_review_rejects_an_agent_release_decision",
+      "executed_at": "2026-12-05T22:50:04.516122Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/08-exec-red-task-8.log",
+        "sha256": "d49ba98f42eb3a569958521a78998bd82ebe614ebc9a1c80caf30490e13244ac"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-9",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow pending_ratification_appears_and_human_decision_closes_it",
+      "executed_at": "2026-12-05T22:50:05.506605Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/09-exec-red-task-9.log",
+        "sha256": "b5f8d5989d9d09ade829a19e4767a346e6d9fd7f666c50644253acac7ec2b212"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-10",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow review_reports_mark_the_decision_actor",
+      "executed_at": "2026-12-05T22:50:06.425189Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/10-exec-red-task-10.log",
+        "sha256": "cae7e44e0fcc07d90c36770a3f21cd8f6461b6f5fd0df5b8eb5d19501d936620"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "UX-01": "e9fb0093488c4c223767cc2aed5c3b20986f4fec343254d509e073f4915b61f7"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-11",
+      "kind": "red",
+      "command": "sh -c git show HEAD:dfd-kit/.dfd/domains/dfd-kit/dod.md | grep -q \"decisioni dell.agente\"",
+      "executed_at": "2026-12-05T22:50:06.457478Z",
+      "exit_code": 1,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/11-exec-red-task-11.log",
+        "sha256": "3469f47a88bde7db87aa15c8145f97f1b3b5660f8e372f784eb5537298a2f835"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "UX-01": "e9fb0093488c4c223767cc2aed5c3b20986f4fec343254d509e073f4915b61f7"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-12",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow doctor_works_without_project_or_external_tools",
+      "executed_at": "2026-12-05T22:50:07.046355Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/12-exec-red-task-12.log",
+        "sha256": "e9ac3b9940b2e4742dde348691875654cff555b446df232bcbc07520eba19751"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3",
+        "UX-01": "e9fb0093488c4c223767cc2aed5c3b20986f4fec343254d509e073f4915b61f7",
+        "UX-02": "d236d6ba0fc45e455a9c584dedb23a2f380bb18d2128e18bd51b51db0dee88c3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-13",
+      "kind": "red",
+      "command": "python3 /tmp/dfd-base/dfd-kit/scripts/mutation_test.py --only autonomy-confirmation-check",
+      "executed_at": "2026-12-05T22:50:07.228303Z",
+      "exit_code": 1,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/13-exec-red-task-13.log",
+        "sha256": "0342ac87dd3a14af47c5337cb22f68c714f650c61eda7f00f61369f6157ab736"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "COST-02": "27fea78551164e3294cbd747bd4046f0ecea971d3ca0477304f157b2272c5928",
+        "SLO-02": "8edf6766e1095960734a9d4435397f9d0d72c040744094976ede380f2bb1145d"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-14",
+      "kind": "red",
+      "command": "cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow",
+      "executed_at": "2026-12-05T22:50:46.229015Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/14-exec-red-task-14.log",
+        "sha256": "e4199097f49e8d875510c9a820649b7b8cc46a4442d1993febdcd1b74df915a4"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183",
+        "SLO-02": "8edf6766e1095960734a9d4435397f9d0d72c040744094976ede380f2bb1145d"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-1",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow autonomy_invalid_policy_fails_closed",
+      "executed_at": "2026-12-05T22:50:59.670047Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/15-exec-green-task-1.log",
+        "sha256": "950841856677181761882545c92e97f0a59dc30dfdf2d659adf083a5b1ad161b"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-01": "bb4c537376599e6c88603da1d9e4cb7ff2e061f5f7ecdbc71ac76f07e13c93e0",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3",
+        "SLO-03": "cff14486553ce3d66ed735d22a7f45e7ee31f02a6dfca61b20b72ec5472a9876"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-2",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow autonomy_policy_confirmation_and_downgrade",
+      "executed_at": "2026-12-05T22:51:00.680224Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/16-exec-green-task-2.log",
+        "sha256": "5344605237ebc15f353cfbd002224798bc225a4b9a592e60e695207040938e79"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-3",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow queue_appends_dedupes_and_answers",
+      "executed_at": "2026-12-05T22:51:01.682589Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/17-exec-green-task-3.log",
+        "sha256": "b51d6100672d5c4c0bd75b2fe8ad2330f5a5ff501c0595b9799bc73c3224bb03"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "SEC-01": "bb4c537376599e6c88603da1d9e4cb7ff2e061f5f7ecdbc71ac76f07e13c93e0",
+        "SEC-02": "5fd08a2b26d610bf540c7c1c61e29d39768ac6c88239f2013315935cf375487b",
+        "SLO-03": "cff14486553ce3d66ed735d22a7f45e7ee31f02a6dfca61b20b72ec5472a9876"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-4",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow awaiting_answer_blocks_design_until_answered",
+      "executed_at": "2026-12-05T22:51:02.693264Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/18-exec-green-task-4.log",
+        "sha256": "7fc14f7a9b47cf8eb70680da89124eb4aba2c859df04f56f92489fd51ed24a4b"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-5",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow queue_appends_dedupes_and_answers",
+      "executed_at": "2026-12-05T22:51:03.711851Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/19-exec-green-task-5.log",
+        "sha256": "bfdf1f214af0544757a030a74a74bde2beb33296458f56f36ba6c29f8d1b4caf"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "SEC-02": "5fd08a2b26d610bf540c7c1c61e29d39768ac6c88239f2013315935cf375487b"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-6",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow agent_decisions_require_confirmed_policy_and_are_marked",
+      "executed_at": "2026-12-05T22:51:04.681490Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/20-exec-green-task-6.log",
+        "sha256": "f5faf9049f715bd025848f847f38b30061e93cc68cea2caef15f580157f56c58"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183",
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-7",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow agent_answers_and_links_queue_items",
+      "executed_at": "2026-12-05T22:51:06.056187Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/21-exec-green-task-7.log",
+        "sha256": "6f7227bafdc5257e8a5286721cf0aab1996d130226daa72954d80e3f280ed9a0"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183",
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-8",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow independent_review_rejects_an_agent_release_decision",
+      "executed_at": "2026-12-05T22:51:07.156899Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/22-exec-green-task-8.log",
+        "sha256": "f92c1b3dc72b57b9dc1013c2c291b0d71848df76a6dd5e91b8d12c1fde1cea43"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-9",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow pending_ratification_appears_and_human_decision_closes_it",
+      "executed_at": "2026-12-05T22:51:08.192909Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/23-exec-green-task-9.log",
+        "sha256": "789d956b541f549afcae8514ea300ae2878cffe51da6d63b83ce345a4be32bb8"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-10",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow review_reports_mark_the_decision_actor",
+      "executed_at": "2026-12-05T22:51:09.185587Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/24-exec-green-task-10.log",
+        "sha256": "918097ea0178b4cc9ed72f422e40a847cae43ad5b5f0c4ff721ea8badde06da3"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0f06c8b69232cea59c4a0f3b3ce609721b656160a119f239aec8d2a8ce2f2f2b",
+        "UX-01": "e9fb0093488c4c223767cc2aed5c3b20986f4fec343254d509e073f4915b61f7"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-11",
+      "kind": "green",
+      "command": "sh -c grep -q \"decisioni dell.agente\" .dfd/domains/dfd-kit/dod.md",
+      "executed_at": "2026-12-05T22:51:09.203941Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/25-exec-green-task-11.log",
+        "sha256": "e2c19d2007c3a1dcaa654dd4547ef0ee16b52fd1d43098e0fbb171e09cf0fc7b"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "UX-01": "e9fb0093488c4c223767cc2aed5c3b20986f4fec343254d509e073f4915b61f7"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-12",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow doctor_works_without_project_or_external_tools",
+      "executed_at": "2026-12-05T22:51:09.776334Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/26-exec-green-task-12.log",
+        "sha256": "511f2ce96f440dbfbbecec09d1f83e406cd6eb330569ad1563a85bd82cb58dcc"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3",
+        "UX-01": "e9fb0093488c4c223767cc2aed5c3b20986f4fec343254d509e073f4915b61f7",
+        "UX-02": "d236d6ba0fc45e455a9c584dedb23a2f380bb18d2128e18bd51b51db0dee88c3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-14",
+      "kind": "green",
+      "command": "cargo test --locked --offline",
+      "executed_at": "2026-12-05T22:55:55.178927Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/28-exec-green-task-14.log",
+        "sha256": "5216fb3f9cb257cc33518b9de8bef41009d2a6e81d4ec41795fec90bfd39bb5b"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183",
+        "SLO-02": "8edf6766e1095960734a9d4435397f9d0d72c040744094976ede380f2bb1145d"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "suite",
+      "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 scripts/check_translations.py",
+      "executed_at": "2026-12-05T22:57:38.615600Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/29-exec-suite.log",
+        "sha256": "b50c4b72f01a1151ee3c52efd18479652baa089dbb7c4cee8ce03b36b1a7a786"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "03a7798136716528922833593a9a042392fbb770309c098acdf3922b9baefdcd",
+        "i18n/documents.json": "82440b5dec8145dc319197c705ae3511b89aa12242e5f383f92866a0f8a26bbe",
+        "i18n/en.json": "86ab5b4c16b2e57fd88537e84559e2d0606197c87c7f7b63f48bec43e28a7fa2",
+        "mutations/gates.json": "382c49e9af9bc5f1d550a132e8c8ef8c4b5591a926dd7cc09492f488b3ebcbff",
+        "scripts/mutation_test.py": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45",
+        "scripts/release_notes.py": "85b528ae3ae9193d2b0c1fc5a6b088f6d1a5eae1d25874db69101bf752054273",
+        "src/autonomy.rs": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff",
+        "src/cli.rs": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8",
+        "src/collaboration.rs": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46",
+        "src/development.rs": "42f2232ac6c0acafd6cf1304102a1d4986e07ae78f684f6e05b9542cdb682fa6",
+        "src/inbox.rs": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0",
+        "src/lib.rs": "73b2aa230453903b16b6d3a1be51609d2a96187e778406159cedd4e0168482f8",
+        "src/model.rs": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd",
+        "src/quick.rs": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f",
+        "src/release.rs": "847eeecaef3a534c1e2bb5d1f873efb1dd84f83d18800b8d70c1edcc326078b6",
+        "templates/contratto_toolkit.md": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+        "tests/test_release_notes.py": "3f2782f137280e265b43dd728cfa8e663dbc08427228382da740342b636a8444",
+        "tests/workflow.rs": "12dde84b4146dc020ba5ef38d26e00eb97d57f20507af896403f7b128fd6293a"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-6",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow agent_decisions_require_confirmed_policy_and_are_marked",
+      "executed_at": "2026-12-05T22:58:44.227018Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/29-exec-green-task-6.log",
+        "sha256": "881dbe7a1c598a20a3663421bb806b9242f7931b54a164f427353c0641a3fc3b"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "03a7798136716528922833593a9a042392fbb770309c098acdf3922b9baefdcd",
+        "i18n/documents.json": "82440b5dec8145dc319197c705ae3511b89aa12242e5f383f92866a0f8a26bbe",
+        "i18n/en.json": "86ab5b4c16b2e57fd88537e84559e2d0606197c87c7f7b63f48bec43e28a7fa2",
+        "mutations/gates.json": "382c49e9af9bc5f1d550a132e8c8ef8c4b5591a926dd7cc09492f488b3ebcbff",
+        "scripts/mutation_test.py": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45",
+        "scripts/release_notes.py": "85b528ae3ae9193d2b0c1fc5a6b088f6d1a5eae1d25874db69101bf752054273",
+        "src/autonomy.rs": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff",
+        "src/cli.rs": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8",
+        "src/collaboration.rs": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46",
+        "src/development.rs": "42f2232ac6c0acafd6cf1304102a1d4986e07ae78f684f6e05b9542cdb682fa6",
+        "src/inbox.rs": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0",
+        "src/lib.rs": "73b2aa230453903b16b6d3a1be51609d2a96187e778406159cedd4e0168482f8",
+        "src/model.rs": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd",
+        "src/quick.rs": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f",
+        "src/release.rs": "847eeecaef3a534c1e2bb5d1f873efb1dd84f83d18800b8d70c1edcc326078b6",
+        "templates/contratto_toolkit.md": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+        "tests/test_release_notes.py": "3f2782f137280e265b43dd728cfa8e663dbc08427228382da740342b636a8444",
+        "tests/workflow.rs": "ead6612966467d85552e7a70211e6ba80a97f2b97f896d7439d3089ad557c605"
+      },
+      "criteria_fingerprints": {
+        "OBS-02": "8ec4f8638df2f50aa87cc0de875d0d2eeb648ee28214924ca640290d41d04183",
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-8",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow independent_review_rejects_an_agent_release_decision",
+      "executed_at": "2026-12-05T22:58:47.246250Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/30-exec-green-task-8.log",
+        "sha256": "d75a771c0253ae3c0632ed96bd80670ad2aff3b99422252d17f238d4cb7f77a0"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "03a7798136716528922833593a9a042392fbb770309c098acdf3922b9baefdcd",
+        "i18n/documents.json": "82440b5dec8145dc319197c705ae3511b89aa12242e5f383f92866a0f8a26bbe",
+        "i18n/en.json": "86ab5b4c16b2e57fd88537e84559e2d0606197c87c7f7b63f48bec43e28a7fa2",
+        "mutations/gates.json": "382c49e9af9bc5f1d550a132e8c8ef8c4b5591a926dd7cc09492f488b3ebcbff",
+        "scripts/mutation_test.py": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45",
+        "scripts/release_notes.py": "85b528ae3ae9193d2b0c1fc5a6b088f6d1a5eae1d25874db69101bf752054273",
+        "src/autonomy.rs": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff",
+        "src/cli.rs": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8",
+        "src/collaboration.rs": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46",
+        "src/development.rs": "42f2232ac6c0acafd6cf1304102a1d4986e07ae78f684f6e05b9542cdb682fa6",
+        "src/inbox.rs": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0",
+        "src/lib.rs": "73b2aa230453903b16b6d3a1be51609d2a96187e778406159cedd4e0168482f8",
+        "src/model.rs": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd",
+        "src/quick.rs": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f",
+        "src/release.rs": "847eeecaef3a534c1e2bb5d1f873efb1dd84f83d18800b8d70c1edcc326078b6",
+        "templates/contratto_toolkit.md": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+        "tests/test_release_notes.py": "3f2782f137280e265b43dd728cfa8e663dbc08427228382da740342b636a8444",
+        "tests/workflow.rs": "ead6612966467d85552e7a70211e6ba80a97f2b97f896d7439d3089ad557c605"
+      },
+      "criteria_fingerprints": {
+        "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
+        "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3"
+      },
+      "recorded_by": "dfd"
+    }
+  ],
+  "refactor_notes": "Estratti i moduli autonomy.rs e inbox.rs per tenere lib.rs leggibile; helper condivisi per attore, gate e decisioni. Strumentazione osservabilità: status espone autonomy/awaiting/pending_ratification, inbox elenca le voci con comando di risposta, i report di design/sviluppo/release mostrano l'attore e le release notes dichiarano una release approvata dall'agente."
 }

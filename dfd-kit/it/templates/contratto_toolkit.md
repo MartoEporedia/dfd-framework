@@ -24,10 +24,22 @@ Usare il binario `dfd` per il proprio sistema, senza runtime o pacchetti aggiunt
 | `doctor` | Verifica skill e risorse incorporate nel binario |
 | `status [001-paypal]` | Ripresa del lavoro e lacune rilevate |
 | `decide 001-paypal --decision approved --reviewer "TL" --role tech-lead --note "Review effettuata" --human-confirmed` | Registrazione dichiarata di una decisione umana |
+| `ask 001-paypal --text "..." --option A --blocking --stage design` | Aggiunge un dubbio o una richiesta di decisione alla coda |
+| `inbox [001-paypal]` | Elenca le voci aperte, bloccanti per prime; exit 2 se una è aperta |
+| `answer 001-paypal item-1 --choice 1 --human-confirmed` | Risposta umana a una voce; non approva alcun gate |
+| `decide 001-paypal --actor agent --rationale "..." ...` | Decisione dell'agente con policy di autonomia confermata |
 
 Output JSON; exit code `0` per un comando riuscito, `1` per un errore di uso/lettura o un conflitto, `2` per assessment, setup incompleto o controlli di design o sviluppo falliti. `status` restituisce `2` quando un gate mostrato è bloccato (setup o design `blocked`, sviluppo `blocked-plan` o `blocked-evidence`, release `blocked`, record rapido `blocked`) e lo elenca in `blocking`; restituisce `0` quando nessun gate è bloccato, anche in attesa di una review umana (`awaiting-human-review`, `stale-review`, `changes-requested`). Con ID `blocking` contiene `setup`, `design`, `development`, `release` o `change`; senza ID contiene `setup:<dominio>`, `feature:<id>/<gate>` e `change:<id>`. Uno script tratta 2 come gate bloccato e 1 come errore del comando. `review-design` può riuscire mentre attende ancora la review umana: il campo `gate` è l'autorità sullo stato del percorso, non il solo exit code.
 
 È attivo un adapter per installazione, per evitare skill duplicate nei percorsi di compatibilità. `install` cambia adapter senza perdere le feature. Le skill canoniche sono nel toolkit; `.dfd/kit/` è una copia gestita. Non modificare la copia: gli aggiornamenti segnalano conflitti invece di sovrascriverla. Le istruzioni `AGENTS.md`, `CLAUDE.md` e Copilot preesistenti sono preservate.
+
+## Modalità agentica e coda
+
+`autonomy.json` è opzionale (schema_version 1): `mode` è `interactive`, `supervised` o `autonomous`; `agent` nomina l'agente; `stages` limita gli stage delegati di setup/design/release (omesso significa tutti, lo stage `autonomy` non è mai delegabile); `escalate` elenca `{dimension, level}` che riportano a un umano i livelli di rischio corrispondenti. File assente significa interactive. Una policy non interattiva vale solo dopo una conferma umana `decide --stage autonomy --domain <dominio> --human-confirmed`; un file modificato o non confermato degrada `autonomous` a `supervised` e mostra `stale`/`autonomy_stale`.
+
+`inbox.json` (per feature, schema_version 1) contiene voci `{id, kind: question|decision, blocking, stage: setup|design|plan|implement|release, text, options, context, created_at, status: open|answered|withdrawn, answer, answered_by: human|agent, answered_at, rationale}`. `ask` aggiunge e restituisce una voce identica ancora aperta (stesso testo e stage) invece di duplicarla; `inbox` esce con 2 finché una voce bloccante è aperta; `answer` chiude una sola voce e non approva alcun gate. Una voce bloccante aperta con stage corrente o precedente rende il gate corrispondente `awaiting-answer` (l'exit di `status` resta 0); `decide` rifiuta l'approvazione finché non è risposta.
+
+`decide --actor agent` è l'alternativa a `--human-confirmed` e richiede `--rationale`, policy autonoma confermata, stage delegato, nessuna escalation corrispondente e riferimenti `--inbox` a voci risposte dall'agente per quello stage. La decisione registra `actor: "agent"`, l'agente come reviewer, `rationale`, `autonomy_fingerprint` e `inbox_refs`; le decisioni storiche senza `actor` restano umane. Le decisioni dell'agente sono invalidate da un cambio della policy, non soddisfano mai `independent_review`, compaiono in `pending_ratification` finché una decisione umana successiva sullo stesso stage e fingerprint le ratifica o revoca, e sono marcate in status e review. I record rapidi restano solo umani.
 
 ## Dominio e adozione
 

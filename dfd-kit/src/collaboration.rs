@@ -160,6 +160,11 @@ pub(super) fn release_errors(store: &Store, state: &State) -> Result<Vec<String>
     if policy.independent_review {
         if let Some(decision) = state.decisions.last() {
             errors.extend(reviewer_errors(&policy, &context.owner, decision));
+            if decision.actor == Some(Actor::Agent) {
+                errors.push(crate::i18n::text(
+                    "La review indipendente richiede una decisione umana: quella dell'agente non conta.",
+                ));
+            }
             if decision.revision.as_deref() != Some(context.revision.as_str())
                 || decision.reference.as_ref().is_none_or(|r| !nonblank(r))
                 || decision.files.is_empty()

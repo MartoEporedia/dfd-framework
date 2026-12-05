@@ -1,7 +1,9 @@
+mod autonomy;
 pub mod cli;
 mod collaboration;
 mod development;
 pub mod i18n;
+mod inbox;
 pub mod model;
 mod quick;
 mod release;
@@ -23,12 +25,13 @@ use store::{hash, Store};
 mod bundle {
     include!(concat!(env!("OUT_DIR"), "/bundle.rs"));
 }
-const SKILLS: [&str; 12] = [
+const SKILLS: [&str; 13] = [
     "dfd-init",
     "dfd-setup",
     "dfd-feature",
     "dfd-assess",
     "dfd-specify",
+    "dfd-auto",
     "dfd-review-design",
     "dfd-plan",
     "dfd-implement",
@@ -628,7 +631,7 @@ fn setup_status(store: &Store, domain: &str) -> Result<Value> {
     Ok(output)
 }
 /// `dfd decide --stage setup --domain <domain>`: human confirmation of Phase 0.
-fn decide_setup(store: &Store, domain: &str, input: HumanDecision) -> Result<(Value, i32)> {
+fn decide_setup(store: &Store, domain: &str, mut input: HumanDecision) -> Result<(Value, i32)> {
     if !config(store)?.domains.iter().any(|name| name == domain) {
         return Err(Error::message(crate::localized_format!(
             "Dominio non registrato: {domain}.",
@@ -649,9 +652,28 @@ fn decide_setup(store: &Store, domain: &str, input: HumanDecision) -> Result<(Va
             "--file vale per le review di feature, non per la Fase 0.",
         ));
     }
+    if !input.inbox.is_empty() {
+        return Err(Error::message(crate::localized_format!(
+            "--inbox vale per le decisioni di design e release, non per la Fase 0.",
+            "--inbox applies to design and release decisions, not Phase 0."
+        )));
+    }
+    let mut autonomy_fingerprint = None;
+    if input.actor == Some(Actor::Agent) {
+        let grant = autonomy::decision_grant(
+            store,
+            domain,
+            ReviewStage::Setup,
+            None,
+            input.rationale.as_deref(),
+        )?;
+        input.reviewer = grant.agent;
+        autonomy_fingerprint = Some(grant.fingerprint);
+    }
     let snapshot = setup_snapshot(store, domain)?;
     let mut decision = decision_record(input, hash(&serde_json::to_vec(&snapshot)?))?;
     decision.snapshot = snapshot;
+    decision.autonomy_fingerprint = autonomy_fingerprint;
     let mut decisions = setup_decisions(store, domain)?;
     decisions.push(decision);
     store.save(
@@ -1678,11 +1700,20 @@ fn gate(store: &Store, state: &State, errors: &[String]) -> Result<&'static str>
     if !errors.is_empty() {
         return Ok("blocked");
     }
+    if inbox::first_blocking(store, &state.id, inbox::Gate::Design)?.is_some() {
+        return Ok("awaiting-answer");
+    }
     let Some(latest) = state.decisions.last() else {
         return Ok("awaiting-human-review");
     };
     if latest.fingerprint != design_fingerprint(store, state)? {
         return Ok("stale-review");
+    }
+    if latest.actor == Some(Actor::Agent) {
+        let policy = autonomy::effective(store, &state.domain)?;
+        if latest.autonomy_fingerprint != policy.fingerprint {
+            return Ok("stale-review");
+        }
     }
     Ok(match latest.decision {
         Verdict::Approved => "approved",
@@ -1699,6 +1730,46 @@ fn review_errors(store: &Store, state: &State) -> Result<Vec<String>> {
     }
     Ok(errors)
 }
+fn verdict_name(verdict: Verdict) -> &'static str {
+    match verdict {
+        Verdict::Approved => "approved",
+        Verdict::ApprovedWithConditions => "approved-with-conditions",
+        Verdict::ChangesRequested => "changes-requested",
+    }
+}
+
+fn decision_actor(decision: &Decision) -> String {
+    match decision.actor {
+        Some(Actor::Agent) => crate::localized_format!(
+            "agente ({reviewer})",
+            "agent ({reviewer})",
+            reviewer = decision.reviewer
+        ),
+        _ => crate::localized_format!("umana", "human"),
+    }
+}
+
+fn decisions_report(decisions: &[Decision]) -> String {
+    if decisions.is_empty() {
+        return String::new();
+    }
+    let mut report = crate::localized_format!(
+        "\n## Decisioni registrate\n\n",
+        "\n## Recorded decisions\n\n"
+    );
+    for decision in decisions {
+        report.push_str(&crate::localized_format!(
+            "- {}: {}, {}, {}\n",
+            "- {}: {}, {}, {}\n",
+            verdict_name(decision.decision),
+            decision_actor(decision),
+            decision.reviewer,
+            decision.recorded_at.to_rfc3339()
+        ));
+    }
+    report
+}
+
 fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
     let state = state(store, id)?;
     let errors = review_errors(store, &state)?;
@@ -1720,6 +1791,15 @@ fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
     if let Some(changes) = &changes {
         report.push_str(&changes_report(changes));
     }
+    if let Some(item) = inbox::first_blocking(store, id, inbox::Gate::Design)? {
+        report.push_str(&crate::localized_format!(
+            "\n## In attesa di risposta\n\n- {}: {}\n",
+            "\n## Awaiting an answer\n\n- {}: {}\n",
+            item.id,
+            item.text
+        ));
+    }
+    report.push_str(&decisions_report(&state.decisions));
     report.push_str(&crate::i18n::text(
         "\nI controlli non provano la qualità del design e non attribuiscono approvazioni umane.\n",
     ));
@@ -1732,6 +1812,9 @@ fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
     let mut output = json!({"feature":id,"gate":gate,"errors":errors,"route":state.route,"decisions":state.decisions});
     if let Some(changes) = changes {
         output["changes"] = changes;
+    }
+    if let Some(item) = inbox::first_blocking(store, id, inbox::Gate::Design)? {
+        output["awaiting"] = json!(item);
     }
     Ok((output, exit))
 }
@@ -1754,9 +1837,26 @@ struct HumanDecision {
     confirmed: bool,
     reference: Option<String>,
     files: Vec<String>,
+    actor: Option<Actor>,
+    rationale: Option<String>,
+    inbox: Vec<String>,
 }
 fn decision_record(input: HumanDecision, fingerprint: String) -> Result<Decision> {
-    if !input.confirmed {
+    let agent = input.actor == Some(Actor::Agent);
+    if agent {
+        if input.confirmed {
+            return Err(Error::message(crate::localized_format!(
+                "--actor agent e --human-confirmed sono alternativi.",
+                "--actor agent and --human-confirmed are mutually exclusive."
+            )));
+        }
+        if !input.rationale.as_deref().is_some_and(nonblank) {
+            return Err(Error::message(crate::localized_format!(
+                "Una decisione dell'agente richiede --rationale non vuota.",
+                "An agent decision requires a non-empty --rationale."
+            )));
+        }
+    } else if !input.confirmed {
         return Err(Error::message(
             "Registrare solo decisioni umane esplicite con --human-confirmed.",
         ));
@@ -1795,9 +1895,13 @@ fn decision_record(input: HumanDecision, fingerprint: String) -> Result<Decision
         revision: None,
         files: vec![],
         snapshot: BTreeMap::new(),
+        actor: if agent { Some(Actor::Agent) } else { None },
+        rationale: if agent { input.rationale } else { None },
+        autonomy_fingerprint: None,
+        inbox_refs: if agent { input.inbox } else { vec![] },
     })
 }
-fn decide(store: &Store, id: &str, input: HumanDecision) -> Result<(Value, i32)> {
+fn decide(store: &Store, id: &str, mut input: HumanDecision) -> Result<(Value, i32)> {
     let mut state = state(store, id)?;
     let errors = review_errors(store, &state)?;
     if input.verdict != Verdict::ChangesRequested && !errors.is_empty() {
@@ -1807,10 +1911,45 @@ fn decide(store: &Store, id: &str, input: HumanDecision) -> Result<(Value, i32)>
             errors.join("; ")
         )));
     }
+    if input.verdict != Verdict::ChangesRequested {
+        if let Some(item) = inbox::first_blocking(store, id, inbox::Gate::Design)? {
+            return Err(Error::message(crate::localized_format!(
+                "Gate in attesa di risposta: {} ({}). Rispondere con dfd answer.",
+                "Gate awaiting an answer: {} ({}). Answer with dfd answer.",
+                item.id,
+                item.text
+            )));
+        }
+    }
+    let mut autonomy_fingerprint = None;
+    if input.actor == Some(Actor::Agent) {
+        let risk_path = format!(".dfd/features/{id}/risk.json");
+        let risk: Option<Risk> = if store.path(&risk_path)?.exists() {
+            Some(store.json(&risk_path)?)
+        } else {
+            None
+        };
+        let grant = autonomy::decision_grant(
+            store,
+            &state.domain,
+            ReviewStage::Design,
+            risk.as_ref(),
+            input.rationale.as_deref(),
+        )?;
+        input.reviewer = grant.agent;
+        inbox::validate_refs(store, id, InboxStage::Design, &input.inbox)?;
+        autonomy_fingerprint = Some(grant.fingerprint);
+    } else if !input.inbox.is_empty() {
+        return Err(Error::message(crate::localized_format!(
+            "--inbox vale solo per una decisione dell'agente.",
+            "--inbox applies only to an agent decision."
+        )));
+    }
     let fingerprint = design_fingerprint(store, &state)?;
     let files = input.files.clone();
     let mut decision = decision_record(input, fingerprint)?;
     decision.snapshot = design_snapshot(store, &state)?;
+    decision.autonomy_fingerprint = autonomy_fingerprint;
     let context = collaboration::context(store, id)?;
     collaboration::bind(store, context.as_ref(), &files, &mut decision)?;
     state.decisions.push(decision);
@@ -1829,15 +1968,41 @@ fn status_feature(store: &Store, id: &str) -> Result<Value> {
     if let Some(changes) = design_changes(store, &state, gate)? {
         output["changes"] = changes;
     }
+    if let Some(item) = inbox::first_blocking(store, id, inbox::Gate::Design)? {
+        output["awaiting"] = json!(item);
+    }
     output["collaboration"] = serde_json::to_value(collaboration::context(store, id)?)?;
     output["adoption"] = serde_json::to_value(adoption(store, &state.domain)?)?;
-    let setup = setup_status(store, &state.domain)?;
+    output["autonomy"] = autonomy::status(store, &state.domain)?;
+    let mut setup = setup_status(store, &state.domain)?;
+    if let Some(item) = inbox::first_blocking(store, id, inbox::Gate::Setup)? {
+        setup["gate"] = json!("awaiting-answer");
+        setup["item"] = json!(item);
+    }
     output["setup"] = setup.clone();
     let development = development::status(store, &state)?;
     output["development"] = development.clone();
     let release = release::status(store, &state)?;
     output["release"] = release.clone();
-    output["next"] = json!(if setup["gate"] != "ready" {
+    output["pending_ratification"] = json!(inbox::pending_ratification(store, id)?);
+    if gate == "stale-review"
+        && state.decisions.last().is_some_and(|decision| {
+            decision.actor == Some(Actor::Agent)
+                && decision.autonomy_fingerprint
+                    != autonomy::effective(store, &state.domain)
+                        .ok()
+                        .and_then(|policy| policy.fingerprint)
+        })
+    {
+        output["autonomy_stale"] = json!(true);
+    }
+    let awaiting = setup["gate"] == "awaiting-answer"
+        || gate == "awaiting-answer"
+        || development["gate"] == "awaiting-answer"
+        || release["gate"] == "awaiting-answer";
+    output["next"] = json!(if awaiting {
+        "dfd-answer"
+    } else if setup["gate"] != "ready" {
         "dfd-setup"
     } else if state.risk.is_none() {
         "dfd-assess"
@@ -2135,6 +2300,53 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
             0,
         )),
         Command::Setup { domain } => setup(&store, &domain),
+        Command::Ask {
+            id,
+            text,
+            option,
+            blocking,
+            stage,
+            context,
+            kind,
+        } => Ok((
+            inbox::ask(
+                &store,
+                &id,
+                inbox::AskInput {
+                    kind,
+                    text,
+                    options: option,
+                    blocking,
+                    stage,
+                    context,
+                },
+            )?,
+            0,
+        )),
+        Command::Inbox { id } => inbox::list(&store, id.as_deref()),
+        Command::Answer {
+            id,
+            item,
+            choice,
+            text,
+            rationale,
+            actor,
+            human_confirmed,
+        } => Ok((
+            inbox::answer(
+                &store,
+                &id,
+                &item,
+                inbox::AnswerInput {
+                    choice,
+                    text,
+                    rationale,
+                    actor,
+                    human_confirmed,
+                },
+            )?,
+            0,
+        )),
         Command::Assess { id } => {
             if quick::exists(&store, &id)? {
                 let output = quick::status(&store, &id)?;
@@ -2186,21 +2398,33 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
             file,
             condition,
             human_confirmed,
+            rationale,
+            inbox: inbox_refs,
+            actor,
         } => {
             let input = HumanDecision {
                 verdict: decision,
-                reviewer,
+                reviewer: reviewer.unwrap_or_default(),
                 role,
                 note,
                 conditions: condition,
                 confirmed: human_confirmed,
                 reference,
                 files: file,
+                actor,
+                rationale,
+                inbox: inbox_refs,
             };
             match (stage, id, domain) {
                 (ReviewStage::Setup, None, Some(domain)) => decide_setup(&store, &domain, input),
                 (ReviewStage::Setup, _, _) => Err(Error::message(
                     "La Fase 0 si conferma con --stage setup --domain <dominio>, senza ID.",
+                )),
+                (ReviewStage::Autonomy, None, Some(domain)) => {
+                    autonomy::confirm(&store, &domain, input)
+                }
+                (ReviewStage::Autonomy, _, _) => Err(Error::message(
+                    "La policy di autonomia si conferma con --stage autonomy --domain <dominio>, senza ID.",
                 )),
                 (_, Some(id), None) => (match stage {
                     ReviewStage::Design => {
@@ -2213,7 +2437,7 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
                     _ => release::decide,
                 })(&store, &id, input),
                 _ => Err(Error::message(
-                    "Indicare l'ID della feature o del record; --domain vale solo con --stage setup.",
+                    "Indicare l'ID della feature o del record; --domain vale solo con --stage setup o autonomy.",
                 )),
             }
         }

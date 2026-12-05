@@ -18,3 +18,5 @@ Leggere stato e rischio della feature, `.dfd/domains/<dominio>/dod.md`, `criteri
 7. Eseguire `dfd review-design <id>` per rilevare lacune strutturali. Aggiornare entrambi gli artefatti quando cambia il design. Completare script della suite e workflow CI dichiarati tra i `suite_entrypoints` prima della review di design: aggiungere un passo CI dopo cambia il fingerprint del design e richiede la riconferma. Per un criterio verificato solo da misure prima e dopo, senza un comportamento che possa fallire prima, proporre `"regression": false` in `design.json` motivandolo in `spec.md`.
 
 Presentare la specifica e i punti aperti per la review. Non trasformare il completamento dei documenti in approvazione del design.
+
+In modalità `supervised`/`autonomous` scrivere i dubbi nella coda con `dfd ask` invece di chiederli in chat; usare voci bloccanti per le scelte che fermano la fase. Una voce bloccante di design rende il gate `awaiting-answer` finché non si esegue `dfd answer`.

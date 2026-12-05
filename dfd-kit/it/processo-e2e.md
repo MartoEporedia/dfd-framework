@@ -340,6 +340,8 @@ Ogni fase ha:
 
 - [ ] OK a iniziare il rollout in produzione.
 
+La modalità agentica non salta fasi: `supervised` mantiene gli stessi gate e porta dubbi e decisioni umane nella coda versionata, dove una voce bloccante aperta rende il gate `awaiting-answer`; `autonomous` consente all'agente di registrare decisioni di setup, design e release solo con una policy confermata da un umano, sempre marcate, ratificabili o revocabili e mai conteggiate come review indipendente. Esecuzione del rollout e apprendimento post-release restano fasi con accountable umano.
+
 ---
 
 ### 2.7 Rilascio shift-right

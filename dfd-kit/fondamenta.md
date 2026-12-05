@@ -111,6 +111,8 @@ The [process](processo-e2e.md) defines Idea/Epic, Design, Development, Pre-relea
 
 See [RACI](raci.md). Product owns objectives, KPIs and priorities; Tech Lead/Architect owns architectural consistency, guardrails and design/release approval; developers own specification, code, tests and instrumentation; QA/SDET owns nonfunctional tests and validation; Ops/SRE owns alarms, dashboards and rollout support; Security owns security review, audit and data protection; Support supplies user feedback and post-release reports.
 
+Autonomous agent mode is an explicit delegation, not a different process: the accountable human confirms the domain policy and remains accountable for the agent's decisions; the agent can record setup, design and release decisions only within that confirmed delegation, always marked as the agent's and ratifiable or revocable. Structural checks, evidence, fingerprints and review gates are unchanged, and an agent decision never counts as a human or independent review.
+
 <a id="5-dfd-full-vs-dfd-light"></a>
 
 ## 5. DFD full versus DFD light

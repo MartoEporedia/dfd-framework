@@ -54,10 +54,22 @@ Use the platform's dfd binary without additional runtime/packages. Run at produc
 | `doctor` | Check embedded skills/resources |
 | `status [001-paypal]` | Resume work and display gaps |
 | `decide 001-paypal --decision approved --reviewer "TL" --role tech-lead --note "Review completed" --human-confirmed` | Declare an expressed human decision |
+| `ask 001-paypal --text "..." --option A --blocking --stage design` | Append a question/decision request to the feature queue |
+| `inbox [001-paypal]` | List open queue items, blocking first; exit 2 while one is open |
+| `answer 001-paypal item-1 --choice 1 --human-confirmed` | Human answer to a queue item; approves no gate |
+| `decide 001-paypal --actor agent --rationale "..." ...` | Agent decision under a confirmed autonomy policy |
 
 Output is JSON. Exit 0 means command success; 1 means input/read error/conflict; 2 means incomplete assessment/setup or failed structural checks. Argument-parser errors also use 2. status returns 2 when a displayed gate is blocked (setup or design blocked, development blocked-plan or blocked-evidence, release blocked, quick record blocked) and lists it in blocking; it returns 0 when no gate is blocked, including while awaiting human review (awaiting-human-review, stale-review, changes-requested). With an ID blocking contains setup, design, development, release or change; without an ID it contains setup:<domain>, feature:<id>/<gate> and change:<id>. Scripts treat 2 as a blocked gate and 1 as a command error. review-design may succeed while awaiting human review: gate, not exit code alone, determines workflow state.
 
 One active adapter avoids duplicate skills. install preserves features. `.dfd/kit/` is managed: updates reject locally modified resources rather than overwriting them. Existing AGENTS.md, CLAUDE.md and Copilot instructions are preserved.
+
+## Agentic mode and queue
+
+`autonomy.json` is optional (schema_version 1): `mode` is `interactive`, `supervised` or `autonomous`; `agent` names the agent; optional `stages` limits delegated setup/design/release stages (omitted means all, the `autonomy` stage is never delegable); optional `escalate` entries `{dimension, level}` send matching risk levels back to a human. Absent means interactive. A non-interactive policy is effective only after a human `decide --stage autonomy --domain <domain> --human-confirmed`; a changed or unconfirmed file downgrades `autonomous` to `supervised` and shows `stale`/`autonomy_stale`.
+
+`inbox.json` (per feature, schema_version 1) holds items `{id, kind: question|decision, blocking, stage: setup|design|plan|implement|release, text, options, context, created_at, status: open|answered|withdrawn, answer, answered_by: human|agent, answered_at, rationale}`. `ask` appends and returns an identical open item (same text and stage) instead of duplicating; `inbox` exits 2 while a blocking item is open; `answer` closes exactly one item and approves no gate. An open blocking item whose stage is current or earlier makes the corresponding gate `awaiting-answer` (status exit stays 0); `decide` refuses approval until it is answered.
+
+`decide --actor agent` is the alternative to `--human-confirmed` and requires `--rationale`, a confirmed autonomous policy, a delegated stage, no matching escalation and `--inbox` references to items the agent answered for that stage. The recorded decision carries `actor: "agent"`, the agent as reviewer, `rationale`, `autonomy_fingerprint` and `inbox_refs`; older decisions without `actor` remain human. Agent decisions are invalidated by a policy change, never satisfy `independent_review`, appear in `pending_ratification` until a later human decision on the same stage and fingerprint ratifies or revokes them, and are marked as such in status and reviews. Quick records stay human-only.
 
 ## Domain and adoption
 

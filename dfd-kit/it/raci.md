@@ -55,6 +55,8 @@ Questo documento definisce **ruoli e responsabilità** per le fasi del processo 
 
 ---
 
+La modalità agentica non aggiunge un ruolo accountable: l'umano che conferma la policy di autonomia resta accountable delle decisioni di setup, design e release dell'agente e può ratificarle o revocarle. Una decisione dell'agente non sostituisce mai un'approvazione umana dove la policy o la review indipendente la richiedono.
+
 ## 2. Descrizione ruoli
 
 ### PM (Product Manager / Product Owner)
