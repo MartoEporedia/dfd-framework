@@ -11,6 +11,8 @@ Leggere `.dfd/kit/templates/contratto_toolkit.md`, il setup del dominio e gli ar
 
 Usare `dfd plan <id>`. Crea `plan.md`, `plan.json` ed `evidence.json` oppure riprende il lavoro esistente senza sovrascriverlo. I task iniziali provengono dai criteri applicabili del design: raffinarli in passi eseguibili, con owner, implementazione e verifica. Tutti i criteri applicabili devono essere coperti; non reintrodurre criteri esclusi. Allineare JSON e Markdown, includendo test funzionali, non funzionali e strumentazione pertinenti al rischio.
 
+Un task che copre solo criteri dichiarati con regression false nel design approvato può impostare `"regression": false` e una `regression_justification` che nomini la misura; `verify` richiede allora il suo green e la suite finale, ma nessun red. Non usarlo mai per saltare il red su codice con un comportamento da far fallire. Un workflow CI non ancora tra i `suite_entrypoints` è un cambiamento di design: pianificarne la riconferma.
+
 Registrare dubbi in `plan.json.open_questions`, chiarirli iterativamente e conservarne l'esito nel piano. Se cambiano ambito, criteri o decisioni del design, aggiornare prima la specifica e riconfermare la review pertinente. Dopo una nuova approvazione usare `dfd plan <id> --refresh`: aggiorna il riferimento al design preservando i task; rivederli e rigenerare le evidenze coinvolte.
 
 Presentare task e condizioni aperte, poi proseguire con `dfd-implement`. Il piano è un artefatto di lavoro, non prova dell'esecuzione dei test.

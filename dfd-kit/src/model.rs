@@ -259,6 +259,10 @@ pub struct CriterionReference {
     /// fingerprints of designs without acceptance files do not change.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub acceptance: Vec<String>,
+    /// false when the criterion is verified without a failing red (feature 015, G4),
+    /// approved at design review. Absent means true, keeping older fingerprints.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub regression: Option<bool>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -291,6 +295,17 @@ pub struct Task {
     pub criteria: Vec<String>,
     pub implementation: String,
     pub verification: String,
+    /// false: green and suite without red, allowed only when every criterion of the
+    /// task declares regression false in the design (feature 015, G4).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub regression: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub regression_justification: Option<String>,
+}
+impl Task {
+    pub fn without_red(&self) -> bool {
+        self.regression == Some(false)
+    }
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

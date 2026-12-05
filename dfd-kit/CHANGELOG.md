@@ -11,6 +11,7 @@ All notable changes to DFD Kit. The format follows [Keep a Changelog](https://ke
 - `dfd exec --kind ci` records a ci check with log and snapshot like the other kinds. The command must wait for and fetch a real CI run of the current revision (for example `gh run watch RUN --exit-status && gh run view RUN --log`): its exit code is the outcome, and the CLI still does not contact the network. A ci check recorded before a green still does not satisfy the gate.
 - `epic.approved_at` also accepts `YYYY-MM-DD`, read as the start of that day in UTC: today's date is valid, a future day is not. Full timestamps remain valid.
 - `setup` (and the setup section of `status`) adds a `warnings` list; without `lifecycle.json` it names the default policy applied (release-preparation, CI required before pre-release) and the file to create.
+- Tasks without red: a design criterion may declare `"regression": false` and a plan task covering only such criteria may declare `"regression": false` with a `regression_justification`; it is verified by green and final suite without red, and the justification is listed in the development and release reviews. A task without the design declaration or the justification is a structural error.
 
 ### Changed
 

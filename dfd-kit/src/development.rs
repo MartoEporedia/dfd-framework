@@ -97,6 +97,9 @@ pub(super) fn plan(store: &Store, id: &str, refresh: bool) -> Result<(Value, i32
             criteria: vec![criterion.id.clone()],
             implementation: criterion.implementation.clone(),
             verification: criterion.verification.clone(),
+            // The justification is the developer's: the generated plan never invents it.
+            regression: None,
+            regression_justification: None,
         })
         .collect();
     let mut markdown = crate::localized_format!(
@@ -168,6 +171,12 @@ fn plan_errors(store: &Store, state: &State, plan: &Plan) -> Result<Vec<String>>
         .filter(|criterion| criterion.applicability == Applicability::Applicable)
         .map(|criterion| criterion.id.as_str())
         .collect();
+    let without_red: BTreeSet<_> = design
+        .criteria
+        .iter()
+        .filter(|criterion| criterion.regression == Some(false))
+        .map(|criterion| criterion.id.as_str())
+        .collect();
     let mut covered = BTreeSet::new();
     let mut ids = BTreeSet::new();
     if plan.tasks.is_empty() {
@@ -195,6 +204,37 @@ fn plan_errors(store: &Store, state: &State, plan: &Plan) -> Result<Vec<String>>
             errors.push(crate::localized_format!(
                 "Task incompleto: {}.",
                 "Incomplete task: {}.",
+                task.id
+            ));
+        }
+        if task.without_red() {
+            if !task
+                .regression_justification
+                .as_deref()
+                .is_some_and(nonblank)
+            {
+                errors.push(crate::localized_format!(
+                    "Task {}: regression false richiede regression_justification non vuota.",
+                    "Task {}: regression false requires a non-empty regression_justification.",
+                    task.id
+                ));
+            }
+            for criterion in task
+                .criteria
+                .iter()
+                .filter(|criterion| !without_red.contains(criterion.as_str()))
+            {
+                errors.push(crate::localized_format!(
+                    "Task {}: regression false ma il criterio {criterion} non dichiara regression false nel design approvato.",
+                    "Task {}: regression false but criterion {criterion} does not declare regression false in the approved design.",
+                    task.id,
+                    criterion = criterion
+                ));
+            }
+        } else if task.regression_justification.is_some() {
+            errors.push(crate::localized_format!(
+                "Task {}: regression_justification vale solo con regression false.",
+                "Task {}: regression_justification applies only with regression false.",
                 task.id
             ));
         }
@@ -303,6 +343,12 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         errors.push(crate::i18n::text("Documentare refactor e strumentazione osservabilità, oppure motivare perché non necessari."));
     }
     let task_ids: BTreeSet<_> = plan.tasks.iter().map(|task| task.id.as_str()).collect();
+    let without_red: BTreeSet<_> = plan
+        .tasks
+        .iter()
+        .filter(|task| task.without_red())
+        .map(|task| task.id.as_str())
+        .collect();
     let mut red = BTreeMap::new();
     let mut green = BTreeMap::new();
     let policy = lifecycle(store, &state.domain)?;
@@ -378,13 +424,23 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         }
     }
     for task in &task_ids {
-        if !red.contains_key(task) || !green.contains_key(task) {
-            errors.push(crate::localized_format!(
-                "Task {task}: servono evidenze red e green.",
-                "Task {task}: red and green evidence required.",
-                task = task
-            ));
-        } else if red[task] > green[task]
+        // Tasks declared without regression in plan and design need no red (G4).
+        let needs_red = !without_red.contains(task);
+        if !green.contains_key(task) || (needs_red && !red.contains_key(task)) {
+            errors.push(if needs_red {
+                crate::localized_format!(
+                    "Task {task}: servono evidenze red e green.",
+                    "Task {task}: red and green evidence required.",
+                    task = task
+                )
+            } else {
+                crate::localized_format!(
+                    "Task {task}: serve evidenza green (task senza red dichiarato).",
+                    "Task {task}: green evidence required (task declared without red).",
+                    task = task
+                )
+            });
+        } else if red.get(task).is_some_and(|date| *date > green[task])
             || suite.is_some_and(|date| date < green[task])
             || (policy.ci_required && ci.is_some_and(|date| date < green[task]))
         {
@@ -593,6 +649,30 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
     )
 }
 
+/// Tasks verified without red and their justification, for development and release
+/// reviews (feature 015, G4). Empty when every task has red and green.
+pub(crate) fn without_red_report(plan: &Plan) -> String {
+    let tasks: Vec<_> = plan
+        .tasks
+        .iter()
+        .filter(|task| task.without_red())
+        .collect();
+    if tasks.is_empty() {
+        return String::new();
+    }
+    let mut report =
+        crate::localized_format!("\n## Task senza red\n\n", "\n## Tasks without red\n\n");
+    for task in tasks {
+        report.push_str(&format!(
+            "- {} ({}): {}\n",
+            task.id,
+            task.criteria.join(", "),
+            task.regression_justification.as_deref().unwrap_or_default()
+        ));
+    }
+    report
+}
+
 pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
     let mut state = state(store, id)?;
     let output = status(store, &state)?;
@@ -618,6 +698,8 @@ pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
             report.push_str(&format!("- {}\n", warning.as_str().unwrap_or_default()));
         }
     }
+    let plan: Plan = store.json(&format!(".dfd/features/{id}/plan.json"))?;
+    report.push_str(&without_red_report(&plan));
     report.push_str(&crate::i18n::text("\nControlli strutturali su evidenze dichiarate e hash locali; non certificano autenticità dei log, qualità del codice o approvazione del rilascio.\n"));
     store.write(
         &format!(".dfd/features/{id}/development-review.md"),

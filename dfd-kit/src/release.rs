@@ -642,6 +642,9 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
             pending.as_str().unwrap()
         ));
     }
+    if let Ok(plan) = store.json::<Plan>(&format!(".dfd/features/{id}/plan.json")) {
+        report.push_str(&development::without_red_report(&plan));
+    }
     report.push_str(&crate::i18n::text("\nControlli strutturali: serve la review semantica del responsabile. La CLI non comunica agli stakeholder, configura risorse o esegue il rollout.\n"));
     store.write(
         &format!(".dfd/features/{id}/release-review.md"),

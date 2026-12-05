@@ -881,5 +881,45 @@
       "phase_zero_needs_a_human_confirmation_on_new_domains"
     ],
     "purpose": "init segna i domini nuovi come soggetti alla conferma della Fase 0."
+  },
+  {
+    "id": "tdd-without-red-skips-red",
+    "file": "src/development.rs",
+    "before": "        let needs_red = !without_red.contains(task);",
+    "after": "        let needs_red = true;",
+    "tests": [
+      "task_without_red_needs_a_design_declaration_and_a_justification"
+    ],
+    "purpose": "Un task dichiarato senza red nel piano e nel design si verifica con green e suite."
+  },
+  {
+    "id": "tdd-without-red-only-normal-tasks",
+    "file": "src/development.rs",
+    "before": "        let needs_red = !without_red.contains(task);",
+    "after": "        let needs_red = false;",
+    "tests": [
+      "development_rejects_incomplete_unknown_failed_or_unordered_evidence"
+    ],
+    "purpose": "I task senza dichiarazione continuano a richiedere red e green."
+  },
+  {
+    "id": "plan-without-red-needs-design",
+    "file": "src/development.rs",
+    "before": "                .filter(|criterion| !without_red.contains(criterion.as_str()))",
+    "after": "                .filter(|_| false)",
+    "tests": [
+      "task_without_red_needs_a_design_declaration_and_a_justification"
+    ],
+    "purpose": "regression false su un criterio che nel design non lo dichiara resta un errore strutturale."
+  },
+  {
+    "id": "plan-without-red-needs-justification",
+    "file": "src/development.rs",
+    "before": "                .is_some_and(nonblank)",
+    "after": "                .is_some()",
+    "tests": [
+      "task_without_red_needs_a_design_declaration_and_a_justification"
+    ],
+    "purpose": "regression false richiede una motivazione non vuota."
   }
 ]

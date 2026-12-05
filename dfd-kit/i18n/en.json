@@ -287,5 +287,10 @@
   "Dominio non registrato: {domain}.": "Domain not registered: {domain}.",
   "--file vale per le review di feature, non per la Fase 0.": "--file applies to feature reviews, not to Phase 0.",
   "La Fase 0 si conferma con --stage setup --domain <dominio>, senza ID.": "Phase 0 is confirmed with --stage setup --domain <domain>, without an ID.",
-  "Indicare l'ID della feature o del record; --domain vale solo con --stage setup.": "Give the feature or record ID; --domain applies only with --stage setup."
+  "Indicare l'ID della feature o del record; --domain vale solo con --stage setup.": "Give the feature or record ID; --domain applies only with --stage setup.",
+  "Task {}: regression false richiede regression_justification non vuota.": "Task {}: regression false requires a non-empty regression_justification.",
+  "Task {}: regression false ma il criterio {criterion} non dichiara regression false nel design approvato.": "Task {}: regression false but criterion {criterion} does not declare regression false in the approved design.",
+  "Task {}: regression_justification vale solo con regression false.": "Task {}: regression_justification applies only with regression false.",
+  "Task {task}: serve evidenza green (task senza red dichiarato).": "Task {task}: green evidence required (task declared without red).",
+  "\n## Task senza red\n\n": "\n## Tasks without red\n\n"
 }

@@ -1,0 +1,29 @@
+$ cargo test --locked --offline --test workflow task_without_red_needs_a_design_declaration_and_a_justification
+# executed_at: 2026-12-05T08:42:45.909168Z
+
+running 1 test
+test task_without_red_needs_a_design_declaration_and_a_justification ... FAILED
+
+failures:
+
+---- task_without_red_needs_a_design_declaration_and_a_justification stdout ----
+
+thread 'task_without_red_needs_a_design_declaration_and_a_justification' (20871231) panicked at tests/workflow.rs:151:14:
+assertion `left == right` failed: args: ["decide", "001-paypal", "--decision", "approved", "--reviewer", "TL", "--role", "tech-lead", "--note", "Review semantica effettuata", "--human-confirmed"]
+stdout: 
+stderr: DFD: Invalid JSON in .dfd/features/001-paypal/design.json: unknown field `regression`, expected one of `id`, `applicability`, `implementation`, `verification`, `justification`, `acceptance`
+
+  left: Some(1)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    task_without_red_needs_a_design_declaration_and_a_justification
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 102 filtered out; finished in 0.89s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

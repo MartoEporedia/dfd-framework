@@ -270,6 +270,95 @@
         "SLO-01": "c3c635851cf60506c9d2ec34258acf6cd22ef1fdd98512daa14ea0b7563eae34"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "g4-regression-false",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow task_without_red_needs_a_design_declaration_and_a_justification",
+      "executed_at": "2026-12-05T08:42:45.909168Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/17-exec-red-g4-regression-false.log",
+        "sha256": "8e638b9ac225fc0709f2cf75d103066b5730c1b6295b7a0a33736b4f97160a50"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "9e67b86576fca89248cac2a68c4a72c48a1e2b17f34e01bf19fc09b79930ae82",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g4-regression-false",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow task_without_red_needs_a_design_declaration_and_a_justification",
+      "executed_at": "2026-12-05T08:44:09.048958Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/18-exec-green-g4-regression-false.log",
+        "sha256": "b5aaf59a42d9c52e3f598cae3fd8c5f19bce30d51f803997910e065ea756a3f8"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "9e67b86576fca89248cac2a68c4a72c48a1e2b17f34e01bf19fc09b79930ae82",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "skills-contract-docs",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow skills_guide_pilot_gaps_of_wave_three",
+      "executed_at": "2026-12-05T08:45:15.829190Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/19-exec-red-skills-contract-docs.log",
+        "sha256": "4ce4e92b77b89ce4beeb91c30f0be4f074449a5cbc741e2cc2bc567dfa5aeab8"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "COST-02": "f7d08fc8b55095daa6dc3b3eaa8cb30f18e47ad4f320a45ef8c8d37367031bc8",
+        "SLO-02": "2921a13e6697a8db44088e36ef141ae50be616044fc6f8b44c166aba97d8248a",
+        "UX-01": "7a86fec1349bd0e2cf9d01e801aadabb11ce051b131a8aec6270d3fa5dd9bfb8",
+        "UX-02": "2166af3592a5404e2068d84f7ac808d3873690101439b85bd6ba910206efe5ff"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g4-regression-false",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow task_without_red_needs_a_design_declaration_and_a_justification",
+      "executed_at": "2026-12-05T08:50:09.332217Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/20-exec-green-g4-regression-false.log",
+        "sha256": "4930b9428da5e4cb81a0759f32bab731ce644cdfeb267d81b22641acdcca5458"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "9e67b86576fca89248cac2a68c4a72c48a1e2b17f34e01bf19fc09b79930ae82",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "skills-contract-docs",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow skills_guide_pilot_gaps_of_wave_three",
+      "executed_at": "2026-12-05T08:50:12.115613Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/21-exec-green-skills-contract-docs.log",
+        "sha256": "265b8dd68d050282996538ea3c85de8004b1d9eae1237b274dc1a30d7588214b"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "COST-02": "f7d08fc8b55095daa6dc3b3eaa8cb30f18e47ad4f320a45ef8c8d37367031bc8",
+        "SLO-02": "2921a13e6697a8db44088e36ef141ae50be616044fc6f8b44c166aba97d8248a",
+        "UX-01": "7a86fec1349bd0e2cf9d01e801aadabb11ce051b131a8aec6270d3fa5dd9bfb8",
+        "UX-02": "2166af3592a5404e2068d84f7ac808d3873690101439b85bd6ba910206efe5ff"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""
