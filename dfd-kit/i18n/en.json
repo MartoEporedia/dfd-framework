@@ -279,5 +279,13 @@
   "File di casi non dichiarato da alcun criterio: {}.": "Acceptance file not declared by any criterion: {}.",
   "Fase 0: radice dei casi di accettazione assente, duplicata o fuori dal progetto: {path}.": "Phase 0: acceptance root missing, duplicated or outside the project: {path}.",
   "Criterio {}: file di accettazione ammessi solo per criteri applicabili.": "Criterion {}: acceptance files are allowed only for applicable criteria.",
-  "Criterio {id}: file di accettazione assente, duplicato, non regolare o fuori dal progetto: {path}.": "Criterion {id}: acceptance file missing, duplicated, not a regular file or outside the project: {path}."
+  "Criterio {id}: file di accettazione assente, duplicato, non regolare o fuori dal progetto: {path}.": "Criterion {id}: acceptance file missing, duplicated, not a regular file or outside the project: {path}.",
+  "Feature o record rapido; omesso con --stage setup, che usa --domain.": "Feature or quick record; omitted with --stage setup, which uses --domain.",
+  "Dominio di cui confermare la Fase 0, solo con --stage setup.": "Domain whose Phase 0 is confirmed, only with --stage setup.",
+  "Fase 0 del dominio {domain} non confermata ({gate}): rivedere DoD, guardrail e processo e registrare la decisione umana con dfd decide --stage setup --domain {domain}.": "Phase 0 of domain {domain} not confirmed ({gate}): review DoD, guardrails and process and record the human decision with dfd decide --stage setup --domain {domain}.",
+  "Fase 0 non confermata da un umano: dopo la review di DoD, guardrail e processo registrarla con dfd decide --stage setup --domain {domain}.": "Phase 0 not confirmed by a human: after reviewing DoD, guardrails and process record it with dfd decide --stage setup --domain {domain}.",
+  "Dominio non registrato: {domain}.": "Domain not registered: {domain}.",
+  "--file vale per le review di feature, non per la Fase 0.": "--file applies to feature reviews, not to Phase 0.",
+  "La Fase 0 si conferma con --stage setup --domain <dominio>, senza ID.": "Phase 0 is confirmed with --stage setup --domain <domain>, without an ID.",
+  "Indicare l'ID della feature o del record; --domain vale solo con --stage setup.": "Give the feature or record ID; --domain applies only with --stage setup."
 }

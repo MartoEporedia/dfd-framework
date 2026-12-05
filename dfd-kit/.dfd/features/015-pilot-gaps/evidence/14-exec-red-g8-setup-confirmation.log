@@ -1,0 +1,26 @@
+$ cargo test --locked --offline --test workflow phase_zero_needs_a_human_confirmation_on_new_domains
+# executed_at: 2026-12-05T08:27:39.755079Z
+
+running 1 test
+test phase_zero_needs_a_human_confirmation_on_new_domains ... FAILED
+
+failures:
+
+---- phase_zero_needs_a_human_confirmation_on_new_domains stdout ----
+
+thread 'phase_zero_needs_a_human_confirmation_on_new_domains' (20785523) panicked at tests/workflow.rs:613:5:
+assertion `left == right` failed
+  left: Null
+ right: Array [String("checkout")]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    phase_zero_needs_a_human_confirmation_on_new_domains
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 101 filtered out; finished in 0.85s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

@@ -155,7 +155,11 @@ pub enum Command {
     ReviewRelease { id: String },
     /// Registra una decisione umana dichiarata; non autentica il reviewer.
     Decide {
-        id: String,
+        /// Feature o record rapido; omesso con --stage setup, che usa --domain.
+        id: Option<String>,
+        /// Dominio di cui confermare la Fase 0, solo con --stage setup.
+        #[arg(long)]
+        domain: Option<String>,
         #[arg(long, value_enum, default_value = "design")]
         stage: crate::model::ReviewStage,
         #[arg(long, value_enum)]

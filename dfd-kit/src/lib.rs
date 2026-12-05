@@ -519,6 +519,73 @@ fn setup_errors(store: &Store, domain: &str) -> Result<Vec<String>> {
     Ok(errors)
 }
 
+/// Inputs of the Phase 0 confirmation (feature 015, G8): domain DoD, catalog, guardrails,
+/// process, lifecycle policy and the project guardrails. A missing file hashes as absent.
+fn setup_snapshot(store: &Store, domain: &str) -> Result<Snapshot> {
+    let mut hashes = Snapshot::new();
+    for file in [
+        "dod.md",
+        "criteria.json",
+        "guardrails.md",
+        "process.md",
+        "lifecycle.json",
+    ] {
+        let relative = format!(".dfd/domains/{domain}/{file}");
+        let current = if store.path(&relative)?.is_file() {
+            store.hash(&relative)?
+        } else {
+            "absent".into()
+        };
+        hashes.insert(relative, current);
+    }
+    hashes.insert(
+        ".dfd/guardrails.md".into(),
+        store.hash(".dfd/guardrails.md")?,
+    );
+    Ok(hashes)
+}
+fn setup_decisions(store: &Store, domain: &str) -> Result<Vec<Decision>> {
+    let relative = format!(".dfd/domains/{domain}/setup-decisions.json");
+    if !store.path(&relative)?.exists() {
+        return Ok(vec![]);
+    }
+    Ok(store.json::<SetupDecisions>(&relative)?.decisions)
+}
+/// Gate of the Phase 0 confirmation, with changes when stale. None when no confirmation
+/// applies: domain initialized by an earlier CLI and never confirmed.
+fn setup_confirmation(store: &Store, domain: &str) -> Result<Option<(&'static str, Value)>> {
+    let decisions = setup_decisions(store, domain)?;
+    let required = config(store)?
+        .setup_review
+        .iter()
+        .any(|name| name == domain);
+    let Some(latest) = decisions.last() else {
+        return Ok(required.then_some(("awaiting-human-review", Value::Null)));
+    };
+    let current = setup_snapshot(store, domain)?;
+    if latest.fingerprint != hash(&serde_json::to_vec(&current)?) {
+        return Ok(Some(("stale-review", snapshot_changes(latest, &current))));
+    }
+    Ok(Some((
+        match latest.decision {
+            Verdict::ChangesRequested => "changes-requested",
+            _ => "ready",
+        },
+        Value::Null,
+    )))
+}
+/// Error for design gates when the Phase 0 of the domain is not confirmed.
+fn setup_confirmation_error(store: &Store, domain: &str) -> Result<Option<String>> {
+    Ok(match setup_confirmation(store, domain)? {
+        Some((gate, _)) if gate != "ready" => Some(crate::localized_format!(
+            "Fase 0 del dominio {domain} non confermata ({gate}): rivedere DoD, guardrail e processo e registrare la decisione umana con dfd decide --stage setup --domain {domain}.",
+            "Phase 0 of domain {domain} not confirmed ({gate}): review DoD, guardrails and process and record the human decision with dfd decide --stage setup --domain {domain}.",
+            domain = domain,
+            gate = gate
+        )),
+        _ => None,
+    })
+}
 fn setup_status(store: &Store, domain: &str) -> Result<Value> {
     let errors = setup_errors(store, domain)?;
     let mut warnings = Vec::new();
@@ -533,16 +600,75 @@ fn setup_status(store: &Store, domain: &str) -> Result<Value> {
             domain = domain
         ));
     }
-    Ok(
-        json!({"domain":domain,"phase":"domain-setup","gate":if errors.is_empty() {"ready"} else {"blocked"},"errors":errors,
+    let mut gate = if errors.is_empty() {
+        "ready"
+    } else {
+        "blocked"
+    };
+    let mut changes = Value::Null;
+    match setup_confirmation(store, domain)? {
+        Some((confirmation, listed)) if errors.is_empty() => {
+            gate = confirmation;
+            changes = listed;
+        }
+        Some(_) => {}
+        None => warnings.push(crate::localized_format!(
+            "Fase 0 non confermata da un umano: dopo la review di DoD, guardrail e processo registrarla con dfd decide --stage setup --domain {domain}.",
+            "Phase 0 not confirmed by a human: after reviewing DoD, guardrails and process record it with dfd decide --stage setup --domain {domain}.",
+            domain = domain
+        )),
+    }
+    let mut output = json!({"domain":domain,"phase":"domain-setup","gate":gate,"errors":errors,
         "warnings":warnings,"lifecycle":lifecycle(store, domain)?,
-        "next":if errors.is_empty() {"dfd-assess"} else {"dfd-setup"}}),
-    )
+        "decisions":setup_decisions(store, domain)?,
+        "next":if gate == "ready" {"dfd-assess"} else {"dfd-setup"}});
+    if !changes.is_null() {
+        output["changes"] = changes;
+    }
+    Ok(output)
+}
+/// `dfd decide --stage setup --domain <domain>`: human confirmation of Phase 0.
+fn decide_setup(store: &Store, domain: &str, input: HumanDecision) -> Result<(Value, i32)> {
+    if !config(store)?.domains.iter().any(|name| name == domain) {
+        return Err(Error::message(crate::localized_format!(
+            "Dominio non registrato: {domain}.",
+            "Domain not registered: {domain}.",
+            domain = domain
+        )));
+    }
+    let errors = setup_errors(store, domain)?;
+    if input.verdict != Verdict::ChangesRequested && !errors.is_empty() {
+        return Err(Error::message(crate::localized_format!(
+            "Gate non approvabile: {}",
+            "Gate cannot be approved: {}",
+            errors.join("; ")
+        )));
+    }
+    if !input.files.is_empty() {
+        return Err(Error::message(
+            "--file vale per le review di feature, non per la Fase 0.",
+        ));
+    }
+    let snapshot = setup_snapshot(store, domain)?;
+    let mut decision = decision_record(input, hash(&serde_json::to_vec(&snapshot)?))?;
+    decision.snapshot = snapshot;
+    let mut decisions = setup_decisions(store, domain)?;
+    decisions.push(decision);
+    store.save(
+        &format!(".dfd/domains/{domain}/setup-decisions.json"),
+        &SetupDecisions {
+            schema_version: 1,
+            decisions,
+        },
+        false,
+    )?;
+    setup(store, domain)
 }
 
 fn setup(store: &Store, domain: &str) -> Result<(Value, i32)> {
     let output = setup_status(store, domain)?;
-    let exit = if output["gate"] == "ready" { 0 } else { 2 };
+    // Waiting for the human confirmation is not a structural block (as for review-design).
+    let exit = if output["gate"] == "blocked" { 2 } else { 0 };
     Ok((output, exit))
 }
 
@@ -556,6 +682,7 @@ fn init(store: &Store, harness: Harness, domain: &str, mode: Mode) -> Result<Val
             mode,
             domains: vec![],
             created_at: Utc::now(),
+            setup_review: vec![],
         }
     };
     if config.mode != mode {
@@ -628,6 +755,7 @@ fn init(store: &Store, harness: Harness, domain: &str, mode: Mode) -> Result<Val
             true,
         )?;
         config.domains.push(domain.to_string());
+        config.setup_review.push(domain.to_string());
     }
     if !store.path(".dfd/guardrails.md")?.exists() {
         store.write(".dfd/guardrails.md", crate::i18n::text("# Guardrail del progetto\n\nTODO: collegare policy, architettura e vincoli esistenti.\n").as_bytes(), true)?;
@@ -1562,9 +1690,18 @@ fn gate(store: &Store, state: &State, errors: &[String]) -> Result<&'static str>
         Verdict::ChangesRequested => "changes-requested",
     })
 }
+/// Design checks plus the Phase 0 confirmation, required to review and approve a design
+/// (feature 015, G8) but not to read the state of an approved one.
+fn review_errors(store: &Store, state: &State) -> Result<Vec<String>> {
+    let mut errors = validate_design(store, state)?;
+    if let Some(error) = setup_confirmation_error(store, &state.domain)? {
+        errors.push(error);
+    }
+    Ok(errors)
+}
 fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
     let state = state(store, id)?;
-    let errors = validate_design(store, &state)?;
+    let errors = review_errors(store, &state)?;
     let gate = gate(store, &state, &errors)?;
     let mut report = crate::localized_format!(
         "# Review di design DFD\n\nGate: {gate}\n\n## Controlli strutturali\n\n",
@@ -1662,7 +1799,7 @@ fn decision_record(input: HumanDecision, fingerprint: String) -> Result<Decision
 }
 fn decide(store: &Store, id: &str, input: HumanDecision) -> Result<(Value, i32)> {
     let mut state = state(store, id)?;
-    let errors = validate_design(store, &state)?;
+    let errors = review_errors(store, &state)?;
     if input.verdict != Verdict::ChangesRequested && !errors.is_empty() {
         return Err(Error::message(crate::localized_format!(
             "Gate non approvabile: {}",
@@ -2039,6 +2176,7 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
         Command::ReviewRelease { id } => release::review(&store, &id),
         Command::Decide {
             id,
+            domain,
             stage,
             decision,
             reviewer,
@@ -2048,19 +2186,8 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
             file,
             condition,
             human_confirmed,
-        } => (match stage {
-            ReviewStage::Design => {
-                if quick::exists(&store, &id)? {
-                    quick::decide
-                } else {
-                    decide
-                }
-            }
-            ReviewStage::Release => release::decide,
-        })(
-            &store,
-            &id,
-            HumanDecision {
+        } => {
+            let input = HumanDecision {
                 verdict: decision,
                 reviewer,
                 role,
@@ -2069,8 +2196,27 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
                 confirmed: human_confirmed,
                 reference,
                 files: file,
-            },
-        ),
+            };
+            match (stage, id, domain) {
+                (ReviewStage::Setup, None, Some(domain)) => decide_setup(&store, &domain, input),
+                (ReviewStage::Setup, _, _) => Err(Error::message(
+                    "La Fase 0 si conferma con --stage setup --domain <dominio>, senza ID.",
+                )),
+                (_, Some(id), None) => (match stage {
+                    ReviewStage::Design => {
+                        if quick::exists(&store, &id)? {
+                            quick::decide
+                        } else {
+                            decide
+                        }
+                    }
+                    _ => release::decide,
+                })(&store, &id, input),
+                _ => Err(Error::message(
+                    "Indicare l'ID della feature o del record; --domain vale solo con --stage setup.",
+                )),
+            }
+        }
         Command::Status { id } => {
             let output = status(&store, id.as_deref())?;
             let exit = if output["blocking"].as_array().is_some_and(|b| !b.is_empty()) {

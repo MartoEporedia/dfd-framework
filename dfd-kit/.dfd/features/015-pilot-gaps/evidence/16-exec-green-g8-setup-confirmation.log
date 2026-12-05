@@ -1,0 +1,11 @@
+$ cargo test --locked --offline --test workflow phase_zero_needs_a_human_confirmation_on_new_domains
+# executed_at: 2026-12-05T08:36:51.029640Z
+
+running 1 test
+test phase_zero_needs_a_human_confirmation_on_new_domains ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 101 filtered out; finished in 0.98s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.08s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+# exit_code: 0

@@ -831,5 +831,55 @@
       "setup_warns_when_the_default_lifecycle_applies"
     ],
     "purpose": "setup deve nominare il lifecycle di default invece di applicarlo in silenzio."
+  },
+  {
+    "id": "setup-confirmation-required",
+    "file": "src/lib.rs",
+    "before": "        return Ok(required.then_some((\"awaiting-human-review\", Value::Null)));",
+    "after": "        return Ok(None);",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "Un dominio nuovo senza conferma della Fase 0 resta awaiting-human-review."
+  },
+  {
+    "id": "setup-confirmation-stale",
+    "file": "src/lib.rs",
+    "before": "    if latest.fingerprint != hash(&serde_json::to_vec(&current)?) {",
+    "after": "    if false {",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "Una DoD cambiata dopo la conferma rende la Fase 0 stale-review."
+  },
+  {
+    "id": "setup-confirmation-blocks-review",
+    "file": "src/lib.rs",
+    "before": "        errors.push(error);\n    }\n    Ok(errors)",
+    "after": "        let _ = error;\n    }\n    Ok(errors)",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "review-design e l'approvazione del design richiedono la Fase 0 confermata."
+  },
+  {
+    "id": "setup-confirmation-legacy-exempt",
+    "file": "src/lib.rs",
+    "before": "        .any(|name| name == domain);\n    let Some(latest) = decisions.last()",
+    "after": "        .any(|name| name == domain)\n        || true;\n    let Some(latest) = decisions.last()",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "I domini creati da CLI precedenti restano utilizzabili senza conferma, con un avviso."
+  },
+  {
+    "id": "setup-confirmation-init-marks",
+    "file": "src/lib.rs",
+    "before": "        config.setup_review.push(domain.to_string());\n",
+    "after": "",
+    "tests": [
+      "phase_zero_needs_a_human_confirmation_on_new_domains"
+    ],
+    "purpose": "init segna i domini nuovi come soggetti alla conferma della Fase 0."
   }
 ]

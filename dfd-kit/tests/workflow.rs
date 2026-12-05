@@ -89,6 +89,33 @@ impl Project {
         self.run(&["assess", id], 0);
     }
     fn ready(&self) {
+        self.ready_unconfirmed();
+        self.confirm_setup();
+    }
+    /// Human confirmation of Phase 0 (feature 015, G8), required for domains
+    /// initialized with this version.
+    fn confirm_setup(&self) {
+        self.run(
+            &[
+                "decide",
+                "--stage",
+                "setup",
+                "--domain",
+                "checkout",
+                "--decision",
+                "approved",
+                "--reviewer",
+                "TL",
+                "--role",
+                "tech-lead",
+                "--note",
+                "DoD, guardrail e processo rivisti",
+                "--human-confirmed",
+            ],
+            0,
+        );
+    }
+    fn ready_unconfirmed(&self) {
         self.init();
         self.write(
             ".dfd/domains/checkout/guardrails.md",
@@ -117,6 +144,10 @@ impl Project {
         }));
     }
     fn approve(&self) {
+        // Domain files changed since the Phase 0 confirmation are reviewed again first.
+        if self.run(&["setup", "--domain", "checkout"], 0)["gate"] != "ready" {
+            self.confirm_setup();
+        }
         self.run(
             &[
                 "decide",
@@ -313,6 +344,8 @@ fn changes_criteria_require_coverage_or_justified_exclusion() {
     let mut catalog = p.read(".dfd/domains/checkout/criteria.json");
     catalog["criteria"][1]["scope"] = json!("changes");
     p.save(".dfd/domains/checkout/criteria.json", &catalog);
+    // The catalog is part of Phase 0: the change is confirmed before the design review.
+    p.confirm_setup();
     assert_eq!(
         p.run(&["review-design", "001-paypal"], 2)["gate"],
         "blocked"
@@ -571,6 +604,74 @@ fn setup_warns_when_the_default_lifecycle_applies() {
     );
     let setup = p.run(&["setup", "--domain", "checkout"], 0);
     assert_eq!(setup["warnings"], json!([]), "{setup}");
+}
+
+#[test]
+fn phase_zero_needs_a_human_confirmation_on_new_domains() {
+    // Feature 015, G8: DoD, guardrails and process written by the agent became ready
+    // without anyone confirming them.
+    let p = Project::new();
+    p.ready_unconfirmed();
+    assert_eq!(
+        p.read(".dfd/config.json")["setup_review"],
+        json!(["checkout"])
+    );
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["gate"], "awaiting-human-review", "{setup}");
+    assert_eq!(setup["next"], "dfd-setup");
+    let review = p.run(&["review-design", "001-paypal"], 2);
+    assert!(
+        review["errors"].to_string().contains("--stage setup"),
+        "{review}"
+    );
+    // Dishonest uses record nothing: no human confirmation, or a feature id.
+    let decide = |extra: &[&str], code: i32| {
+        let mut args = vec!["decide", "--stage", "setup", "--decision", "approved"];
+        args.extend(["--reviewer", "TL", "--role", "tech-lead", "--note", "ok"]);
+        args.extend(extra);
+        p.run(&args, code)
+    };
+    decide(&["--domain", "checkout"], 2);
+    decide(
+        &["--domain", "checkout", "--human-confirmed", "001-paypal"],
+        1,
+    );
+    decide(&["--human-confirmed"], 1);
+    assert!(!p
+        .path(".dfd/domains/checkout/setup-decisions.json")
+        .exists());
+    p.confirm_setup();
+    assert_eq!(
+        p.run(&["setup", "--domain", "checkout"], 0)["gate"],
+        "ready"
+    );
+    p.run(&["review-design", "001-paypal"], 0);
+    // A Phase 0 change after the confirmation makes it stale and names the file.
+    p.write(
+        ".dfd/domains/checkout/dod.md",
+        "# DoD Checkout\nOBS-01: contare gli errori del nuovo flusso e allertare.\nSLO-01: baseline legacy da migliorare.\n",
+    );
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["gate"], "stale-review", "{setup}");
+    assert_eq!(
+        setup["changes"]["changed"],
+        json!([".dfd/domains/checkout/dod.md"])
+    );
+    p.run(&["review-design", "001-paypal"], 2);
+    p.confirm_setup();
+    p.run(&["review-design", "001-paypal"], 0);
+    // Domains initialized by earlier versions keep working, with a warning.
+    let mut config = p.read(".dfd/config.json");
+    config.as_object_mut().unwrap().remove("setup_review");
+    p.save(".dfd/config.json", &config);
+    fs::remove_file(p.path(".dfd/domains/checkout/setup-decisions.json")).unwrap();
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["gate"], "ready");
+    assert!(
+        setup["warnings"].to_string().contains("--stage setup"),
+        "{setup}"
+    );
+    p.run(&["review-design", "001-paypal"], 0);
 }
 
 #[test]

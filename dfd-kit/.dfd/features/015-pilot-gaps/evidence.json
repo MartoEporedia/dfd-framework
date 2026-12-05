@@ -216,6 +216,60 @@
         "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "g8-setup-confirmation",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow phase_zero_needs_a_human_confirmation_on_new_domains",
+      "executed_at": "2026-12-05T08:27:39.755079Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/14-exec-red-g8-setup-confirmation.log",
+        "sha256": "dbe0091a76fc4c1dde9439a900dd4c69d6c979b5e6c4cf9359e825b28e4ef005"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-02": "150ae3a0852dacc0c8fe0eb5616c4831e657ac6f4c0be57b28e60b34adf1e271",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805",
+        "SLO-01": "c3c635851cf60506c9d2ec34258acf6cd22ef1fdd98512daa14ea0b7563eae34"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g8-setup-confirmation",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow phase_zero_needs_a_human_confirmation_on_new_domains",
+      "executed_at": "2026-12-05T08:30:59.132185Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/15-exec-green-g8-setup-confirmation.log",
+        "sha256": "a1444cce8e737e392aff5d9cce109f8bf9051d521d01db6fcbe91c7ef153e04a"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-02": "150ae3a0852dacc0c8fe0eb5616c4831e657ac6f4c0be57b28e60b34adf1e271",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805",
+        "SLO-01": "c3c635851cf60506c9d2ec34258acf6cd22ef1fdd98512daa14ea0b7563eae34"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g8-setup-confirmation",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow phase_zero_needs_a_human_confirmation_on_new_domains",
+      "executed_at": "2026-12-05T08:36:51.029640Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/16-exec-green-g8-setup-confirmation.log",
+        "sha256": "da33b816f781dc7d5b46a2ec2b6379bdd217494c5249c21f32019c55716bb31b"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-02": "150ae3a0852dacc0c8fe0eb5616c4831e657ac6f4c0be57b28e60b34adf1e271",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805",
+        "SLO-01": "c3c635851cf60506c9d2ec34258acf6cd22ef1fdd98512daa14ea0b7563eae34"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""

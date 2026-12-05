@@ -122,6 +122,17 @@ pub struct Config {
     pub mode: Mode,
     pub domains: Vec<String>,
     pub created_at: DateTime<Utc>,
+    /// Domains whose Phase 0 needs a human confirmation (feature 015, G8): those
+    /// initialized with a CLI that knows the setup stage. Absent in older projects.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub setup_review: Vec<String>,
+}
+/// Human confirmations of a domain's Phase 0 (`dfd decide --stage setup`).
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SetupDecisions {
+    pub schema_version: u32,
+    pub decisions: Vec<Decision>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -340,6 +351,7 @@ pub enum ExecKind {
 pub enum ReviewStage {
     Design,
     Release,
+    Setup,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
