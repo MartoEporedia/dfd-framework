@@ -1,0 +1,172 @@
+{
+  "schema_version": 1,
+  "development_fingerprint": "31c02a610fdf4b10d05fa9f12d7bea2d2343fd664fe34986918beede5a044fff",
+  "owner": "manutentore del repository",
+  "artifact": "Release GitHub v0.4.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
+  "revision": "Commit di merge della PR di release v0.4.0 su main; contenuto funzionale della PR #25 (merge 5c941ed, CI run 47503052377); il workflow di release riesegue tutta la CI sul commit del tag",
+  "environment": "GitHub Releases del repository pubblico MartoEporedia/dfd-framework",
+  "strategy": "direct",
+  "strategy_rationale": "Un binario scaricabile non ha traffico da frazionare: l'esposizione è la pubblicazione della release al push del tag, preceduta dai controlli e dalla CI completa nello stesso run; il rollback elimina release e tag.",
+  "steps": [
+    {
+      "id": "release-v0-4-0",
+      "audience": "chi scarica dfd-kit dall'ultima release, compreso il prompt di installazione",
+      "percentage": 100,
+      "duration_minutes": 60,
+      "promotion": "workflow Release verde; quattro archivi e SHA256SUMS nella release; dfd-macos-arm64 scaricato, checksum verificato, dfd --version 0.4.0 e dfd doctor riuscito; note con le sezioni EN e IT della 0.4.0, comprese le due note di aggiornamento",
+      "stop": "workflow Release fallito, archivio mancante, checksum non corrispondente o doctor fallito sul binario scaricato"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "signal": "messaggi di verify/status/setup",
+      "threshold": "messaggio green-only con red valido; un solo avviso riassuntivo sui file non dichiarati; avviso sul lifecycle di default; mutanti intercettati",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "OBS-02",
+      "signal": "check ci registrato con dfd exec --kind ci",
+      "threshold": "log e snapshot reali; un ci prima del green non soddisfa il gate; mutanti intercettati",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SEC-01",
+      "signal": "lockfile nel fingerprint di design",
+      "threshold": "solo lockfile accanto ai manifest dichiarati, dentro il progetto; mutanti intercettati",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SEC-02",
+      "signal": "file del progetto dopo i comandi",
+      "threshold": "nessun file del progetto riscritto dalla CLI; suite verde",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SEC-03",
+      "signal": "decisioni umane e attestazioni",
+      "threshold": "conferma della Fase 0 solo con dfd decide --stage setup --human-confirmed; regression false senza dichiarazione o motivazione è errore strutturale; mutanti intercettati",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SLO-01",
+      "signal": "comandi e contratti sui progetti esistenti",
+      "threshold": "suite completa verde; domini esistenti funzionano con avviso; cambio di fingerprint per i lockfile annunciato nelle note di aggiornamento",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "SLO-02",
+      "signal": "job quality, mutations, binaries",
+      "threshold": "tutti success nella CI della PR di release e nel workflow Release; 92 mutanti intercettati",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "COST-02",
+      "signal": "costo delle verifiche",
+      "threshold": "16 mutanti nuovi solo sui gate toccati; CI nei tempi abituali",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "UX-01",
+      "signal": "note della release e contratto",
+      "threshold": "sezioni EN e IT della 0.4.0 presenti; check_translations 0 errori",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    },
+    {
+      "id": "UX-02",
+      "signal": "skill negli adapter",
+      "threshold": "dfd doctor riuscito sul binario rilasciato; skill aggiornate in EN e IT",
+      "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
+    }
+  ],
+  "alarms": [
+    {
+      "name": "Notifica di fallimento del workflow Release",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "Notifiche GitHub Actions per i workflow falliti avviati dal proprio push (impostazioni di notifica dell'account)",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/013-unforeseen-states-kit/evidence/11-actions-notifications.log",
+          "sha256": "3bc3b71c1dc6fe736b8efb3ec8f2b88d4b3f115d6c4024806de9fe1f895624f3"
+        }
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "name": "Pagine Actions e Releases del repository",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/actions e https://github.com/MartoEporedia/dfd-framework/releases",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/015-pilot-gaps/evidence/24-exec-ci.log",
+          "sha256": "3f34809b5b7b073d2ba598c7e77c0cc1c476e2319f69b4fe3379bdbf8ff4c2b7"
+        }
+      ]
+    }
+  ],
+  "feature_flag": {
+    "name": "Controllo dell'esposizione tramite tag",
+    "owner": "Marco Martorana",
+    "status": "excluded",
+    "reference": "",
+    "activation_plan": "",
+    "justification": "Senza tag v0.4.0 non esiste release: il push del tag è il controllo dell'esposizione e il rollback è eliminare release e tag.",
+    "evidence": []
+  },
+  "rollback_trigger": "Workflow Release fallito dopo la creazione della release, archivio mancante, checksum non corrispondente, doctor fallito sul binario scaricato, o regressione bloccante sui progetti esistenti dopo l'aggiornamento",
+  "rollback_procedure": "gh release delete v0.4.0 --cleanup-tag --yes; correggere sul ramo; pubblicare v0.4.1 con la sua sezione nel changelog. La v0.3.1 resta disponibile; un progetto creato con la 0.4.0 (setup_review in config.json) va riportato alla 0.3.1 togliendo quel campo.",
+  "rollback_verification": "gh release view v0.4.0 fallisce e la pagina Releases non mostra la v0.4.0; la release successiva supera la promozione",
+  "on_call": "Marco Martorana",
+  "communications": [
+    {
+      "audience": "manutentore e chi segue il repository",
+      "owner": "Marco Martorana",
+      "informed_at": "2026-12-05T09:35:00Z",
+      "reference": "Richiesta del manutentore in chat il 2026-12-05 ('Fai la release'); PR di release pubblica"
+    }
+  ],
+  "non_functional_tests": [
+    {
+      "area": "load",
+      "applicability": "excluded",
+      "justification": "Nessun servizio: comandi locali della CLI; GitHub serve i file della release.",
+      "execution": null
+    },
+    {
+      "area": "resilience",
+      "applicability": "applicable",
+      "justification": "",
+      "execution": {
+        "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py",
+        "executed_at": "2026-12-05T09:29:37.232024Z",
+        "exit_code": 0,
+        "log": {
+          "path": ".dfd/features/015-pilot-gaps/evidence/25-exec-suite.log",
+          "sha256": "f8e9560b85eff8fe7b415e166f12b4fe1472b9e92d3a4a26c0b0223c49ff7f9f"
+        }
+      }
+    },
+    {
+      "area": "security",
+      "applicability": "applicable",
+      "justification": "",
+      "execution": {
+        "command": "cargo test --locked --offline --test workflow phase_zero_needs_a_human_confirmation_on_new_domains",
+        "executed_at": "2026-12-05T08:36:51.029640Z",
+        "exit_code": 0,
+        "log": {
+          "path": ".dfd/features/015-pilot-gaps/evidence/16-exec-green-g8-setup-confirmation.log",
+          "sha256": "da33b816f781dc7d5b46a2ec2b6379bdd217494c5249c21f32019c55716bb31b"
+        }
+      }
+    }
+  ],
+  "open_questions": []
+}
