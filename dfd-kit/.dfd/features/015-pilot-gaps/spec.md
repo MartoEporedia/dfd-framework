@@ -43,19 +43,25 @@ Le dieci lacune, raggruppate in pacchetti. Per ognuna: cosa è successo nel pilo
 1. **G1 – Registrare la CI.** Nel pilota il check `ci` è stato scritto a mano in `evidence.json`, snapshot compreso. Proposta: `dfd exec --kind ci` accetta il comando che attende e scarica il run (per esempio `sh -c "gh run watch RUN --exit-status && gh run view RUN --log"`), con lo stesso log e snapshot degli altri check; l'exit code del comando è l'esito. La CLI non contatta la rete: esegue il comando del progetto come per suite e red/green. Il check `ci` continua a richiedere un run successivo al green e alla suite.
 2. **G2 – Messaggio dopo un criterio cambiato.** `status` chiedeva "servono nuovi red/green" quando bastava un nuovo green. Proposta: il messaggio distingue i task che richiedono solo un nuovo green (codice già coperto da un red valido, criterio cambiato) da quelli che richiedono red e green.
 3. **G3 – Avvisi sui file non dichiarati.** Con `source_roots` su `src` e `public` gli avvisi erano 129–170 e coprivano quelli utili. Proposta: un solo avviso riassuntivo con il numero e i primi dieci percorsi; l'elenco completo resta nel campo JSON dedicato.
-4. **G6 – Lockfile.** `package-lock.json` non entrava nel fingerprint del design, mentre `package.json` sì. Proposta: quando un `suite_entrypoint` è un manifest noto (`package.json`, `Cargo.toml`, `pyproject.toml`, `composer.json`, `Gemfile`, `go.mod`), il lockfile accanto, se esiste, entra nel fingerprint.
+4. **G6 – Lockfile.** `package-lock.json` non entrava nel fingerprint del design, mentre `package.json` sì. Proposta: quando un `suite_entrypoint` è un manifest noto, entrano nel fingerprint tutti i lockfile corrispondenti presenti nella stessa directory (se ce n'è più di uno entrano tutti, in ordine di nome; nessuno presente non è un errore):
+   - `package.json` → `package-lock.json`, `npm-shrinkwrap.json`, `yarn.lock`, `pnpm-lock.yaml`, `bun.lock`, `bun.lockb`;
+   - `Cargo.toml` → `Cargo.lock`;
+   - `pyproject.toml` → `poetry.lock`, `uv.lock`, `pdm.lock`;
+   - `composer.json` → `composer.lock`;
+   - `Gemfile` → `Gemfile.lock`;
+   - `go.mod` → `go.sum`.
 
 ### Pacchetto B – Setup e design (CLI)
 
-5. **G7 – Data dell'epic.** Alla risposta "data di oggi" l'agente ha dovuto inventare un orario. Proposta: `epic.approved_at` accetta anche `YYYY-MM-DD` (inteso come la giornata intera, valido se non futuro).
+5. **G7 – Data dell'epic.** Alla risposta "data di oggi" l'agente ha dovuto inventare un orario. Proposta: `epic.approved_at` accetta anche `YYYY-MM-DD`, interpretato come l'inizio di quel giorno in UTC (`YYYY-MM-DDT00:00:00Z`) per ogni controllo, compreso "non futura": la data di oggi è quindi sempre valida, quella di domani no.
 6. **G9 – Lifecycle di default silenzioso.** Senza `lifecycle.json` la CLI applicava "CI richiesta" e `setup` rispondeva `ready` senza dirlo. Proposta: `setup` aggiunge un avviso che nomina il default applicato e il file da creare.
-7. **G8 – Fase 0 senza conferma umana.** DoD, guardrail e processo scritti dall'agente diventavano `ready` senza conferma. Scelta (Q2a): nuovo stage `setup` di `dfd decide --stage setup --domain <dominio>`. `dfd setup` risponde `awaiting-human-review` quando i controlli strutturali passano ma manca una conferma attuale; la conferma salva un'impronta di DoD, catalogo, guardrail, processo e `lifecycle.json`, e un cambiamento successivo la rende `stale-review`. `review-design` richiede la Fase 0 confermata. I domini che oggi risultano `ready` senza conferma restano utilizzabili: la conferma diventa obbligatoria solo per i domini inizializzati con la nuova versione, segnati da un campo in `config.json`; per gli altri `setup` aggiunge un avviso che invita a confermare.
+7. **G8 – Fase 0 senza conferma umana.** DoD, guardrail e processo scritti dall'agente diventavano `ready` senza conferma. Scelta (Q2a): nuovo stage `setup` di `dfd decide --stage setup --domain <dominio>`. `dfd setup` risponde `awaiting-human-review` quando i controlli strutturali passano ma manca una conferma attuale; la conferma salva un'impronta di DoD, catalogo, guardrail, processo e `lifecycle.json`, e un cambiamento successivo la rende `stale-review`. `review-design` richiede la Fase 0 confermata. I domini che oggi risultano `ready` senza conferma restano utilizzabili: la conferma diventa obbligatoria solo per i domini inizializzati con la nuova versione, segnati da un campo in `config.json`; per gli altri `setup` aggiunge un avviso che invita a confermare. Poiché `config.json` rifiuta i campi sconosciuti, le CLI 0.3.x non leggono i progetti inizializzati con la nuova versione: va scritto nel CHANGELOG.
 
 ### Pacchetto C – Skill e processo
 
 8. **G5 – Workflow CI tra i `suite_entrypoints`.** Aggiungere un passo CI previsto dal design approvato rende la review `stale-review`. È il comportamento voluto (lo script della suite fa parte del design). Proposta: `dfd-specify` e `dfd-plan` dicono di completare il workflow prima della review o di mettere in conto la riconferma; nessun cambiamento alla CLI.
 9. **G10 – No-go controllati dopo il codice.** Nel pilota una dipendenza non dichiarata è emersa solo dopo averla usata. Proposta: `dfd-implement` chiede di confrontare ogni task con i no-go e le dipendenze dichiarate prima di scrivere codice e di fermarsi se serve una deroga.
-10. **G4 – Piano per criteri di sola misura.** Il piano generato chiede red e green per ogni criterio, anche per quelli verificati da misure prima e dopo; l'agente ha raggruppato i task a mano. Scelta (Q3a): un task di `plan.json` può dichiarare `"regression": false` con `"regression_justification"` non vuota. Per quel task `verify` richiede green e suite ma non red; la motivazione entra nell'hash del piano e compare in `development-review.md` e nella review di release. Un task senza motivazione, o con `regression: false` su un criterio la cui verifica nel design dice red/green, resta un errore strutturale.
+10. **G4 – Piano per criteri di sola misura.** Il piano generato chiede red e green per ogni criterio, anche per quelli verificati da misure prima e dopo; l'agente ha raggruppato i task a mano. Scelta (Q3a): un criterio applicabile di `design.json` può dichiarare `"regression": false` (default `true`), così la scelta passa dalla review di design umana. Un task di `plan.json` può dichiarare `"regression": false` con `"regression_justification"` non vuota solo se tutti i suoi criteri hanno `regression: false` nel design approvato. Per quel task `verify` richiede green e suite ma non red; la motivazione entra nell'hash del piano e compare in `development-review.md` e nella review di release. Un task senza motivazione, o con `regression: false` su un criterio che nel design non lo dichiara, resta un errore strutturale; il campo del criterio entra nel fingerprint selettivo, quindi cambiarlo rende la review `stale-review`.
 
 ### Errori, stati non previsti e recupero
 
@@ -67,7 +73,7 @@ Le dieci lacune, raggruppate in pacchetti. Per ognuna: cosa è successo nel pilo
 ### Comportamento esistente esteso, non sostituito
 
 - I check `ci` scritti a mano restano validi; `--kind ci` è un modo in più per produrli.
-- Le date complete di `approved_at` restano valide.
+- Le date complete di `approved_at` restano valide; i criteri senza `regression` valgono come `true`.
 - I fingerprint dei progetti senza lockfile accanto ai manifest non cambiano; quelli con lockfile cambiano una volta (feature approvate diventano `stale-review`), annunciato nel CHANGELOG.
 
 ### Compatibilità e migrazioni
@@ -118,4 +124,5 @@ Nessuna migrazione obbligatoria: G8 è obbligatorio solo per i domini inizializz
 
 - 2026-11-19: prima bozza dalle lacune del pilota.
 - 2026-11-19: scelte del manutentore Q1a, Q2a, Q3a; richiesta approvata.
+- 2026-12-05: precisazioni dalla review (review-notes.md, C1–C4): segnale strutturale per G4 nel design, data di G7 come inizio giornata UTC, elenco dei lockfile di G6, incompatibilità di `config.json` di G8 nel CHANGELOG. Il manutentore: "Sistema e approvo la 015".
 - Criteri aggiunti durante lo sviluppo: nessuno finora.

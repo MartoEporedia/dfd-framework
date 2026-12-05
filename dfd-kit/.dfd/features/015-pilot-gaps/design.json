@@ -85,7 +85,7 @@
       "verification": "Red/green per ogni lacuna implementata nella CLI; mutanti mirati sui gate toccati; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; ripetizione sul pilota martoranamarco-site."
     }
   ],
-  "test_plan": "Un red/green per ogni lacuna implementata nella CLI (G1 exec --kind ci, G2 messaggi, G3 avviso riassuntivo, G6 lockfile nel fingerprint, G7 data dell'epic, G9 avviso lifecycle, G8 stage setup di decide, G4 task con regression false); mutanti su --kind ci, fingerprint con lockfile e gate della Fase 0; suite completa e CI; ripetizione sul pilota martoranamarco-site.",
+  "test_plan": "Un red/green per ogni lacuna implementata nella CLI (G1 exec --kind ci, G2 messaggi, G3 avviso riassuntivo, G6 lockfile nel fingerprint, G7 data dell'epic, G9 avviso lifecycle, G8 stage setup di decide, G4 task con regression false); mutanti su --kind ci, fingerprint con lockfile e gate della Fase 0; suite completa e CI; ripetizione sul pilota martoranamarco-site. Casi disonesti obbligatori: ci con comando che esce 0 senza run (documentato come esito del comando del progetto), regression false su criterio che nel design non lo dichiara, data dell'epic futura (anche solo giorno).",
   "guardrails": "Nessun gate più permissivo senza test sul caso disonesto; nessuna rete nella CLI; compatibilità dei progetti esistenti con migrazioni annunciate.",
   "open_questions": []
 }

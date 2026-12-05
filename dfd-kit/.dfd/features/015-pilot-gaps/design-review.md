@@ -1,9 +1,9 @@
-# DFD design review
+# Review di design DFD
 
-Gate: awaiting-human-review
+Gate: approved
 
-## Structural checks
+## Controlli strutturali
 
-No structural gaps found. Semantic review by the responsible person is required.
+Nessuna lacuna strutturale rilevata. Serve la review semantica del responsabile.
 
-Checks do not prove design quality or confer human approvals.
+I controlli non provano la qualità del design e non attribuiscono approvazioni umane.
