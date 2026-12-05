@@ -29,7 +29,7 @@
     },
     {
       "path": "mutations/gates.json",
-      "sha256": "c3cc505c5a76f74aebb5f1fca7cc8831dfe44de6a270948018b717b8c35adc9b"
+      "sha256": "271c86b10c95998ad543a8b00d15980a08e498c1128c86e9b109712322aced60"
     },
     {
       "path": "i18n/en.json",
@@ -499,7 +499,85 @@
         "tests/workflow.rs": "a0c19ba6ab02fa631bd5cd4606a70d6000e29a1d78355ce149042248abd56e54"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "suite",
+      "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py",
+      "executed_at": "2026-12-05T09:13:54.209298Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/23-exec-suite.log",
+        "sha256": "726352f39dd90eaaed2403e4a39a59cab69171feab02268d73664e7b490192bc"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "ca1dc7a44c76b4f076032954cd7330efdca26d684281eaa4dbe24903e9ae725c",
+        "i18n/documents.json": "b83c1c31471910f4075d0aed2bcd27d9911cd920b5712c2c208578a5e02d6710",
+        "i18n/en.json": "6f7d0db752f8a40672bb09029e8219624a9a2c346c4258b8648d763385c2dce2",
+        "it/CHANGELOG.md": "a2316d344f8890a39e5ad39ea6015543979da212a7234bcbc2abddf3d58ae623",
+        "it/skills/dfd-implement/SKILL.md": "cc7319cea0396792cf12948cafa9b73a0466934b4a7a6b001ed9fb643bba42ee",
+        "it/skills/dfd-plan/SKILL.md": "b3d7159c5ff729c79b24c59c1823400ffadc615319f24bd730e029a727a54f04",
+        "it/skills/dfd-review-design/SKILL.md": "d6849309324f5c6aa7b4452b3ab030f347259e5a23f81a6f5a0f11a64234d791",
+        "it/skills/dfd-setup/SKILL.md": "82cb984b87f6686ee8003e521dc6e64829c4e47216c474f2899ab793f23de420",
+        "it/skills/dfd-specify/SKILL.md": "851be831f57183ecb576cd8e25bc37eb9decb61bf04d5c0c890248f8eaa67b5f",
+        "it/skills/dfd-verify/SKILL.md": "ec9d7052ea2bfc71f0e57bd9af7a7748910da59d816e35675f06bc4ce01839f9",
+        "it/templates/contratto_toolkit.md": "f67a1bbf5ad68e1241d9293891f2e0a07683261ea6fcecc672f1e0fe48bef0d6",
+        "mutations/gates.json": "271c86b10c95998ad543a8b00d15980a08e498c1128c86e9b109712322aced60",
+        "skills/dfd-implement/SKILL.md": "589295e04bd0bda786bbb6c730d25d2d93a69be89f7ce5752da2e455092ba37d",
+        "skills/dfd-plan/SKILL.md": "86a55c37ca0b060cc179c11c3c398df492cef302b78a19ab1ca35abe576af9a2",
+        "skills/dfd-review-design/SKILL.md": "042408115e7a14328373e39ba28b22f069bc2e0a5f46878cbbcff4c274940c55",
+        "skills/dfd-setup/SKILL.md": "869c6925e7498c38c42004ff02a8d6e92a03563d54b2f90b6022352a4c88f1f5",
+        "skills/dfd-specify/SKILL.md": "1e222fa97f2ed554eca3b0f065d0ff9b8729fb0a63479e596b4b455d64c08941",
+        "skills/dfd-verify/SKILL.md": "a6b8704181e80ce35132667bd64eb7e4eca47163e8d12d90a4ebe4817fce50d9",
+        "src/cli.rs": "868bb71282aab7d217f67bf1edb961a5ecef6eaf6ffc455e3bf00157d0cf1723",
+        "src/development.rs": "a44c45c6282fab72b55bf2daa4873cc61b2fd761f6f3977a888eeaebd4c7e319",
+        "src/lib.rs": "c4e60b2f97f7a556763354fec9a4b52ccfdc5e7971f6c09b8d42d92856f824f7",
+        "src/model.rs": "5e3c75261bd52b903609afd3c251ce899a3af09fc2a100fb12e59048cc79a846",
+        "src/release.rs": "bf055ac1672eb13b53bb5f7c76e54dbc3d26d348208b9422d34a1b08fde57178",
+        "templates/contratto_toolkit.md": "3ba68e91850e5a2896e4a021d7fa955e4c3d7175802e8e42d474bb0711a40fbe",
+        "tests/workflow.rs": "a0c19ba6ab02fa631bd5cd4606a70d6000e29a1d78355ce149042248abd56e54"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "sh -c gh run watch 47503052377 --exit-status > /dev/null; status=$?; gh run view 47503052377 --log; exit $status",
+      "executed_at": "2026-12-05T09:19:29.060145Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/24-exec-ci.log",
+        "sha256": "3f34809b5b7b073d2ba598c7e77c0cc1c476e2319f69b4fe3379bdbf8ff4c2b7"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "ca1dc7a44c76b4f076032954cd7330efdca26d684281eaa4dbe24903e9ae725c",
+        "i18n/documents.json": "b83c1c31471910f4075d0aed2bcd27d9911cd920b5712c2c208578a5e02d6710",
+        "i18n/en.json": "6f7d0db752f8a40672bb09029e8219624a9a2c346c4258b8648d763385c2dce2",
+        "it/CHANGELOG.md": "a2316d344f8890a39e5ad39ea6015543979da212a7234bcbc2abddf3d58ae623",
+        "it/skills/dfd-implement/SKILL.md": "cc7319cea0396792cf12948cafa9b73a0466934b4a7a6b001ed9fb643bba42ee",
+        "it/skills/dfd-plan/SKILL.md": "b3d7159c5ff729c79b24c59c1823400ffadc615319f24bd730e029a727a54f04",
+        "it/skills/dfd-review-design/SKILL.md": "d6849309324f5c6aa7b4452b3ab030f347259e5a23f81a6f5a0f11a64234d791",
+        "it/skills/dfd-setup/SKILL.md": "82cb984b87f6686ee8003e521dc6e64829c4e47216c474f2899ab793f23de420",
+        "it/skills/dfd-specify/SKILL.md": "851be831f57183ecb576cd8e25bc37eb9decb61bf04d5c0c890248f8eaa67b5f",
+        "it/skills/dfd-verify/SKILL.md": "ec9d7052ea2bfc71f0e57bd9af7a7748910da59d816e35675f06bc4ce01839f9",
+        "it/templates/contratto_toolkit.md": "f67a1bbf5ad68e1241d9293891f2e0a07683261ea6fcecc672f1e0fe48bef0d6",
+        "mutations/gates.json": "271c86b10c95998ad543a8b00d15980a08e498c1128c86e9b109712322aced60",
+        "skills/dfd-implement/SKILL.md": "589295e04bd0bda786bbb6c730d25d2d93a69be89f7ce5752da2e455092ba37d",
+        "skills/dfd-plan/SKILL.md": "86a55c37ca0b060cc179c11c3c398df492cef302b78a19ab1ca35abe576af9a2",
+        "skills/dfd-review-design/SKILL.md": "042408115e7a14328373e39ba28b22f069bc2e0a5f46878cbbcff4c274940c55",
+        "skills/dfd-setup/SKILL.md": "869c6925e7498c38c42004ff02a8d6e92a03563d54b2f90b6022352a4c88f1f5",
+        "skills/dfd-specify/SKILL.md": "1e222fa97f2ed554eca3b0f065d0ff9b8729fb0a63479e596b4b455d64c08941",
+        "skills/dfd-verify/SKILL.md": "a6b8704181e80ce35132667bd64eb7e4eca47163e8d12d90a4ebe4817fce50d9",
+        "src/cli.rs": "868bb71282aab7d217f67bf1edb961a5ecef6eaf6ffc455e3bf00157d0cf1723",
+        "src/development.rs": "a44c45c6282fab72b55bf2daa4873cc61b2fd761f6f3977a888eeaebd4c7e319",
+        "src/lib.rs": "c4e60b2f97f7a556763354fec9a4b52ccfdc5e7971f6c09b8d42d92856f824f7",
+        "src/model.rs": "5e3c75261bd52b903609afd3c251ce899a3af09fc2a100fb12e59048cc79a846",
+        "src/release.rs": "bf055ac1672eb13b53bb5f7c76e54dbc3d26d348208b9422d34a1b08fde57178",
+        "templates/contratto_toolkit.md": "3ba68e91850e5a2896e4a021d7fa955e4c3d7175802e8e42d474bb0711a40fbe",
+        "tests/workflow.rs": "a0c19ba6ab02fa631bd5cd4606a70d6000e29a1d78355ce149042248abd56e54"
+      },
+      "recorded_by": "dfd"
     }
   ],
-  "refactor_notes": "Nessun refactor trasversale. Funzioni nuove e circoscritte: manifest_lockfiles (G6), epic_date (G7), setup_snapshot/setup_confirmation/decide_setup/review_errors (G8), without_red_report (G4); ExecKind::Ci riusa il percorso di exec della suite (G1). Il controllo della Fase 0 è stato spostato da validate_design a review_errors per non rendere blocked il design delle feature già approvate quando cambia la DoD (status invariato). Osservabilità: nuovi campi JSON development.undeclared_files e setup.warnings/decisions/changes, messaggi distinti per green/red e avvisi riassuntivi; nessuna metrica runtime perché la CLI non ne emette. Mutanti: 16 nuovi in mutations/gates.json, tutti uccisi singolarmente; tdd-without-red-only-normal-tasks rilanciato dopo una baseline rossa dovuta al test delle skill ancora in red. CI del primo push (run 47501255356, PR #25) fallita nel job mutations: i mutanti esistenti tdd-chronology e bound-undeclared-warning puntavano a frammenti riscritti da G4 e G3 (0 corrispondenze). Il check ci fallito (evidence/23-exec-ci.log, conservato) è stato tolto da evidence.json dopo la correzione dei frammenti; lezione: lanciare l'intera suite dei mutanti in locale, non solo quelli nuovi."
+  "refactor_notes": "Nessun refactor trasversale. Funzioni nuove e circoscritte: manifest_lockfiles (G6), epic_date (G7), setup_snapshot/setup_confirmation/decide_setup/review_errors (G8), without_red_report (G4); ExecKind::Ci riusa il percorso di exec della suite (G1). Il controllo della Fase 0 è stato spostato da validate_design a review_errors per non rendere blocked il design delle feature già approvate quando cambia la DoD (status invariato). Osservabilità: nuovi campi JSON development.undeclared_files e setup.warnings/decisions/changes, messaggi distinti per green/red e avvisi riassuntivi; nessuna metrica runtime perché la CLI non ne emette. Mutanti: 16 nuovi in mutations/gates.json, tutti uccisi singolarmente; tdd-without-red-only-normal-tasks rilanciato dopo una baseline rossa dovuta al test delle skill ancora in red. CI del primo push (run 47501255356, PR #25) fallita nel job mutations: i mutanti esistenti tdd-chronology e bound-undeclared-warning puntavano a frammenti riscritti da G4 e G3 (0 corrispondenze). Il check ci fallito (evidence/23-exec-ci.log, conservato) è stato tolto da evidence.json dopo la correzione dei frammenti; lezione: lanciare l'intera suite dei mutanti in locale, non solo quelli nuovi. CI finale: run 47503052377 su 8fbf4db, tutti i job verdi, 92/92 mutanti uccisi; registrata con dfd exec --kind ci del binario candidato (G1). Avviso 'skipped' nel log CI: passo interno condizionale di dtolnay/rust-toolchain, come nelle feature precedenti."
 }
