@@ -3237,16 +3237,84 @@ fn dfd_exec_runs_and_records_red_green_and_suite() {
         ],
         1,
     );
-    p.run(
-        &["exec", "001-paypal", "--kind", "ci", "--", dfd, "--version"],
-        2,
-    );
     assert_eq!(
         p.read(".dfd/features/001-paypal/evidence.json")["checks"]
             .as_array()
             .unwrap()
             .len(),
         3
+    );
+}
+
+#[test]
+fn dfd_exec_records_ci_check_and_keeps_the_ci_gate() {
+    // Feature 015, G1: exec --kind ci runs the project's command (e.g. gh run watch) and
+    // records a ci check with log and snapshot; its exit code is the outcome.
+    let dfd = env!("CARGO_BIN_EXE_dfd");
+    let p = Project::new();
+    p.ready();
+    p.write("src/checkout.rs", "// Fixture di implementazione\n");
+    p.save(
+        ".dfd/domains/checkout/lifecycle.json",
+        &json!({"schema_version":1,"mode":"release-preparation",
+        "ci_required":true,"rationale":"CI richiesta prima della pre-release"}),
+    );
+    p.approve();
+    p.run(&["plan", "001-paypal"], 0);
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["files"] = json!([p.file_evidence("src/checkout.rs")]);
+    evidence["refactor_notes"] = json!("Nessun refactor necessario");
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    let exec = |kind: &str, task: Option<&str>, args: &[&str], code: i32| {
+        let mut argv = vec!["exec", "001-paypal", "--kind", kind];
+        if let Some(task) = task {
+            argv.extend(["--task", task]);
+        }
+        argv.push("--");
+        argv.push(dfd);
+        argv.extend(args);
+        p.run(&argv, code)
+    };
+    // Dishonest order: a CI run before the green does not satisfy the gate.
+    exec("ci", None, &["--version"], 0);
+    exec("red", Some("task-1"), &["no-such-command"], 0);
+    exec("green", Some("task-1"), &["--version"], 0);
+    exec("suite", None, &["--version"], 0);
+    let blocked = p.run(&["verify", "001-paypal"], 2);
+    assert!(
+        blocked["development"]["errors"]
+            .to_string()
+            .contains("task-1"),
+        "{blocked}"
+    );
+    // A failed CI run is recorded with its exit code and keeps the gate blocked.
+    let failed = exec("ci", None, &["no-such-command"], 0);
+    assert_eq!(failed["check"]["kind"], "ci");
+    assert_eq!(failed["check"]["exit_code"], 2);
+    assert_eq!(failed["check"]["recorded_by"], "dfd");
+    assert!(failed["check"]["task"].is_null());
+    assert!(failed["check"]["snapshot"]["src/checkout.rs"].is_string());
+    p.run(&["verify", "001-paypal"], 2);
+    // As for the suite, a failed run stays in the evidence until removed by the developer.
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    evidence["checks"].as_array_mut().unwrap().pop();
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    // A passing CI run after green and suite completes development.
+    let passed = exec("ci", None, &["--version"], 0);
+    let log = fs::read_to_string(p.path(passed["log"].as_str().unwrap())).unwrap();
+    assert!(log.contains("# exit_code: 0"), "{log}");
+    assert_eq!(
+        p.run(&["verify", "001-paypal"], 0)["development"]["gate"],
+        "ready-for-pre-release"
+    );
+    // CI does not belong to a task and records nothing when misused.
+    exec("ci", Some("task-1"), &["--version"], 1);
+    assert_eq!(
+        p.read(".dfd/features/001-paypal/evidence.json")["checks"]
+            .as_array()
+            .unwrap()
+            .len(),
+        5
     );
 }
 

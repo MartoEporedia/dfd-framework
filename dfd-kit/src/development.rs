@@ -633,12 +633,13 @@ pub(super) fn exec(
         ExecKind::Red => CheckKind::Red,
         ExecKind::Green => CheckKind::Green,
         ExecKind::Suite => CheckKind::Suite,
+        ExecKind::Ci => CheckKind::Ci,
     };
     let criteria = match (kind, &task) {
-        (CheckKind::Suite, None) => None,
-        (CheckKind::Suite, Some(_)) => {
+        (CheckKind::Suite | CheckKind::Ci, None) => None,
+        (CheckKind::Suite | CheckKind::Ci, Some(_)) => {
             return Err(Error::message(
-                "La suite non appartiene a un task: omettere --task.",
+                "Suite e CI non appartengono a un task: omettere --task.",
             ))
         }
         (_, None) => return Err(Error::message("Red e green richiedono --task.")),

@@ -134,7 +134,7 @@ pub enum Command {
     /// Esegue un comando del progetto e registra il check con snapshot e log.
     Exec {
         id: String,
-        /// Tipo di check: red, green o suite (la CI resta una CI reale).
+        /// Tipo di check: red, green, suite o ci (il comando deve attendere un run CI reale).
         #[arg(long, value_enum)]
         kind: crate::model::ExecKind,
         /// Task del piano, obbligatorio per red e green.

@@ -12,9 +12,9 @@ Pacchetto: A
 Owner: manutentore del repository  
 Criteri: OBS-02, SEC-03
 
-Implementazione: ExecKind::Ci in src/model.rs e src/development.rs: exec --kind ci senza --task, stesso log/snapshot di suite, exit del comando come esito; il gate ci continua a richiedere un run successivo a green e suite; contratto aggiornato (oggi dice che la CI non si esegue con exec).
+Implementazione: ExecKind::Ci in src/model.rs e src/development.rs: exec --kind ci senza --task, stesso log/snapshot di suite, exit del comando come esito; il gate ci continua a richiedere un run successivo ai green, come oggi; contratto aggiornato (oggi dice che la CI non si esegue con exec).
 
-Verifica: Red/green di test in tests/workflow.rs: exec --kind ci registra check ci con log e snapshot; ci con exit 1 lascia il gate bloccato; ci registrato prima della suite non basta (caso disonesto); mutante sul controllo d'ordine ci/suite.
+Verifica: Red/green di test in tests/workflow.rs: exec --kind ci registra check ci con log e snapshot; ci con exit 1 lascia il gate bloccato; ci registrato prima del green non soddisfa il gate (caso disonesto); mutante sul controllo d'ordine ci/suite.
 
 ### g2-green-only-message – G2 – messaggio 'serve solo un nuovo green' dopo un criterio cambiato
 

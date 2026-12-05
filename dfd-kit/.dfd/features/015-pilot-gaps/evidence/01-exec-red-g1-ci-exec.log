@@ -1,0 +1,32 @@
+$ cargo test --locked --offline --test workflow dfd_exec_records_ci_check_and_keeps_the_ci_gate
+# executed_at: 2026-12-05T07:46:29.741907Z
+
+running 1 test
+test dfd_exec_records_ci_check_and_keeps_the_ci_gate ... FAILED
+
+failures:
+
+---- dfd_exec_records_ci_check_and_keeps_the_ci_gate stdout ----
+
+thread 'dfd_exec_records_ci_check_and_keeps_the_ci_gate' (20586124) panicked at tests/workflow.rs:3273:11:
+assertion `left == right` failed: args: ["exec", "001-paypal", "--kind", "ci", "--", "/Users/martoeporedia/lavori/dfd-framework/dfd-kit/target/debug/dfd", "--version"]
+stdout: 
+stderr: error: invalid value 'ci' for '--kind <KIND>'
+  [possible values: red, green, suite]
+
+For more information, try '--help'.
+
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    dfd_exec_records_ci_check_and_keeps_the_ci_gate
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.93s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

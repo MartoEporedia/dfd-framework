@@ -1,8 +1,60 @@
 {
   "schema_version": 1,
   "design_fingerprint": "aa14dc5ff328af045217b7892943a40e403216bc48e33ba605b1991b6a9f450f",
-  "plan_hash": "1e9ea6b61d054915a9cd85b635c4e789fedd2417476076de272856ad364224c7",
+  "plan_hash": "718a5a3c9ce487860879bca1550114ef88a4835c1a7e94471a7d936f0baa044e",
   "files": [],
-  "checks": [],
+  "checks": [
+    {
+      "task": "g1-ci-exec",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow dfd_exec_records_ci_check_and_keeps_the_ci_gate",
+      "executed_at": "2026-12-05T07:46:29.741907Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/01-exec-red-g1-ci-exec.log",
+        "sha256": "ce79b61f0c5472b94767003db204af629a83c576409b70b598ed41ac3948d103"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "9e67b86576fca89248cac2a68c4a72c48a1e2b17f34e01bf19fc09b79930ae82",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g1-ci-exec",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow dfd_exec_records_ci_check_and_keeps_the_ci_gate",
+      "executed_at": "2026-12-05T07:47:07.421475Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/02-exec-green-g1-ci-exec.log",
+        "sha256": "2f878fbe1780b199ef28f85a70ba21c4ca0ced0d774d469adebbb807615eadf2"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "9e67b86576fca89248cac2a68c4a72c48a1e2b17f34e01bf19fc09b79930ae82",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g1-ci-exec",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow dfd_exec_records_ci_check_and_keeps_the_ci_gate",
+      "executed_at": "2026-12-05T07:50:22.956767Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/03-exec-green-g1-ci-exec.log",
+        "sha256": "54cf4d541ca7897f14e442cb6cce6ca64e64d2d49232d58614ecc061bb3a9af6"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-02": "9e67b86576fca89248cac2a68c4a72c48a1e2b17f34e01bf19fc09b79930ae82",
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
+    }
+  ],
   "refactor_notes": ""
 }

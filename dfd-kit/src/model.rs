@@ -325,12 +325,14 @@ pub struct Evidence {
     pub refactor_notes: String,
 }
 
-/// Checks that `dfd exec` can run locally; CI stays a real CI run.
+/// Checks that `dfd exec` can record. For ci the project's command must wait for and
+/// fetch a real CI run (e.g. `gh run watch RUN --exit-status`): its exit code is the outcome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum ExecKind {
     Red,
     Green,
     Suite,
+    Ci,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]

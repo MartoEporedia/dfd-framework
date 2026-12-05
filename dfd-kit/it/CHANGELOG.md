@@ -6,6 +6,10 @@ Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](htt
 
 ## [Unreleased]
 
+### Aggiunto
+
+- `dfd exec --kind ci` registra un check ci con log e snapshot come gli altri tipi. Il comando deve attendere e scaricare un run CI reale della revisione corrente (per esempio `gh run watch RUN --exit-status && gh run view RUN --log`): l'esito è il suo exit code e la CLI continua a non contattare la rete. Un check ci registrato prima di un green continua a non soddisfare il gate.
+
 ## [0.3.1] - 2026-11-19
 
 ### Corretto

@@ -760,5 +760,25 @@
       "placeholder_design_blocks_approval"
     ],
     "purpose": "Un segnaposto nel testo libero della specifica continua a bloccare la review."
+  },
+  {
+    "id": "exec-ci-kind",
+    "file": "src/development.rs",
+    "before": "        ExecKind::Ci => CheckKind::Ci,",
+    "after": "        ExecKind::Ci => CheckKind::Suite,",
+    "tests": [
+      "dfd_exec_records_ci_check_and_keeps_the_ci_gate"
+    ],
+    "purpose": "exec --kind ci deve registrare un check ci, non una suite locale rietichettata."
+  },
+  {
+    "id": "tdd-ci-after-green",
+    "file": "src/development.rs",
+    "before": "            || (policy.ci_required && ci.is_some_and(|date| date < green[task]))",
+    "after": "            || false",
+    "tests": [
+      "dfd_exec_records_ci_check_and_keeps_the_ci_gate"
+    ],
+    "purpose": "Una CI eseguita prima del green non soddisfa il gate CI."
   }
 ]
