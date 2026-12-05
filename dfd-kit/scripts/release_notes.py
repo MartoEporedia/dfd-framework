@@ -57,7 +57,7 @@ def check(root: Path, tag: str) -> list[str]:
 
 
 def agent_approval(root: Path) -> dict | None:
-    """Latest release decision recorded by an agent, if it approved the release."""
+    """Latest release decision across features, declared only when the agent approved it."""
     latest = None
     for path in sorted((root / ".dfd" / "features").glob("*/release-decisions.json")):
         try:
@@ -67,10 +67,10 @@ def agent_approval(root: Path) -> dict | None:
         if not decisions:
             continue
         decision = decisions[-1]
-        if decision.get("actor") != "agent" or decision.get("decision") != "approved":
-            continue
         if latest is None or decision.get("recorded_at", "") > latest.get("recorded_at", ""):
             latest = decision
+    if latest is None or latest.get("actor") != "agent" or latest.get("decision") != "approved":
+        return None
     return latest
 
 

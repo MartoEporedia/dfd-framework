@@ -25,7 +25,7 @@
     },
     {
       "path": "src/release.rs",
-      "sha256": "847eeecaef3a534c1e2bb5d1f873efb1dd84f83d18800b8d70c1edcc326078b6"
+      "sha256": "59de77eb23c70b06407918cf1e78db9e9f3d3e5e624432138181125d4a3d687f"
     },
     {
       "path": "src/collaboration.rs",
@@ -41,15 +41,15 @@
     },
     {
       "path": "tests/workflow.rs",
-      "sha256": "751cee5c44baf35c5e5f55dfdf9ed2783c3ea3f36cbb3713c34931528a06eeb6"
+      "sha256": "63796fc0850a0cbe83268bbd44d5e81535960dc6ce98d203dd58f44bace34c9d"
     },
     {
       "path": "tests/test_release_notes.py",
-      "sha256": "3f2782f137280e265b43dd728cfa8e663dbc08427228382da740342b636a8444"
+      "sha256": "5064c420bd2e0f1df2b3f60912f155555e5ce1b0fa8e19c2a56700b43897372b"
     },
     {
       "path": "scripts/release_notes.py",
-      "sha256": "85b528ae3ae9193d2b0c1fc5a6b088f6d1a5eae1d25874db69101bf752054273"
+      "sha256": "43a3290591b7c48e6784962f9678d781c3fb916917abe29d1531dca0ed46aafc"
     },
     {
       "path": "scripts/mutation_test.py",
@@ -57,11 +57,11 @@
     },
     {
       "path": "mutations/gates.json",
-      "sha256": "382c49e9af9bc5f1d550a132e8c8ef8c4b5591a926dd7cc09492f488b3ebcbff"
+      "sha256": "0f26ed75e9ddb3f9cdaf85e89cd9f5d8e8036a582c5d1777924675d0becdde2a"
     },
     {
       "path": "i18n/en.json",
-      "sha256": "86ab5b4c16b2e57fd88537e84559e2d0606197c87c7f7b63f48bec43e28a7fa2"
+      "sha256": "776187e18626e2fff37e009c286e076320d7d50fc73304f55aaaed978760f8b4"
     },
     {
       "path": "i18n/documents.json",
@@ -644,6 +644,74 @@
       "criteria_fingerprints": {
         "SEC-03": "ccbcbac8a4547a4f96738c213ad40caf293ea59b192faff8f7bd24e3289705ae",
         "SLO-01": "c4bd964011763e564cf21efbd6083f869112d10e169fe6e7d4ee7f4ea6a206d3"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-13",
+      "kind": "green",
+      "command": "python3 scripts/mutation_test.py",
+      "executed_at": "2026-12-05T23:42:56.753030Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/31-exec-green-task-13.log",
+        "sha256": "b4a7a6e4ee0c7c171de262c9110b1ebc570d9ccdf6c581405c3ca95ff202eb60"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "03a7798136716528922833593a9a042392fbb770309c098acdf3922b9baefdcd",
+        "i18n/documents.json": "82440b5dec8145dc319197c705ae3511b89aa12242e5f383f92866a0f8a26bbe",
+        "i18n/en.json": "776187e18626e2fff37e009c286e076320d7d50fc73304f55aaaed978760f8b4",
+        "mutations/gates.json": "0f26ed75e9ddb3f9cdaf85e89cd9f5d8e8036a582c5d1777924675d0becdde2a",
+        "scripts/mutation_test.py": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45",
+        "scripts/release_notes.py": "43a3290591b7c48e6784962f9678d781c3fb916917abe29d1531dca0ed46aafc",
+        "src/autonomy.rs": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff",
+        "src/cli.rs": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8",
+        "src/collaboration.rs": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46",
+        "src/development.rs": "42f2232ac6c0acafd6cf1304102a1d4986e07ae78f684f6e05b9542cdb682fa6",
+        "src/inbox.rs": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0",
+        "src/lib.rs": "73b2aa230453903b16b6d3a1be51609d2a96187e778406159cedd4e0168482f8",
+        "src/model.rs": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd",
+        "src/quick.rs": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f",
+        "src/release.rs": "59de77eb23c70b06407918cf1e78db9e9f3d3e5e624432138181125d4a3d687f",
+        "templates/contratto_toolkit.md": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+        "tests/test_release_notes.py": "5064c420bd2e0f1df2b3f60912f155555e5ce1b0fa8e19c2a56700b43897372b",
+        "tests/workflow.rs": "63796fc0850a0cbe83268bbd44d5e81535960dc6ce98d203dd58f44bace34c9d"
+      },
+      "criteria_fingerprints": {
+        "COST-02": "27fea78551164e3294cbd747bd4046f0ecea971d3ca0477304f157b2272c5928",
+        "SLO-02": "8edf6766e1095960734a9d4435397f9d0d72c040744094976ede380f2bb1145d"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "suite",
+      "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 scripts/check_translations.py",
+      "executed_at": "2026-12-05T23:43:55.404001Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/32-exec-suite.log",
+        "sha256": "7959005639d22476fec2c88d48acc75c38a728cdf8a0692f5501c90056731f4e"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "03a7798136716528922833593a9a042392fbb770309c098acdf3922b9baefdcd",
+        "i18n/documents.json": "82440b5dec8145dc319197c705ae3511b89aa12242e5f383f92866a0f8a26bbe",
+        "i18n/en.json": "776187e18626e2fff37e009c286e076320d7d50fc73304f55aaaed978760f8b4",
+        "mutations/gates.json": "0f26ed75e9ddb3f9cdaf85e89cd9f5d8e8036a582c5d1777924675d0becdde2a",
+        "scripts/mutation_test.py": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45",
+        "scripts/release_notes.py": "43a3290591b7c48e6784962f9678d781c3fb916917abe29d1531dca0ed46aafc",
+        "src/autonomy.rs": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff",
+        "src/cli.rs": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8",
+        "src/collaboration.rs": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46",
+        "src/development.rs": "42f2232ac6c0acafd6cf1304102a1d4986e07ae78f684f6e05b9542cdb682fa6",
+        "src/inbox.rs": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0",
+        "src/lib.rs": "73b2aa230453903b16b6d3a1be51609d2a96187e778406159cedd4e0168482f8",
+        "src/model.rs": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd",
+        "src/quick.rs": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f",
+        "src/release.rs": "59de77eb23c70b06407918cf1e78db9e9f3d3e5e624432138181125d4a3d687f",
+        "templates/contratto_toolkit.md": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+        "tests/test_release_notes.py": "5064c420bd2e0f1df2b3f60912f155555e5ce1b0fa8e19c2a56700b43897372b",
+        "tests/workflow.rs": "63796fc0850a0cbe83268bbd44d5e81535960dc6ce98d203dd58f44bace34c9d"
       },
       "recorded_by": "dfd"
     }

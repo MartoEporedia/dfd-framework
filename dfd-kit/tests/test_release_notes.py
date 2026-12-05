@@ -78,6 +78,23 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertIn("Agent-approved release by bot", notes)
         self.assertLess(notes.index("Agent-approved release"), notes.index("## English"))
 
+    def test_later_human_decision_supersedes_agent_approval(self):
+        root = self.project()
+        features = root / ".dfd" / "features"
+        for name, decision in (
+            ("001-agent", '{"decision":"approved","actor":"agent","reviewer":"bot",'
+                          '"recorded_at":"2026-01-01T00:00:00Z"}'),
+            ("002-human", '{"decision":"approved","reviewer":"TL",'
+                          '"recorded_at":"2026-01-02T00:00:00Z"}'),
+        ):
+            folder = features / name
+            folder.mkdir(parents=True)
+            (folder / "release-decisions.json").write_text(
+                f'{{"schema_version":1,"decisions":[{decision}]}}'
+            )
+        notes = load().notes(root, "v0.1.0")
+        self.assertNotIn("Agent-approved release", notes)
+
     def test_check_accepts_a_consistent_tag(self):
         self.assertEqual(load().check(self.project(), "v0.1.0"), [])
 

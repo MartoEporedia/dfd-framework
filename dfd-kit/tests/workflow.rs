@@ -47,6 +47,25 @@ impl Project {
             serde_json::from_slice(&output.stdout).unwrap()
         }
     }
+    #[track_caller]
+    fn run_error(&self, args: &[&str], expected: i32) -> String {
+        let output = Command::new(env!("CARGO_BIN_EXE_dfd"))
+            .env_clear()
+            .env("PATH", "/dfd-no-external-tools")
+            .arg("--project")
+            .arg(self.0.path())
+            .args(args)
+            .output()
+            .unwrap();
+        assert_eq!(
+            output.status.code(),
+            Some(expected),
+            "args: {args:?}\nstdout: {}\nstderr: {}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        String::from_utf8_lossy(&output.stderr).into_owned()
+    }
     fn init(&self) {
         self.run(&["init", "--harness", "codex", "--domain", "checkout"], 0);
     }
@@ -4948,8 +4967,9 @@ fn independent_review_rejects_an_agent_release_decision() {
         ],
         0,
     );
+    p.run(&["pre-release", "001-paypal", "--refresh"], 0);
     confirm_autonomy(&p, "bot");
-    p.run(
+    let stderr = p.run_error(
         &[
             "decide",
             "001-paypal",
@@ -4968,4 +4988,5 @@ fn independent_review_rejects_an_agent_release_decision() {
         ],
         1,
     );
+    assert!(stderr.contains("independent review"), "{stderr}");
 }

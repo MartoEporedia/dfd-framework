@@ -716,6 +716,12 @@ pub(super) fn decide(store: &Store, id: &str, mut input: HumanDecision) -> Resul
     }
     let mut autonomy_fingerprint = None;
     if input.actor == Some(Actor::Agent) {
+        if crate::collaboration::policy(store, &state.domain)?.independent_review {
+            return Err(Error::message(crate::localized_format!(
+                "La policy team richiede una review indipendente: una decisione di release dell'agente non è ammessa. Registrare una decisione umana.",
+                "Team policy requires independent review: an agent release decision is not allowed. Record a human decision."
+            )));
+        }
         let risk_path = format!(".dfd/features/{id}/risk.json");
         let risk: Option<Risk> = if store.path(&risk_path)?.exists() {
             Some(store.json(&risk_path)?)

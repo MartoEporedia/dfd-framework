@@ -339,5 +339,6 @@
   "Numero dell'opzione scelta (1-based).": "Chosen option number (1-based).",
   "Motivazione obbligatoria per una decisione dell'agente.": "Mandatory rationale for an agent decision.",
   "Voci della coda chiuse dall'agente e collegate alla decisione. Ripetibile.": "Queue items closed by the agent and linked to the decision. Repeatable.",
-  "Registra la decisione come dell'agente, secondo la policy di autonomia.": "Records the decision as the agent's, according to the autonomy policy."
+  "Registra la decisione come dell'agente, secondo la policy di autonomia.": "Records the decision as the agent's, according to the autonomy policy.",
+  "La policy team richiede una review indipendente: una decisione di release dell'agente non è ammessa. Registrare una decisione umana.": "Team policy requires independent review: an agent release decision is not allowed. Record a human decision."
 }

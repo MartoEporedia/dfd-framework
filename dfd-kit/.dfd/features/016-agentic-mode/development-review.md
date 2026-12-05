@@ -2,8 +2,6 @@
 
 Gate: "blocked-evidence"
 
-- Invalid TDD result for task-13.
-- Task task-13: red and green evidence required.
 - Evidence of a passing full suite in CI required.
 
 ## Recorded decisions
