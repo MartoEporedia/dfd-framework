@@ -9,6 +9,7 @@ All notable changes to DFD Kit. The format follows [Keep a Changelog](https://ke
 ### Added
 
 - `dfd exec --kind ci` records a ci check with log and snapshot like the other kinds. The command must wait for and fetch a real CI run of the current revision (for example `gh run watch RUN --exit-status && gh run view RUN --log`): its exit code is the outcome, and the CLI still does not contact the network. A ci check recorded before a green still does not satisfy the gate.
+- `epic.approved_at` also accepts `YYYY-MM-DD`, read as the start of that day in UTC: today's date is valid, a future day is not. Full timestamps remain valid.
 
 ### Changed
 

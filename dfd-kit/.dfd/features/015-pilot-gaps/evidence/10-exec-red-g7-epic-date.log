@@ -1,0 +1,37 @@
+$ cargo test --locked --offline --test workflow epic_date_without_time_means_start_of_the_day_in_utc
+# executed_at: 2026-12-05T08:21:44.392437Z
+
+running 1 test
+test epic_date_without_time_means_start_of_the_day_in_utc ... FAILED
+
+failures:
+
+---- epic_date_without_time_means_start_of_the_day_in_utc stdout ----
+
+thread 'epic_date_without_time_means_start_of_the_day_in_utc' (20746760) panicked at tests/workflow.rs:541:7:
+assertion `left == right` failed: args: ["review-design", "001-paypal"]
+stdout: {
+  "decisions": [],
+  "errors": [
+    "Invalid epic approval date: use ISO 8601 with timezone, not in the future."
+  ],
+  "feature": "001-paypal",
+  "gate": "blocked",
+  "route": "light"
+}
+
+stderr: 
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    epic_date_without_time_means_start_of_the_day_in_utc
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 99 filtered out; finished in 0.87s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

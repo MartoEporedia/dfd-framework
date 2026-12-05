@@ -98,8 +98,8 @@
     },
     "dfd-kit/CHANGELOG.md": {
       "italian": "dfd-kit/it/CHANGELOG.md",
-      "en_sha256": "e36c2d426e1873d538fd3dde8a226e6dea64ad31c7ab5e63bc6870c7704c0349",
-      "it_sha256": "59a0e44b135a36181a9f1fed690eca98ae5d79b7a5bab921d3c56d43ad681bfb"
+      "en_sha256": "e3649666235449d07897d7af3769e0ee7c5fb31d159838107b2c59489fb6229d",
+      "it_sha256": "3c0849b2707220e6cf1781768a165b9455f712205076b9e34f782eecac197528"
     },
     "dfd-kit/CONTRIBUTING.md": {
       "italian": "dfd-kit/it/CONTRIBUTING.md",
@@ -233,8 +233,8 @@
     },
     "dfd-kit/templates/contratto_toolkit.md": {
       "italian": "dfd-kit/it/templates/contratto_toolkit.md",
-      "en_sha256": "80c749d6707c494a2dd9198363a534c92753eb24e7b7824d7a453fdc32064aad",
-      "it_sha256": "6ac524a992745ae911b64d2eb68b44aa04014fbe55650fcfc194bcb921a062e9"
+      "en_sha256": "dcbeeadb81c111deb5b1b1063235f631323f2adb0ada4b0681bcd3876d326f7c",
+      "it_sha256": "f65800f27ed933c546136500a65ea966722926cfd329fc0963e79bfb576b299e"
     },
     "dfd-kit/templates/dod-estesa.md": {
       "italian": "dfd-kit/it/templates/dod-estesa.md",

@@ -810,5 +810,16 @@
       "lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint"
     ],
     "purpose": "Un lockfile cambiato accanto a un manifest dichiarato deve rendere la review stale-review."
+  },
+  {
+    "id": "epic-date-not-future",
+    "file": "src/lib.rs",
+    "before": "        Some(date) if date <= Utc::now() => {}\n        _ => errors.push(crate::i18n::text(\n            \"Data approvazione epic",
+    "after": "        Some(_) => {}\n        _ => errors.push(crate::i18n::text(\n            \"Data approvazione epic",
+    "tests": [
+      "epic_date_without_time_means_start_of_the_day_in_utc",
+      "date_with_offset_is_accepted_and_future_date_is_rejected"
+    ],
+    "purpose": "Una data dell'epic futura, anche solo giorno, resta un errore strutturale."
   }
 ]

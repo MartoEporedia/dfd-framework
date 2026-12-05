@@ -106,7 +106,7 @@ specify iterates: when both spec.md/design.json exist it returns resumed true an
 }
 ```
 
-Exclusions use applicability excluded and justification. Epic dates use nonfuture ISO 8601 with timezone. Structural checks authenticate neither approvals nor test execution/semantic quality.
+Exclusions use applicability excluded and justification. Epic dates use nonfuture ISO 8601 with timezone, or YYYY-MM-DD read as the start of that day in UTC (today is valid, tomorrow is not): never invent a time the requester did not give. Structural checks authenticate neither approvals nor test execution/semantic quality.
 
 Acceptance cases (tests as data): an applicable criterion may declare acceptance, an optional list of project files (for example "acceptance": ["tests/casi/OBS-01.casi"]). They are tables or files in a project format with inputs and expected outcome, run by a project runner: the CLI neither runs nor interprets them. Each file must be a regular file inside the project, not a symlink, without duplicates in the criterion, otherwise design review is blocked. The field is not allowed on excluded criteria. The hash of every declared file enters the design fingerprint keyed by its path: changing, renaming or removing a case after the approval requires a new review and the path appears in changes. It also enters the criterion fingerprint, so with source_roots the criterion's tasks need new red/green. Cases are written with the specification and approved at design review, before the code. The runner, shared by the whole domain, is declared among the suite_entrypoints. An empty list is the absent field.
 

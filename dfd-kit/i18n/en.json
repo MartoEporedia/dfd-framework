@@ -144,7 +144,7 @@
   "design.json: manca {name}.": "design.json: missing {name}.",
   "Definire almeno una metrica di successo.": "Define at least one success metric.",
   "Riferimento e approvazione dell'epic mancanti.": "Missing epic reference and approval.",
-  "Data approvazione epic non valida: usare ISO 8601 con timezone, non futura.": "Invalid epic approval date: use ISO 8601 with timezone, not in the future.",
+  "Data approvazione epic non valida: usare ISO 8601 con timezone o YYYY-MM-DD, non futura.": "Invalid epic approval date: use ISO 8601 with timezone or YYYY-MM-DD, not in the future.",
   "Domande di design ancora aperte.": "Design questions still open.",
   "Catalogo DoD vuoto: adattare la DoD del dominio.": "Empty DoD catalog: adapt the domain DoD.",
   "Criterio DoD non valido: {}.": "Invalid DoD criterion: {}.",

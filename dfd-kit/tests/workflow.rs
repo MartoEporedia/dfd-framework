@@ -527,6 +527,33 @@ fn date_with_offset_is_accepted_and_future_date_is_rejected() {
 }
 
 #[test]
+fn epic_date_without_time_means_start_of_the_day_in_utc() {
+    // Feature 015, G7: told "today's date", the pilot agent had to invent a time.
+    let p = Project::new();
+    p.ready();
+    let set = |value: String| {
+        let mut design = p.read(".dfd/features/001-paypal/design.json");
+        design["epic"]["approved_at"] = json!(value);
+        p.save(".dfd/features/001-paypal/design.json", &design);
+    };
+    let today = Utc::now().date_naive();
+    set(today.format("%Y-%m-%d").to_string());
+    p.run(&["review-design", "001-paypal"], 0);
+    // Dishonest case: a future day is rejected like a future timestamp.
+    set((today + chrono::Days::new(1))
+        .format("%Y-%m-%d")
+        .to_string());
+    let review = p.run(&["review-design", "001-paypal"], 2);
+    assert!(
+        review["errors"].to_string().contains("YYYY-MM-DD"),
+        "{review}"
+    );
+    // Other formats stay invalid.
+    set(today.format("%d/%m/%Y").to_string());
+    p.run(&["review-design", "001-paypal"], 2);
+}
+
+#[test]
 fn adoption_observation_requires_sources_and_domain_must_be_in_scope() {
     let p = Project::new();
     p.init();

@@ -1091,10 +1091,10 @@ fn validate_design(store: &Store, state: &State) -> Result<Vec<String>> {
             "Riferimento e approvazione dell'epic mancanti.",
         ));
     }
-    match DateTime::parse_from_rfc3339(&design.epic.approved_at) {
-        Ok(date) if date <= Utc::now() => {}
+    match epic_date(&design.epic.approved_at) {
+        Some(date) if date <= Utc::now() => {}
         _ => errors.push(crate::i18n::text(
-            "Data approvazione epic non valida: usare ISO 8601 con timezone, non futura.",
+            "Data approvazione epic non valida: usare ISO 8601 con timezone o YYYY-MM-DD, non futura.",
         )),
     }
     if !design.open_questions.is_empty() {
@@ -1422,6 +1422,21 @@ fn design_fingerprint(store: &Store, state: &State) -> Result<String> {
 }
 /// Snapshot of the design inputs: same components as the fingerprint, with the
 /// selective aggregates broken down per criterion.
+/// Epic approval date: RFC 3339, or YYYY-MM-DD read as the start of that day in UTC
+/// (feature 015, G7), so "today" is always valid and "tomorrow" never is.
+fn epic_date(value: &str) -> Option<DateTime<Utc>> {
+    DateTime::parse_from_rfc3339(value)
+        .map(|date| date.with_timezone(&Utc))
+        .ok()
+        .or_else(|| {
+            chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d")
+                .ok()
+                .filter(|_| value.len() == 10)
+                .and_then(|day| day.and_hms_opt(0, 0, 0))
+                .map(|start| start.and_utc())
+        })
+}
+
 /// Lockfiles that pin the dependencies of a manifest declared among the suite_entrypoints,
 /// present in the same directory, in name order. Symlinks and unreadable entries are errors.
 fn manifest_lockfiles(store: &Store, manifest: &str) -> Result<Vec<String>> {

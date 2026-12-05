@@ -152,6 +152,38 @@
         "SLO-01": "c3c635851cf60506c9d2ec34258acf6cd22ef1fdd98512daa14ea0b7563eae34"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "g7-epic-date",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow epic_date_without_time_means_start_of_the_day_in_utc",
+      "executed_at": "2026-12-05T08:21:44.392437Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/10-exec-red-g7-epic-date.log",
+        "sha256": "5f65ac1fc6b066ab4e0c15934be4fc3f1a12c632fd4de7e3d2c02752ea6860ec"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g7-epic-date",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow epic_date_without_time_means_start_of_the_day_in_utc",
+      "executed_at": "2026-12-05T08:21:56.953857Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/11-exec-green-g7-epic-date.log",
+        "sha256": "a5c24f201d39308fb94c48cc3f4bb3a73f9ea4685b40293242fcbd3ae701380d"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""
