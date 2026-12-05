@@ -4,7 +4,7 @@
 > **Data creazione**: 2026-12-05  
 > **Proprietari**: Marco Martorana (manutentore)  
 > **Servizio / Dominio**: dfd-kit  
-> **Riferimenti**: [spec.md](spec.md), [rollout.json](rollout.json), PR #25 (feature 015) e PR di release v0.4.0, CI run 47503052377
+> **Riferimenti**: [spec.md](spec.md), [rollout.json](rollout.json), PR #25 (feature 015) e #26 (release v0.4.0), CI run 47503052377
 
 ## 1. Panoramica
 
@@ -22,7 +22,7 @@ Minor release con le lacune emerse dal pilota reale della 0.3.0 (ondata 3):
 Contiene i quattro archivi (Linux x86_64 musl, macOS arm64, macOS x86_64, Windows x86_64), un `SHA256SUMS` complessivo e le note EN/IT della sezione `0.4.0`, con due note di aggiornamento.
 
 - **Ambiente**: GitHub Releases del repository pubblico.
-- **Revisione**: il commit di merge della PR di release su `main`, con il contenuto funzionale della PR #25 (merge `5c941ed`). Il workflow di release riesegue tutta la CI sul commit del tag.
+- **Revisione**: il commit di merge della PR #26 su `main`, con il contenuto funzionale della PR #25 (merge `5c941ed`). Il workflow di release riesegue tutta la CI sul commit del tag.
 - **Dove la versione deve essere in uso**: sul Mac del manutentore (`~/.local/bin/dfd`), installata dal binario `dfd-macos-arm64` della release.
 
 ## 2. Controllo dell'esposizione
@@ -82,4 +82,4 @@ La ripetizione del percorso sul pilota martoranamarco-site, prevista nella verif
 
 ## 8. Comunicazioni
 
-La PR di release è pubblica e contiene il piano della v0.4.0. Il manutentore ha chiesto la release in chat il 2026-12-05.
+La PR #26 è pubblica e contiene il piano della v0.4.0. Il manutentore ha chiesto la release in chat il 2026-12-05.

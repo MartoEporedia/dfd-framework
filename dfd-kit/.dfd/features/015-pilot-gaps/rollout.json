@@ -3,7 +3,7 @@
   "development_fingerprint": "31c02a610fdf4b10d05fa9f12d7bea2d2343fd664fe34986918beede5a044fff",
   "owner": "manutentore del repository",
   "artifact": "Release GitHub v0.4.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
-  "revision": "Commit di merge della PR di release v0.4.0 su main; contenuto funzionale della PR #25 (merge 5c941ed, CI run 47503052377); il workflow di release riesegue tutta la CI sul commit del tag",
+  "revision": "Commit di merge della PR #26 (release v0.4.0) su main; contenuto funzionale della PR #25 (merge 5c941ed); il workflow di release riesegue tutta la CI sul commit del tag",
   "environment": "GitHub Releases del repository pubblico MartoEporedia/dfd-framework",
   "strategy": "direct",
   "strategy_rationale": "Un binario scaricabile non ha traffico da frazionare: l'esposizione è la pubblicazione della release al push del tag, preceduta dai controlli e dalla CI completa nello stesso run; il rollback elimina release e tag.",
@@ -128,8 +128,8 @@
     {
       "audience": "manutentore e chi segue il repository",
       "owner": "Marco Martorana",
-      "informed_at": "2026-12-05T09:35:00Z",
-      "reference": "Richiesta del manutentore in chat il 2026-12-05 ('Fai la release'); PR di release pubblica"
+      "informed_at": "2026-12-05T09:31:04Z",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/pull/26"
     }
   ],
   "non_functional_tests": [
