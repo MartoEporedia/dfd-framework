@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_fingerprint": "31c02a610fdf4b10d05fa9f12d7bea2d2343fd664fe34986918beede5a044fff",
+  "development_fingerprint": "07d41e7d533a43307ab07cb315d1755bc07694fc02543accaa9adc9cea42ade4",
   "owner": "manutentore del repository",
   "artifact": "Release GitHub v0.4.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
   "revision": "Commit di merge della PR #26 (release v0.4.0) su main; contenuto funzionale della PR #25 (merge 5c941ed); il workflow di release riesegue tutta la CI sul commit del tag",
@@ -105,8 +105,8 @@
       "justification": "",
       "evidence": [
         {
-          "path": ".dfd/features/015-pilot-gaps/evidence/24-exec-ci.log",
-          "sha256": "3f34809b5b7b073d2ba598c7e77c0cc1c476e2319f69b4fe3379bdbf8ff4c2b7"
+          "path": ".dfd/features/015-pilot-gaps/evidence/26-exec-ci.log",
+          "sha256": "423372479aee6a167a428200cd94fdc0a9b7a35fad2697ad3e4b287f0abd75f6"
         }
       ]
     }

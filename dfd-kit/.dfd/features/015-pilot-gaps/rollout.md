@@ -60,7 +60,7 @@ La ripetizione del percorso sul pilota martoranamarco-site, prevista nella verif
 ## 5. Risorse
 
 - **Allarme** (ready): la notifica GitHub di workflow fallito, attiva su GitHub e via email. È stata verificata il 2026-11-18 con la feature 013.
-- **Dashboard** (ready): le pagine Actions e Releases. L'evidenza è il log CI della PR #25.
+- **Dashboard** (ready): le pagine Actions e Releases. L'evidenza è il log CI della PR #26 (run 47504678070).
 
 ## 6. Test non funzionali
 
