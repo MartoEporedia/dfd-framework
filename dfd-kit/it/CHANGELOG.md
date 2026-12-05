@@ -10,6 +10,7 @@ Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](htt
 
 - `dfd exec --kind ci` registra un check ci con log e snapshot come gli altri tipi. Il comando deve attendere e scaricare un run CI reale della revisione corrente (per esempio `gh run watch RUN --exit-status && gh run view RUN --log`): l'esito è il suo exit code e la CLI continua a non contattare la rete. Un check ci registrato prima di un green continua a non soddisfare il gate.
 - `epic.approved_at` accetta anche `YYYY-MM-DD`, inteso come inizio di quel giorno in UTC: la data di oggi è valida, un giorno futuro no. Le date complete restano valide.
+- `setup` (e la sezione setup di `status`) aggiunge l'elenco `warnings`; senza `lifecycle.json` nomina la policy di default applicata (release-preparation, CI richiesta prima della pre-release) e il file da creare.
 
 ### Modificato
 

@@ -1,0 +1,24 @@
+$ cargo test --locked --offline --test workflow setup_warns_when_the_default_lifecycle_applies
+# executed_at: 2026-12-05T08:23:25.663315Z
+
+running 1 test
+test setup_warns_when_the_default_lifecycle_applies ... FAILED
+
+failures:
+
+---- setup_warns_when_the_default_lifecycle_applies stdout ----
+
+thread 'setup_warns_when_the_default_lifecycle_applies' (20759400) panicked at tests/workflow.rs:563:5:
+{"domain":"checkout","errors":[],"gate":"ready","lifecycle":{"ci_required":true,"mode":"release-preparation","rationale":"Legacy compatibility: CI required before pre-release.","schema_version":1},"next":"dfd-assess","phase":"domain-setup"}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    setup_warns_when_the_default_lifecycle_applies
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 100 filtered out; finished in 0.87s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (target/debug/deps/workflow-20bf132b2332c5af)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

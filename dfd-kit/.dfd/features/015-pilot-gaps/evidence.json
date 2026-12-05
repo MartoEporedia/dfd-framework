@@ -184,6 +184,38 @@
         "SEC-03": "da5187518122a6cd30030565ed86f62466e60315c5f93efcce291cae92c9e805"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "g9-lifecycle-warning",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow setup_warns_when_the_default_lifecycle_applies",
+      "executed_at": "2026-12-05T08:23:25.663315Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/12-exec-red-g9-lifecycle-warning.log",
+        "sha256": "95cbec06e320dc84821aded3c299e106c97486f21da9f35314c8a2513605dcc9"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g9-lifecycle-warning",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow setup_warns_when_the_default_lifecycle_applies",
+      "executed_at": "2026-12-05T08:24:17.067731Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/13-exec-green-g9-lifecycle-warning.log",
+        "sha256": "ebfd55b6ea7b72d4a1ef4bfe69ce06c7ae2bed4032fcd132436403c2edfeb7ec"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""

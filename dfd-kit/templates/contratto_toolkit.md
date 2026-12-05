@@ -217,7 +217,7 @@ Mutating commands acquire `.dfd/lock`; each file is atomically replaced. After f
 
 ## Domain maturity policy
 
-Optional `.dfd/domains/<domain>/lifecycle.json`:
+Optional `.dfd/domains/<domain>/lifecycle.json` (without it the legacy default release-preparation with ci_required true applies, and setup names it in warnings):
 
 ```json
 {"schema_version":1,"mode":"development-only","ci_required":false,"rationale":"Local prototype: CI premature; traced final local suite required"}

@@ -282,7 +282,7 @@ I comandi che modificano il progetto acquisiscono `.dfd/lock` e scrivono ogni fi
 
 ## Policy di maturità del dominio
 
-File opzionale `.dfd/domains/<dominio>/lifecycle.json`:
+File opzionale `.dfd/domains/<dominio>/lifecycle.json` (senza il file vale il default legacy release-preparation con `ci_required` true, e `setup` lo segnala in `warnings`):
 
 ```json
 {

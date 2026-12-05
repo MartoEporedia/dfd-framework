@@ -554,6 +554,26 @@ fn epic_date_without_time_means_start_of_the_day_in_utc() {
 }
 
 #[test]
+fn setup_warns_when_the_default_lifecycle_applies() {
+    // Feature 015, G9: without lifecycle.json setup answered ready, silently requiring CI.
+    let p = Project::new();
+    p.ready();
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    let warnings = setup["warnings"].to_string();
+    assert!(
+        warnings.contains("lifecycle.json") && warnings.contains("CI"),
+        "{setup}"
+    );
+    p.save(
+        ".dfd/domains/checkout/lifecycle.json",
+        &json!({"schema_version":1,"mode":"release-preparation","ci_required":true,
+            "rationale":"CI richiesta prima della pre-release"}),
+    );
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["warnings"], json!([]), "{setup}");
+}
+
+#[test]
 fn adoption_observation_requires_sources_and_domain_must_be_in_scope() {
     let p = Project::new();
     p.init();

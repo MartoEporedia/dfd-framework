@@ -821,5 +821,15 @@
       "date_with_offset_is_accepted_and_future_date_is_rejected"
     ],
     "purpose": "Una data dell'epic futura, anche solo giorno, resta un errore strutturale."
+  },
+  {
+    "id": "setup-default-lifecycle-warning",
+    "file": "src/lib.rs",
+    "before": "    if !store\n        .path(&format!(\".dfd/domains/{domain}/lifecycle.json\"))?",
+    "after": "    if false && !store\n        .path(&format!(\".dfd/domains/{domain}/lifecycle.json\"))?",
+    "tests": [
+      "setup_warns_when_the_default_lifecycle_applies"
+    ],
+    "purpose": "setup deve nominare il lifecycle di default invece di applicarlo in silenzio."
   }
 ]

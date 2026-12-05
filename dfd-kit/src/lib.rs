@@ -521,9 +521,21 @@ fn setup_errors(store: &Store, domain: &str) -> Result<Vec<String>> {
 
 fn setup_status(store: &Store, domain: &str) -> Result<Value> {
     let errors = setup_errors(store, domain)?;
+    let mut warnings = Vec::new();
+    // Feature 015, G9: name the default policy instead of applying it silently.
+    if !store
+        .path(&format!(".dfd/domains/{domain}/lifecycle.json"))?
+        .exists()
+    {
+        warnings.push(crate::localized_format!(
+            "Manca .dfd/domains/{domain}/lifecycle.json: si applica il default release-preparation con CI richiesta prima della pre-release. Creare il file per dichiarare la policy del dominio.",
+            "Missing .dfd/domains/{domain}/lifecycle.json: the default release-preparation with CI required before pre-release applies. Create the file to declare the domain policy.",
+            domain = domain
+        ));
+    }
     Ok(
         json!({"domain":domain,"phase":"domain-setup","gate":if errors.is_empty() {"ready"} else {"blocked"},"errors":errors,
-        "lifecycle":lifecycle(store, domain)?,
+        "warnings":warnings,"lifecycle":lifecycle(store, domain)?,
         "next":if errors.is_empty() {"dfd-assess"} else {"dfd-setup"}}),
     )
 }

@@ -110,6 +110,7 @@
   "Installazione annullata; file modificato preservato: {relative}": "Installation cancelled; modified file preserved: {relative}",
   "Installazione annullata; file non gestito preservato: {relative}": "Installation cancelled; unmanaged file preserved: {relative}",
   "Skill DFD non gestita nel percorso di compatibilità: {relative}": "Unmanaged DFD skill in compatibility path: {relative}",
+  "Manca .dfd/domains/{domain}/lifecycle.json: si applica il default release-preparation con CI richiesta prima della pre-release. Creare il file per dichiarare la policy del dominio.": "Missing .dfd/domains/{domain}/lifecycle.json: the default release-preparation with CI required before pre-release applies. Create the file to declare the domain policy.",
   "Compatibilità legacy: CI richiesta prima della pre-release.": "Legacy compatibility: CI required before pre-release.",
   "Policy lifecycle: motivare la modalità e la scelta CI; development-only richiede ci_required false.": "Lifecycle policy: justify mode and CI choice; development-only requires ci_required false.",
   "Dominio non inizializzato: eseguire init.": "Domain not initialized: run init.",
