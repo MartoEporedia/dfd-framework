@@ -3465,6 +3465,37 @@ fn acceptance_files_bind_the_criterion_to_the_design() {
 }
 
 #[test]
+fn undeclared_source_files_yield_one_summary_warning() {
+    // Feature 015, G3: with wide source_roots the pilot got 129-170 warnings.
+    let p = Project::new();
+    p.bound();
+    for n in 0..12 {
+        p.write(&format!("src/extra{n:02}.rs"), "// non dichiarato\n");
+    }
+    p.rebind();
+    let development = p.run(&["verify", "001-paypal"], 0)["development"].clone();
+    let warnings: Vec<_> = development["warnings"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|w| w.as_str())
+        .filter(|w| w.contains("src/extra"))
+        .collect();
+    assert_eq!(warnings.len(), 1, "{warnings:?}");
+    assert!(warnings[0].contains("12"), "{warnings:?}");
+    assert!(warnings[0].contains("src/extra09.rs"), "{warnings:?}");
+    assert!(!warnings[0].contains("src/extra10.rs"), "{warnings:?}");
+    let listed: Vec<_> = development["undeclared_files"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|f| f.as_str())
+        .filter(|f| f.starts_with("src/extra"))
+        .collect();
+    assert_eq!(listed.len(), 12, "{development}");
+}
+
+#[test]
 fn criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists() {
     // Feature 015, G2: the pilot was told "new red/green" when a new green was enough.
     let p = Project::new();

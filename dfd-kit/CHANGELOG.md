@@ -13,6 +13,7 @@ All notable changes to DFD Kit. The format follows [Keep a Changelog](https://ke
 ### Changed
 
 - When a criterion changes after the green of a task that has a valid red, `verify` and `status` ask to rerun the green instead of "new red/green"; a new red is needed only when the criterion asks for new behavior. Without a valid red the message is unchanged. The gate itself is unchanged: it always required only a green after the change.
+- Files under source_roots missing from evidence.files now yield one summary warning (number and first ten paths) instead of one warning per file; the full list is in the new `development.undeclared_files` field.
 
 ## [0.3.1] - 2026-11-19
 

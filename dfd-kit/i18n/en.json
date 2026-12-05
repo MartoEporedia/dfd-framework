@@ -262,7 +262,7 @@
   "Fase 0: radice del codice assente, duplicata o fuori dal progetto: {path}.": "Phase 0: source root missing, duplicated or outside the project: {path}.",
   "Suite finale senza snapshot dei file: rieseguirla con dfd exec o registrarne lo snapshot.": "Final suite without a file snapshot: rerun it with dfd exec or record its snapshot.",
   "Suite eseguita su una versione diversa dei file: {}; rieseguire la suite.": "Suite run on a different version of the files: {}; rerun the suite.",
-  "File sotto source_roots non dichiarato in evidence.files: {}.": "File under source_roots not declared in evidence.files: {}.",
+  "{} file sotto source_roots non dichiarati in evidence.files: {}. Elenco completo in development.undeclared_files.": "{} files under source_roots not declared in evidence.files: {}. Full list in development.undeclared_files.",
   "Task {}: criterio {} cambiato dopo il green: servono nuovi red/green.": "Task {}: criterion {} changed after the green: new red/green required.",
   "Task {}: criterio {} cambiato dopo il green: rieseguire il green (il red valido resta; un nuovo red solo se il criterio chiede un comportamento nuovo).": "Task {}: criterion {} changed after the green: rerun the green (the valid red still holds; a new red only if the criterion asks for new behavior).",
   "Evidenze assenti: eseguire prima dfd plan.": "Evidence missing: run dfd plan first.",

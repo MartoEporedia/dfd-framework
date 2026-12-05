@@ -183,7 +183,7 @@ Le regole si attivano solo se `lifecycle.json` dichiara `source_roots`:
 - la suite finale più recente deve avere `snapshot`;
 - lo snapshot deve coincidere con i file attuali sotto le radici; ogni file modificato, aggiunto o rimosso blocca con “Suite eseguita su una versione diversa dei file”;
 - l’ultimo green di ogni task deve avere i fingerprint attuali di tutti i suoi criteri;
-- i file sotto le radici assenti da `evidence.files` producono un avviso.
+- i file sotto le radici assenti da `evidence.files` producono un solo avviso riassuntivo con il loro numero e i primi dieci percorsi; l’elenco completo è in `development.undeclared_files`.
 
 `dfd exec <id> --kind red|green|suite [--task <task>] -- <programma> [argomenti…]` è l’unico comando che esegue codice del progetto, e solo su richiesta esplicita:
 

@@ -790,5 +790,15 @@
       "criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists"
     ],
     "purpose": "Senza un red valido il messaggio deve continuare a chiedere red e green."
+  },
+  {
+    "id": "undeclared-summary-limit",
+    "file": "src/development.rs",
+    "before": "undeclared[..undeclared.len().min(10)]",
+    "after": "undeclared[..undeclared.len()]",
+    "tests": [
+      "undeclared_source_files_yield_one_summary_warning"
+    ],
+    "purpose": "L'avviso riassuntivo mostra al più dieci percorsi; il resto è in undeclared_files."
   }
 ]

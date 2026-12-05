@@ -159,7 +159,7 @@ The rules apply only when lifecycle.json declares source_roots:
 - the latest final suite must have a snapshot;
 - the snapshot must match the current files under the roots; any changed, added or removed file blocks with “Suite run on a different version of the files”;
 - each task's latest green must carry the current fingerprints of all its criteria;
-- files under the roots missing from evidence.files yield a warning.
+- files under the roots missing from evidence.files yield one summary warning with their number and the first ten paths; the full list is in development.undeclared_files.
 
 dfd exec <id> --kind red|green|suite [--task <task>] -- <program> [args…] is the only command that runs project code, and only on explicit request:
 

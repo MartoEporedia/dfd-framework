@@ -86,6 +86,38 @@
         "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "g3-summary-warning",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow undeclared_source_files_yield_one_summary_warning",
+      "executed_at": "2026-12-05T08:12:42.041175Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/06-exec-red-g3-summary-warning.log",
+        "sha256": "94a9277f9c599915ece8426747833058d678df6ec5dd4c499d567d6359ccf9e8"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "g3-summary-warning",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow undeclared_source_files_yield_one_summary_warning",
+      "executed_at": "2026-12-05T08:13:22.398223Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/015-pilot-gaps/evidence/07-exec-green-g3-summary-warning.log",
+        "sha256": "8d72784426db8205cb99ce70bad3faa89296ef3c46ec3ea9ccba86b954cc552b"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "0ad4d5d9c3f3caaffd1de84c1b15d5eabd180849592f76cda04e2b1571607193"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""

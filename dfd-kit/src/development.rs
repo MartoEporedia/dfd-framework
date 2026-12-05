@@ -468,6 +468,7 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
     // Evidence bound to the files and the design it ran on (issue #3): only when the
     // domain declares source_roots.
     let current_criteria = criteria_fingerprints(store, state)?;
+    let mut undeclared: Vec<String> = Vec::new();
     if !policy.source_roots.is_empty() {
         let mut current = BTreeMap::new();
         for root in &policy.source_roots {
@@ -514,11 +515,23 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
             }
         }
         let declared: BTreeSet<_> = evidence.files.iter().map(|file| &file.path).collect();
-        for path in current.keys().filter(|path| !declared.contains(path)) {
+        undeclared.extend(
+            current
+                .keys()
+                .filter(|path| !declared.contains(path))
+                .cloned(),
+        );
+        if !undeclared.is_empty() {
+            // One summary line (feature 015, G3); the full list is in undeclared_files.
+            let mut shown = undeclared[..undeclared.len().min(10)].join(", ");
+            if undeclared.len() > 10 {
+                shown.push_str(", …");
+            }
             warnings.push(crate::localized_format!(
-                "File sotto source_roots non dichiarato in evidence.files: {}.",
-                "File under source_roots not declared in evidence.files: {}.",
-                path
+                "{} file sotto source_roots non dichiarati in evidence.files: {}. Elenco completo in development.undeclared_files.",
+                "{} files under source_roots not declared in evidence.files: {}. Full list in development.undeclared_files.",
+                undeclared.len(),
+                shown
             ));
         }
         for task in &plan.tasks {
@@ -576,7 +589,7 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
     let ready = errors.is_empty();
     Ok(
         json!({"gate":if !ready {"blocked-evidence"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"ready-for-pre-release"}, "errors":errors,"lifecycle":policy,
-        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"criteria_fingerprints":current_criteria,"next":if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}}),
+        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"undeclared_files":undeclared,"criteria_fingerprints":current_criteria,"next":if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}}),
     )
 }
 
