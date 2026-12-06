@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "design_fingerprint": "5163be41a1cf3f824f1ba098fd119e846df29bf99c7759383c6ee80b13a715a0",
+  "tasks": [
+    {
+      "id": "task-1",
+      "owner": "manutentore del repository",
+      "description": "Satisfy OBS-01",
+      "criteria": [
+        "OBS-01"
+      ],
+      "implementation": "Errori di review-design sull'epic con il comando da eseguire; pending_ratification e design-review.md marcano l'epic approvata dall'agente.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-2",
+      "owner": "manutentore del repository",
+      "description": "Satisfy OBS-02",
+      "criteria": [
+        "OBS-02"
+      ],
+      "implementation": "La decisione sull'epic registra attore, motivazione, fingerprint dell'epic e impronta della policy.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-3",
+      "owner": "manutentore del repository",
+      "description": "Satisfy SEC-01",
+      "criteria": [
+        "SEC-01"
+      ],
+      "implementation": "epic-decisions.json letto solo nel percorso della feature con le regole esistenti su symlink e confini.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-4",
+      "owner": "manutentore del repository",
+      "description": "Satisfy SEC-02",
+      "criteria": [
+        "SEC-02"
+      ],
+      "implementation": "La decisione si aggiunge alla storia in epic-decisions.json senza riscrivere design.json.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-5",
+      "owner": "manutentore del repository",
+      "description": "Satisfy SEC-03",
+      "criteria": [
+        "SEC-03"
+      ],
+      "implementation": "Nessuna approvazione dell'epic senza decisione registrata con attore; quella dell'agente solo con stage epic delegato, marcata e ratificabile; comunicazioni che citano la coda o hanno come owner l'agente rifiutate.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-6",
+      "owner": "manutentore del repository",
+      "description": "Satisfy SLO-01",
+      "criteria": [
+        "SLO-01"
+      ],
+      "implementation": "Flag epic_decision e epic-decisions.json nuovi; feature senza flag invariate; incompatibilità con la 0.5.x dichiarata nel CHANGELOG.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-7",
+      "owner": "manutentore del repository",
+      "description": "Satisfy SLO-02",
+      "criteria": [
+        "SLO-02"
+      ],
+      "implementation": "Suite, doctor, traduzioni, mutanti e CI verdi.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-8",
+      "owner": "manutentore del repository",
+      "description": "Satisfy SLO-03",
+      "criteria": [
+        "SLO-03"
+      ],
+      "implementation": "Decisioni scritte con le primitive atomiche e il lock esistenti.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-9",
+      "owner": "manutentore del repository",
+      "description": "Satisfy SLO-04",
+      "criteria": [
+        "SLO-04"
+      ],
+      "implementation": "CI GitHub Actions sulla PR registrata come check ci prima della pre-release.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-10",
+      "owner": "manutentore del repository",
+      "description": "Satisfy COST-02",
+      "criteria": [
+        "COST-02"
+      ],
+      "implementation": "Mutanti solo sui gate toccati.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-11",
+      "owner": "manutentore del repository",
+      "description": "Satisfy UX-01",
+      "criteria": [
+        "UX-01"
+      ],
+      "implementation": "Skill, contratto, README e CHANGELOG descrivono --stage epic e le regole sulle comunicazioni, in EN e IT.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-12",
+      "owner": "manutentore del repository",
+      "description": "Satisfy UX-02",
+      "criteria": [
+        "UX-02"
+      ],
+      "implementation": "Skill dfd-specify, dfd-review-design, dfd-pre-release e dfd-auto aggiornate e coerenti in tutti gli adapter.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "task-13",
+      "owner": "manutentore del repository",
+      "description": "Satisfy UX-03",
+      "criteria": [
+        "UX-03"
+      ],
+      "implementation": "Pilota headless Codex ripetuto con la CLI candidata, supervisionato e autonomo.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    }
+  ],
+  "open_questions": []
+}

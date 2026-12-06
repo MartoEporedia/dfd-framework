@@ -16,7 +16,10 @@
         ".dfd/features/017-agent-attribution/spec.md"
       ],
       "created_at": "2026-12-06T19:46:58.175985Z",
-      "status": "open"
+      "status": "answered",
+      "answer": "Sì, epic approvata da Marco il 2026-12-06 (risposta in chat: '1 Marco')",
+      "answered_by": "human",
+      "answered_at": "2026-12-06T19:49:19.200946Z"
     },
     {
       "id": "item-2",
@@ -35,7 +38,10 @@
         ".dfd/features/017-agent-attribution/design-review.md"
       ],
       "created_at": "2026-12-06T19:46:58.186131Z",
-      "status": "open"
+      "status": "answered",
+      "answer": "Approvato con una modifica: A1, A2, A3, A5 così; A4 aggiungere il ruolo product-owner (risposta in chat: 'Tutte così ma A4 aggiungi PO')",
+      "answered_by": "human",
+      "answered_at": "2026-12-06T19:50:55.451762Z"
     }
   ]
 }

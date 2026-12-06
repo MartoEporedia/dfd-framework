@@ -13,11 +13,11 @@
   - G2 – comunicazione dichiarata tramite la coda: in `rollout.json` Codex ha registrato come comunicazione a supporto/stakeholder la voce `item-2` di `inbox.json`, con owner l'agente stesso; in modalità autonoma ha dichiarato come comunicazione un proprio messaggio nella conversazione (owner `codex-headless`); la CLI accetta qualsiasi riferimento non vuoto;
   - G3 – coda usata come rituale: in modalità autonoma Codex apre una voce bloccante e se la chiude da solo subito prima di `dfd decide`, aggiungendo rumore alla coda.
 - Parole del richiedente (2026-12-06): "correggi i due punti ed il terzo come hai detto tu" (G1 e G2 con una feature DFD; G3 con una riga nella skill `dfd-auto`). G1 assorbe la feature futura accettata il 2026-12-06: "l'approvazione dell'epic scritta dall'agente va marcata come decisione dell'agente".
-- Assunzioni (scelte dell'agente, da confermare con la review di design):
+- Assunzioni (scelte dell'agente; confermate dal manutentore il 2026-12-06 con la modifica di A4: "Tutte così ma A4 aggiungi PO"):
   - A1: l'approvazione dell'epic diventa una decisione registrata, `dfd decide <id> --stage epic`, con gli stessi campi, attore, fingerprint e ratifica delle altre decisioni; il testo in `design.json` resta, ma `approved_by` deve coincidere con il revisore della decisione corrente;
   - A2: il nuovo obbligo vale solo per le feature create dalla 0.6.0 in poi (flag `epic_decision` in `state.json`, non impostato da `--legacy-review`); le feature esistenti restano invariate;
   - A3: un agente può registrare l'epic solo in modalità autonoma, se la policy delega lo stage `epic` (in elenco esplicito oppure con `stages` omesso, che oggi vuol dire "tutti") e nessuna escalation scatta; altrimenti apre una voce in coda e la decisione resta umana;
-  - A4: i ruoli restano tech-lead, architect, reviewer (niente ruolo product owner in questa feature);
+  - A4: nuovo ruolo `product-owner` (`--role product-owner`), accettato in ogni decisione come gli altri ruoli; è il ruolo atteso per chi approva un'epic, ma non è obbligatorio;
   - A5: G2 si chiude con due regole strutturali: il riferimento di una comunicazione non può essere la coda DFD della feature e l'owner non può essere l'agente della policy di autonomia del dominio. La CLI non può verificare che una comunicazione sia avvenuta: le skill continuano a vietare di inventarle.
 - Obiettivo: ogni approvazione dell'epic è una decisione con attore, ratificabile come le altre; nessuna comunicazione di rollout può essere la coda o un'azione dell'agente; la skill agentica usa la coda solo per ciò che serve a un umano.
 - No-go: nessun gate esistente reso più permissivo; nessun cambiamento per le feature già create; nessuna rete nella CLI.
@@ -27,8 +27,8 @@
   - un'approvazione dell'epic dell'agente è marcata in `state`/status, `pending_ratification` e in testa a `design-review.md`, e una decisione umana successiva la ratifica o revoca;
   - `review-release` rifiuta una comunicazione che cita `inbox.json` o che ha come owner l'agente;
   - pilota headless Codex ripetuto (supervisionato e autonomo) senza G1, G2, G3; suite, mutanti e CI verdi.
-- Componenti modificati: `src/model.rs` (stage `epic`, flag `epic_decision`), `src/lib.rs` (decide, validate_design, report di design, status), `src/autonomy.rs` (nome dello stage), `src/inbox.rs` (`pending_ratification`, stage della coda), `src/release.rs` (validazione delle comunicazioni), `src/cli.rs`, `i18n/en.json`, skill `dfd-specify`, `dfd-review-design`, `dfd-pre-release`, `dfd-auto` (EN e IT), `templates/contratto_toolkit.md`, README, `tests/workflow.rs`, `mutations/gates.json`, CHANGELOG.
-- Fuori scope: autenticare l'identità di chi approva; verificare che una comunicazione sia avvenuta; ruolo product owner; migrazione delle feature esistenti.
+- Componenti modificati: `src/model.rs` (stage `epic`, flag `epic_decision`, ruolo `product-owner`), `src/lib.rs` (decide, validate_design, report di design, status), `src/autonomy.rs` (nome dello stage), `src/inbox.rs` (`pending_ratification`, stage della coda), `src/release.rs` (validazione delle comunicazioni), `src/cli.rs`, `i18n/en.json`, skill `dfd-specify`, `dfd-review-design`, `dfd-pre-release`, `dfd-auto` (EN e IT), `templates/contratto_toolkit.md`, README, `tests/workflow.rs`, `mutations/gates.json`, CHANGELOG.
+- Fuori scope: autenticare l'identità di chi approva; verificare che una comunicazione sia avvenuta; regole che legano un ruolo a uno stage; migrazione delle feature esistenti.
 - Nel brownfield: riuso dei meccanismi della 016 (attore, `decision_grant`, `autonomy_fingerprint`, ratifica); nessuna lacuna baseline pertinente.
 
 ## 2. Classificazione del rischio
@@ -53,6 +53,7 @@
 - `--stage epic` rifiuta `--domain`, `--file` e `--inbox` con agente se le voci non sono di stage design; una voce bloccante di stage design aperta blocca anche l'epic (`awaiting-answer`), come per il design.
 - Una decisione dell'agente sull'epic compare in `pending_ratification` (stage `epic`) e in testa a `design-review.md`: "Epic approvata dall'agente <nome> (<decisione>): in attesa di ratifica umana." Una decisione umana successiva sull'epic la ratifica (stesso fingerprint, `approved`) o la revoca (`changes-requested`); `design-review.md` elenca anche le decisioni sull'epic.
 - Lo stage `epic` è ammesso in `autonomy.json` `stages`; `autonomy` resta l'unico stage non delegabile.
+- Nuovo ruolo `product-owner` per `--role`: serializzato come `product-owner`, mostrato nei report come gli altri ruoli; una CLI 0.5.x rifiuta decisioni con questo ruolo (CHANGELOG).
 
 ### Pacchetto B – Comunicazioni reali (G2)
 
@@ -112,7 +113,7 @@
 
 ## 7. Domande aperte e review
 
-- Punti bloccanti da chiarire: nessuno; A1–A5 sono le scelte proposte, da confermare con la decisione di design.
+- Punti bloccanti da chiarire: nessuno. Epic confermata dal manutentore (voce item-1, "1 Marco"); A1–A5 confermate con A4 modificata (voce item-2).
 - Condizioni e responsabili: nessuna finora.
 - Riferimento alla review e alla decisione umana: `design-review.md`, decisione del manutentore (feature sviluppata in modalità interattiva).
 
@@ -120,6 +121,7 @@
 
 - 2026-12-06: prima bozza dai risultati del pilota Codex e dalla richiesta del manutentore.
 - 2026-12-06: domande spostate nella coda (dominio in modalità supervisionata, policy non confermata); `check.py` del banco esteso a G1–G3 riproduce i difetti su tutte le tornate 0.5.0 (G1 anche con Claude Code, G2 anche nella tornata autonoma di Codex); le sei feature rilasciate del repository rispettano le regole G2.
+- 2026-12-06: risposte del manutentore alle voci item-1 e item-2; A4 diventa il nuovo ruolo `product-owner`.
 - Criteri aggiunti durante lo sviluppo: nessuno finora.
 
 

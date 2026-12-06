@@ -10,8 +10,8 @@
   ],
   "epic": {
     "reference": "Richiesta del manutentore in chat il 2026-12-06 dopo il report del pilota Codex: 'correggi i due punti ed il terzo come hai detto tu' (G1 e G2 con feature DFD, G3 con una riga in dfd-auto); assorbe la feature futura accettata lo stesso giorno sull'epic scritta dall'agente",
-    "approved_by": "",
-    "approved_at": ""
+    "approved_by": "Marco",
+    "approved_at": "2026-12-06"
   },
   "criteria": [
     {
@@ -98,7 +98,7 @@
       "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
     }
   ],
-  "test_plan": "Red/green per l'epic non registrato, stale, con revisore diverso e changes-requested; per la decisione dell'agente sull'epic (consentita, stage non delegato, escalation, policy cambiata); per ratifica e revoca; per la marcatura in design-review.md e pending_ratification; per le feature senza flag; per le due regole sulle comunicazioni. Mutanti sui nuovi gate; suite completa e CI; pilota headless Codex ripetuto.",
+  "test_plan": "Red/green per l'epic non registrato, stale, con revisore diverso e changes-requested; per la decisione dell'agente sull'epic (consentita, stage non delegato, escalation, policy cambiata); per ratifica e revoca; per la marcatura in design-review.md e pending_ratification; per le feature senza flag; per le due regole sulle comunicazioni; per il ruolo product-owner in decide e nei report. Mutanti sui nuovi gate; suite completa e CI; pilota headless Codex ripetuto.",
   "guardrails": "Nessun gate più permissivo; nessuna approvazione attribuita a una persona senza decisione registrata con attore; feature esistenti invariate; nessuna rete nella CLI.",
   "open_questions": []
 }
