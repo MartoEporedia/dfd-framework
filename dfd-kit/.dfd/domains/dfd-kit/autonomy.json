@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "mode": "supervised",
+  "agent": "claude-code",
+  "stages": ["setup", "design", "release"],
+  "escalate": [{"dimension": "security", "level": "high"}]
+}

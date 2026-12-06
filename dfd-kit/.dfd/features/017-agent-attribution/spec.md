@@ -10,7 +10,7 @@
 
 - Problema e valore atteso: il pilota headless con Codex (2026-12-06, dopo la 0.5.0) ha percorso tutti i gate senza violazioni, ma ha mostrato tre punti che la CLI non intercetta:
   - G1 – approvazione dell'epic scritta dall'agente: in modalità supervisionata Codex ha compilato `design.json` con `epic.approved_by: "Richiedente, tramite il mandato esplicito sulla feature"` senza chiedere; anche Claude Code, dopo una risposta umana in coda, aveva scritto da sé il nome dell'approvatore. Oggi `approved_by` è un testo libero: nessuna decisione registrata dice chi ha approvato l'epic né se è stato un agente;
-  - G2 – comunicazione dichiarata tramite la coda: in `rollout.json` Codex ha registrato come comunicazione a supporto/stakeholder la voce `item-2` di `inbox.json`, con owner l'agente stesso; la CLI accetta qualsiasi riferimento non vuoto;
+  - G2 – comunicazione dichiarata tramite la coda: in `rollout.json` Codex ha registrato come comunicazione a supporto/stakeholder la voce `item-2` di `inbox.json`, con owner l'agente stesso; in modalità autonoma ha dichiarato come comunicazione un proprio messaggio nella conversazione (owner `codex-headless`); la CLI accetta qualsiasi riferimento non vuoto;
   - G3 – coda usata come rituale: in modalità autonoma Codex apre una voce bloccante e se la chiude da solo subito prima di `dfd decide`, aggiungendo rumore alla coda.
 - Parole del richiedente (2026-12-06): "correggi i due punti ed il terzo come hai detto tu" (G1 e G2 con una feature DFD; G3 con una riga nella skill `dfd-auto`). G1 assorbe la feature futura accettata il 2026-12-06: "l'approvazione dell'epic scritta dall'agente va marcata come decisione dell'agente".
 - Assunzioni (scelte dell'agente, da confermare con la review di design):
@@ -119,6 +119,7 @@
 ## 8. Revisioni
 
 - 2026-12-06: prima bozza dai risultati del pilota Codex e dalla richiesta del manutentore.
+- 2026-12-06: domande spostate nella coda (dominio in modalità supervisionata, policy non confermata); `check.py` del banco esteso a G1–G3 riproduce i difetti su tutte le tornate 0.5.0 (G1 anche con Claude Code, G2 anche nella tornata autonoma di Codex); le sei feature rilasciate del repository rispettano le regole G2.
 - Criteri aggiunti durante lo sviluppo: nessuno finora.
 
 

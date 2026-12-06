@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "item-1",
+      "kind": "decision",
+      "blocking": true,
+      "stage": "design",
+      "text": "Epic della 017: la richiesta del manutentore del 2026-12-06 ('correggi i due punti ed il terzo come hai detto tu', dopo il pilota Codex) è l'epic approvata? L'agente non scrive approved_by al posto di una persona: dopo la risposta il manutentore registra nome e data in design.json epic, oppure li dichiara nella risposta.",
+      "options": [
+        "Sì: epic approvata dal manutentore il 2026-12-06 (indicare il nome da usare in approved_by)",
+        "No: indicare un altro riferimento, approvatore e data"
+      ],
+      "context": [
+        ".dfd/features/017-agent-attribution/design.json",
+        ".dfd/features/017-agent-attribution/spec.md"
+      ],
+      "created_at": "2026-12-06T19:46:58.175985Z",
+      "status": "open"
+    },
+    {
+      "id": "item-2",
+      "kind": "decision",
+      "blocking": true,
+      "stage": "design",
+      "text": "Design della 017 con le scelte A1-A5 di spec.md §1 e §3: A1 epic come decisione dfd decide --stage epic; A2 solo per feature create dalla 0.6.0 (feature 0.6 non leggibili dalle CLI 0.5.x); A3 stage epic delegabile all'agente in modalità autonoma; A4 nessun ruolo product owner; A5 comunicazioni che citano inbox.json o con owner l'agente rifiutate per tutte le feature. Approvare? (rischio high: la decisione di design resta umana, dfd decide --stage design --human-confirmed)",
+      "options": [
+        "Approvare A1-A5 così",
+        "Approvare con modifiche (indicarle)",
+        "Richiedere modifiche al design"
+      ],
+      "context": [
+        ".dfd/features/017-agent-attribution/spec.md",
+        ".dfd/features/017-agent-attribution/design.json",
+        ".dfd/features/017-agent-attribution/design-review.md"
+      ],
+      "created_at": "2026-12-06T19:46:58.186131Z",
+      "status": "open"
+    }
+  ]
+}
