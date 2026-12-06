@@ -70,13 +70,32 @@ fn history(store: &Store, id: &str) -> Result<ReleaseHistory> {
     }
 }
 
+/// Feature 016, task-17: a human ratification identical to the agent design decision
+/// (same fingerprint, verdict and conditions) confirms it without changing the
+/// development fingerprint; any other latest decision is used as before.
+fn ratified_design_decision(decisions: &[Decision]) -> Option<&Decision> {
+    let latest = decisions.last()?;
+    if let [.., previous, _] = decisions {
+        if latest.actor.is_none()
+            && previous.actor == Some(Actor::Agent)
+            && previous.fingerprint == latest.fingerprint
+            && previous.decision == latest.decision
+            && serde_json::to_value(&previous.conditions).ok()
+                == serde_json::to_value(&latest.conditions).ok()
+        {
+            return Some(previous);
+        }
+    }
+    Some(latest)
+}
+
 fn development_fingerprint(store: &Store, state: &State) -> Result<String> {
     let mut files = BTreeMap::new();
     for name in ["plan.md", "plan.json", "evidence.json"] {
         let path = format!(".dfd/features/{}/{name}", state.id);
         files.insert(path.clone(), store.hash(&path)?);
     }
-    let mut value = json!({"design":design_fingerprint(store, state)?, "decision":state.decisions.last(), "files":files});
+    let mut value = json!({"design":design_fingerprint(store, state)?, "decision":ratified_design_decision(&state.decisions), "files":files});
     let context = collaboration::context(store, &state.id)?;
     if context.is_some()
         || store
@@ -645,6 +664,18 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
         "# DFD release review\n\nGate: {}\n\n",
         output["gate"]
     );
+    // Feature 016, task-16: a release whose latest decision is the agent's says so first.
+    let releases = history(store, id)?;
+    if let Some(decision) = releases.decisions.last().filter(|decision| {
+        decision.actor == Some(Actor::Agent) && decision.decision != Verdict::ChangesRequested
+    }) {
+        report.push_str(&crate::localized_format!(
+            "> Rilascio approvato dall'agente {} ({}): in attesa di ratifica umana.\n\n",
+            "> Release approved by the agent {} ({}): pending human ratification.\n\n",
+            decision.reviewer,
+            crate::verdict_name(decision.decision)
+        ));
+    }
     for error in output["errors"].as_array().unwrap() {
         report.push_str(&format!("- {}\n", error.as_str().unwrap()));
     }
@@ -672,8 +703,14 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
     if let Ok(plan) = store.json::<Plan>(&format!(".dfd/features/{id}/plan.json")) {
         report.push_str(&development::without_red_report(&plan));
     }
-    report.push_str(&crate::decisions_report(&state.decisions));
-    report.push_str(&crate::decisions_report(&history(store, id)?.decisions));
+    report.push_str(&crate::decisions_report(
+        ReviewStage::Design,
+        &state.decisions,
+    ));
+    report.push_str(&crate::decisions_report(
+        ReviewStage::Release,
+        &releases.decisions,
+    ));
     report.push_str(&crate::i18n::text("\nControlli strutturali: serve la review semantica del responsabile. La CLI non comunica agli stakeholder, configura risorse o esegue il rollout.\n"));
     store.write(
         &format!(".dfd/features/{id}/release-review.md"),

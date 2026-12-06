@@ -78,6 +78,19 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertIn("Agent-approved release by bot", notes)
         self.assertLess(notes.index("Agent-approved release"), notes.index("## English"))
 
+    def test_agent_approval_with_conditions_is_declared_in_both_languages(self):
+        root = self.project()
+        feature = root / ".dfd" / "features" / "001-agent"
+        feature.mkdir(parents=True)
+        (feature / "release-decisions.json").write_text(
+            '{"schema_version":1,"decisions":[{"decision":"approved-with-conditions",'
+            '"actor":"agent","reviewer":"bot","recorded_at":"2026-01-01T00:00:00Z"}]}'
+        )
+        notes = load().notes(root, "v0.1.0")
+        self.assertIn("Agent-approved release by bot (approved-with-conditions", notes)
+        self.assertIn("Rilascio approvato dall'agente bot (approved-with-conditions", notes)
+        self.assertLess(notes.index("Rilascio approvato"), notes.index("## English"))
+
     def test_later_human_decision_supersedes_agent_approval(self):
         root = self.project()
         features = root / ".dfd" / "features"

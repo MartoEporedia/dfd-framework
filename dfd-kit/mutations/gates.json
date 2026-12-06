@@ -1061,5 +1061,25 @@
       "agent_phase_zero_confirmation_goes_stale_with_the_policy"
     ],
     "purpose": "Una conferma umana della Fase 0 resta valida per il solo cambio di policy."
+  },
+  {
+    "id": "release-report-agent-declaration",
+    "file": "src/release.rs",
+    "before": "decision.actor == Some(Actor::Agent) && decision.decision != Verdict::ChangesRequested",
+    "after": "decision.decision != Verdict::ChangesRequested",
+    "tests": [
+      "agent_release_is_declared_at_the_top_of_the_report"
+    ],
+    "purpose": "Solo un rilascio la cui ultima decisione è dell'agente va dichiarato in testa come da ratificare."
+  },
+  {
+    "id": "release-ratified-design-decision",
+    "file": "src/release.rs",
+    "before": "            return Some(previous);",
+    "after": "            return Some(latest);",
+    "tests": [
+      "ratifying_the_agent_design_keeps_the_release_preparation"
+    ],
+    "purpose": "Una ratifica umana identica al design dell'agente non deve invalidare la preparazione al rilascio."
   }
 ]

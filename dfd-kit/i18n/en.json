@@ -312,7 +312,8 @@
   "--inbox vale per le decisioni di design e release, non per la Fase 0.": "--inbox applies to design and release decisions, not Phase 0.",
   "agente ({reviewer})": "agent ({reviewer})",
   "umana": "human",
-  "\n## Decisioni registrate\n\n": "\n## Recorded decisions\n\n",
+  "\n## Decisioni di design\n\n": "\n## Design decisions\n\n",
+  "\n## Decisioni di release\n\n": "\n## Release decisions\n\n",
   "- {}: {}, {}, {}\n": "- {}: {}, {}, {}\n",
   "\n## In attesa di risposta\n\n- {}: {}\n": "\n## Awaiting an answer\n\n- {}: {}\n",
   "--actor agent e --human-confirmed sono alternativi.": "--actor agent and --human-confirmed are mutually exclusive.",
@@ -340,5 +341,6 @@
   "Motivazione obbligatoria per una decisione dell'agente.": "Mandatory rationale for an agent decision.",
   "Voci della coda chiuse dall'agente e collegate alla decisione. Ripetibile.": "Queue items closed by the agent and linked to the decision. Repeatable.",
   "Registra la decisione come dell'agente, secondo la policy di autonomia.": "Records the decision as the agent's, according to the autonomy policy.",
-  "La policy team richiede una review indipendente: una decisione di release dell'agente non è ammessa. Registrare una decisione umana.": "Team policy requires independent review: an agent release decision is not allowed. Record a human decision."
+  "La policy team richiede una review indipendente: una decisione di release dell'agente non è ammessa. Registrare una decisione umana.": "Team policy requires independent review: an agent release decision is not allowed. Record a human decision.",
+  "> Rilascio approvato dall'agente {} ({}): in attesa di ratifica umana.\n\n": "> Release approved by the agent {} ({}): pending human ratification.\n\n"
 }

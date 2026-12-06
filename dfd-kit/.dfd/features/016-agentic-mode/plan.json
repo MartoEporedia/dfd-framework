@@ -169,6 +169,28 @@
       ],
       "implementation": "In src/lib.rs setup_confirmation tratta come stale-review una conferma della Fase 0 con actor agent il cui autonomy_fingerprint non coincide con l'impronta corrente della policy, come già avviene per design e release (difetto trovato nella verifica del 2026-12-06). In src/inbox.rs un inbox.json malformato produce un errore che nomina il percorso, senza riscrivere la coda.",
       "verification": "Red/green: conferma della Fase 0 dell'agente in autonomous, policy portata a supervised, setup stale-review; una conferma umana resta ready per il solo cambio di policy; ask su inbox.json malformato fallisce nominando il percorso e lascia il file invariato; mutante sul nuovo confronto."
+    },
+    {
+      "id": "task-16",
+      "owner": "manutentore del repository",
+      "description": "Rilascio approvato dall'agente dichiarato in testa al report e nelle note EN/IT, anche con condizioni",
+      "criteria": [
+        "SEC-03",
+        "UX-01"
+      ],
+      "implementation": "In src/release.rs il report di review di release dichiara subito dopo il gate un rilascio la cui ultima decisione è dell'agente (approved o approved-with-conditions), con agente e verdetto, in attesa di ratifica; le liste di decisioni hanno titoli distinti per design e release (src/lib.rs). In scripts/release_notes.py la dichiarazione vale anche per approved-with-conditions ed è scritta in inglese e in italiano. Lacune del task-10 emerse dal pilota headless autonomo del 2026-12-06.",
+      "verification": "Red/green: report di release con approvazione dell'agente con condizioni dichiarata in testa e titoli distinti; dichiarazione assente dopo la ratifica umana; note con dichiarazione EN e IT anche per approved-with-conditions; check_translations senza errori."
+    },
+    {
+      "id": "task-17",
+      "owner": "manutentore del repository",
+      "description": "La ratifica umana del design dell'agente non invalida pre-release e release",
+      "criteria": [
+        "SEC-03",
+        "SLO-01"
+      ],
+      "implementation": "In src/release.rs l'impronta di sviluppo usa la decisione di design ratificata quando l'ultima decisione è umana e conferma quella dell'agente con stessa impronta, stesso verdetto e stesse condizioni; in tutti gli altri casi resta l'ultima decisione, così le impronte dei rollout esistenti non cambiano. Difetto emerso dal pilota headless autonomo del 2026-12-06: ratificare il design dopo la release bloccava la release.",
+      "verification": "Red/green: design approvato dall'agente, pre-release allineata, ratifica umana identica, release non bloccata; una decisione umana diversa (verdetto o condizioni) continua a invalidare il rollout; mutante sul confronto."
     }
   ],
   "open_questions": []

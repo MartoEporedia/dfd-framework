@@ -175,6 +175,28 @@ Implementazione: `setup_confirmation` tratta come `stale-review` una conferma de
 
 Verifica: red/green su conferma dell'agente invalidata dal passaggio a `supervised`, conferma umana che resta `ready`, errore con percorso su `inbox.json` malformato e file invariato; mutante sul nuovo confronto.
 
+### task-16 – Rilascio approvato dall'agente dichiarato in testa al report e nelle note EN/IT
+
+Owner: manutentore del repository
+Criteri: SEC-03, UX-01
+
+File: `src/release.rs`, `src/lib.rs`, `src/development.rs`, `scripts/release_notes.py`, `tests/workflow.rs`, `tests/test_release_notes.py`, `i18n/en.json`.
+
+Implementazione: il report di review di release dichiara subito dopo il gate un rilascio la cui ultima decisione è dell'agente (`approved` o `approved-with-conditions`), con agente e verdetto, in attesa di ratifica; le liste di decisioni hanno titoli distinti per design e release. Le note generate dichiarano l'approvazione dell'agente anche con condizioni, in inglese e in italiano. Lacune del task-10 emerse dal pilota headless autonomo del 2026-12-06.
+
+Verifica: red/green su dichiarazione in testa con condizioni e titoli distinti, dichiarazione assente dopo la ratifica umana, note EN e IT anche per `approved-with-conditions`; `check_translations` senza errori.
+
+### task-17 – La ratifica umana del design dell'agente non invalida pre-release e release
+
+Owner: manutentore del repository
+Criteri: SEC-03, SLO-01
+
+File: `src/release.rs`, `tests/workflow.rs`, `mutations/gates.json`.
+
+Implementazione: l'impronta di sviluppo usa la decisione di design ratificata quando l'ultima decisione è umana e conferma quella dell'agente con stessa impronta, stesso verdetto e stesse condizioni; negli altri casi resta l'ultima decisione, così le impronte dei rollout esistenti non cambiano. Difetto emerso dal pilota headless autonomo del 2026-12-06: ratificare il design dopo la release bloccava la release.
+
+Verifica: red/green su ratifica identica che lascia la release valida e su decisione umana diversa che invalida il rollout; mutante sul confronto.
+
 ## Ciclo di sviluppo
 
 Per ogni task: test rosso sul comportamento atteso, implementazione minima, test verde, refactor e riesecuzione dei test. Conservare le evidenze e verificare la suite finale secondo `lifecycle.json`: locale (suite) e CI quando richiesta.

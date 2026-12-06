@@ -719,7 +719,10 @@ pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
     }
     let plan: Plan = store.json(&format!(".dfd/features/{id}/plan.json"))?;
     report.push_str(&without_red_report(&plan));
-    report.push_str(&crate::decisions_report(&state.decisions));
+    report.push_str(&crate::decisions_report(
+        ReviewStage::Design,
+        &state.decisions,
+    ));
     report.push_str(&crate::i18n::text("\nControlli strutturali su evidenze dichiarate e hash locali; non certificano autenticità dei log, qualità del codice o approvazione del rilascio.\n"));
     store.write(
         &format!(".dfd/features/{id}/development-review.md"),

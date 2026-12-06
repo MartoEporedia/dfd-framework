@@ -5042,3 +5042,121 @@ fn agent_phase_zero_confirmation_goes_stale_with_the_policy() {
         "{bad"
     );
 }
+
+#[test]
+fn agent_release_is_declared_at_the_top_of_the_report() {
+    // Feature 016, task-16: the headless pilot approved a release with conditions as
+    // the agent and the report did not declare it at the top.
+    let p = Project::new();
+    p.pre_release_ready();
+    confirm_autonomy(&p, "bot");
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--stage",
+            "release",
+            "--decision",
+            "approved-with-conditions",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Release approvata dall'agente",
+            "--rationale",
+            "Rollout verificato",
+            "--condition",
+            "Controllare i log dopo il rilascio|TL|post-release",
+            "--actor",
+            "agent",
+        ],
+        0,
+    );
+    let report =
+        || fs::read_to_string(p.path(".dfd/features/001-paypal/release-review.md")).unwrap();
+    let text = report();
+    let declaration = text
+        .find("Release approved by the agent bot (approved-with-conditions): pending human ratification.")
+        .unwrap_or_else(|| panic!("{text}"));
+    let design = text
+        .find("## Design decisions")
+        .unwrap_or_else(|| panic!("{text}"));
+    let release = text
+        .find("## Release decisions")
+        .unwrap_or_else(|| panic!("{text}"));
+    assert!(declaration < design && design < release, "{text}");
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--stage",
+            "release",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "TL",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Ratifica umana",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    assert!(
+        !report().contains("Release approved by the agent"),
+        "{}",
+        report()
+    );
+}
+
+#[test]
+fn ratifying_the_agent_design_keeps_the_release_preparation() {
+    // Feature 016, task-17: in the headless pilot a human ratification of the agent
+    // design, identical to it, made the rollout stale and blocked the release.
+    let p = Project::new();
+    p.pre_release_ready();
+    confirm_autonomy(&p, "bot");
+    let decide = |extra: &[&str]| {
+        let mut args = vec!["decide", "001-paypal", "--decision"];
+        args.extend(extra);
+        args.extend(["--role", "tech-lead"]);
+        p.run(&args, 0)
+    };
+    decide(&[
+        "approved",
+        "--note",
+        "Design rivisto dall'agente",
+        "--rationale",
+        "Controlli verdi",
+        "--actor",
+        "agent",
+    ]);
+    p.run(&["pre-release", "001-paypal", "--refresh"], 0);
+    assert_eq!(
+        p.run(&["review-release", "001-paypal"], 0)["release"]["gate"],
+        "awaiting-human-review"
+    );
+    decide(&[
+        "approved",
+        "--reviewer",
+        "TL",
+        "--note",
+        "Ratifica",
+        "--human-confirmed",
+    ]);
+    let release = p.run(&["review-release", "001-paypal"], 0)["release"].clone();
+    assert_eq!(release["gate"], "awaiting-human-review", "{release}");
+    // A different human decision still invalidates the preparation.
+    decide(&[
+        "approved-with-conditions",
+        "--reviewer",
+        "TL",
+        "--note",
+        "Con condizioni",
+        "--condition",
+        "Rivedere i log|TL|rollout",
+        "--human-confirmed",
+    ]);
+    let release = p.run(&["review-release", "001-paypal"], 2)["release"].clone();
+    assert_eq!(release["gate"], "blocked", "{release}");
+}

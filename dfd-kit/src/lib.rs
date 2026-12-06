@@ -1737,7 +1737,7 @@ fn review_errors(store: &Store, state: &State) -> Result<Vec<String>> {
     }
     Ok(errors)
 }
-fn verdict_name(verdict: Verdict) -> &'static str {
+pub(crate) fn verdict_name(verdict: Verdict) -> &'static str {
     match verdict {
         Verdict::Approved => "approved",
         Verdict::ApprovedWithConditions => "approved-with-conditions",
@@ -1745,7 +1745,7 @@ fn verdict_name(verdict: Verdict) -> &'static str {
     }
 }
 
-fn decision_actor(decision: &Decision) -> String {
+pub(crate) fn decision_actor(decision: &Decision) -> String {
     match decision.actor {
         Some(Actor::Agent) => crate::localized_format!(
             "agente ({reviewer})",
@@ -1756,14 +1756,17 @@ fn decision_actor(decision: &Decision) -> String {
     }
 }
 
-fn decisions_report(decisions: &[Decision]) -> String {
+fn decisions_report(stage: ReviewStage, decisions: &[Decision]) -> String {
     if decisions.is_empty() {
         return String::new();
     }
-    let mut report = crate::localized_format!(
-        "\n## Decisioni registrate\n\n",
-        "\n## Recorded decisions\n\n"
-    );
+    let mut report = match stage {
+        ReviewStage::Release => crate::localized_format!(
+            "\n## Decisioni di release\n\n",
+            "\n## Release decisions\n\n"
+        ),
+        _ => crate::localized_format!("\n## Decisioni di design\n\n", "\n## Design decisions\n\n"),
+    };
     for decision in decisions {
         report.push_str(&crate::localized_format!(
             "- {}: {}, {}, {}\n",
@@ -1806,7 +1809,7 @@ fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
             item.text
         ));
     }
-    report.push_str(&decisions_report(&state.decisions));
+    report.push_str(&decisions_report(ReviewStage::Design, &state.decisions));
     report.push_str(&crate::i18n::text(
         "\nI controlli non provano la qualità del design e non attribuiscono approvazioni umane.\n",
     ));
