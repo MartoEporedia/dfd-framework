@@ -52,10 +52,10 @@ non inventare DoD, SLO o soglie.
    dfd --lang <lingua> --project <root del repo> init --harness <adapter> --domain <dominio> --mode <modalità>
    Se un file gestito risulta in conflitto, fermati e mostrami il conflitto.
 
-5. Harness non nativi. Se hai usato codex come fallback, rendi le dodici skill
-   (dfd-init, dfd-setup, dfd-feature, dfd-assess, dfd-specify, dfd-review-design,
-   dfd-plan, dfd-implement, dfd-verify, dfd-pre-release, dfd-review-release,
-   dfd-status) rilevabili dal tuo harness nel suo meccanismo nativo (regole,
+5. Harness non nativi. Se hai usato codex come fallback, rendi le tredici skill
+   (dfd-init, dfd-setup, dfd-feature, dfd-assess, dfd-specify, dfd-auto,
+   dfd-review-design, dfd-plan, dfd-implement, dfd-verify, dfd-pre-release,
+   dfd-review-release, dfd-status) rilevabili dal tuo harness nel suo meccanismo nativo (regole,
    comandi, workflow o file di istruzioni): preferisci riferimenti ai file
    .agents/skills/<skill>/SKILL.md invece di copie; se l'harness richiede copie,
    indica che la fonte è .agents/skills/ e che vanno rigenerate dopo
@@ -71,6 +71,38 @@ non inventare DoD, SLO o soglie.
 ```
 
 Per i dettagli su adapter, lingua e cambio di harness (`dfd install --harness <adapter>`) vedere il [DFD Kit](../dfd-kit/it/README.md).
+
+## Usare DFD nel lavoro quotidiano: i prompt
+
+Dopo la Fase 0, avvia ogni modifica dal tuo agente con uno di questi prompt. Sostituisci le parti tra parentesi angolari.
+
+**Sessione interattiva** (sei in chat; l'agente ti chiede solo ciò che spetta a te decidere):
+
+```text
+Usa DFD per questa modifica: <cosa cambiare e perché>.
+Parti da `dfd status` e segui le skill DFD installate in questo repository:
+dfd-feature per aprire il lavoro, poi la skill che la CLI indica come next.
+Per un fix piccolo con contratto noto usa il percorso rapido (`dfd quick`).
+Chiedimi solo i dubbi e le decisioni che spettano a me (epic, approvazione del
+design, approvazione della release, comunicazioni). Non registrare mai una
+decisione che non ho espresso e non scrivere evidenze a mano: registra ogni
+verifica con `dfd exec`.
+```
+
+**Sessione headless o di lunga durata** (`claude -p`, `codex exec`, sessioni cloud). Richiede una policy di dominio in modalità `supervised` o `autonomous`, confermata da un umano (vedi [modalità agentica](../dfd-kit/it/README.md#modalità-agentica)):
+
+```text
+Lavori in modalità headless: nessun umano è in linea e non devi fare domande
+in chat. Usa la skill dfd-auto e le altre skill DFD installate per portare la
+feature <id> del dominio <dominio> dalla creazione fino alla review di
+release, con la CLI dfd nel PATH. Feature: <descrizione>. Se la feature esiste
+già, riprendi da dove è arrivata. Scrivi dubbi e decisioni umane nella coda con
+`dfd ask` e fermati sulle voci bloccanti. Alla fine scrivi un riepilogo con
+fase, lavoro fatto, voci aperte della coda, decisioni da ratificare e prossimo
+comando.
+```
+
+Tra un'esecuzione e l'altra leggi la coda con `dfd inbox`, rispondi con `dfd answer <id> <voce> --choice <n> --human-confirmed` (oppure registra il `dfd decide ... --human-confirmed` richiesto) e rilancia lo stesso prompt. In modalità `autonomous` l'agente registra anche da sé le decisioni delegate, marcate `agent`: rivedile con `dfd status <id>` (`pending_ratification`) e ratificale o revocale con un `dfd decide` umano.
 
 ## Come leggere questo repo (per ruolo)
 

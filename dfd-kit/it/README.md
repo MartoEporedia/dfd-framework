@@ -6,11 +6,11 @@ DFD usa la Definition of Done come contratto continuo tra specifica, test e vali
 
 ## Sviluppare questo toolkit con DFD
 
-Il dominio `dfd-kit` è configurato in modalità brownfield nella directory `dfd-kit/`, con skill Codex installate. Per ogni sviluppo riprendere il [setup del dominio](../.dfd/domains/dfd-kit/process.md), la [DoD](../.dfd/domains/dfd-kit/dod.md) e l’[assessment di adozione](../.dfd/domains/dfd-kit/assessment.md), seguendo [CONTRIBUTING.md](CONTRIBUTING.md). Il setup è strutturalmente pronto in solo sviluppo; la CI è rinviata alla valutazione del rilascio e il pilota reale degli harness resta da verificare.
+Il dominio `dfd-kit` è configurato in modalità brownfield nella directory `dfd-kit/`, con skill Codex installate, e dal 2026-11-12 è in preparazione al rilascio: la CI GitHub Actions è richiesta prima della pre-release e ogni versione è una release GitHub. Per ogni sviluppo riprendere il [setup del dominio](../.dfd/domains/dfd-kit/process.md), la [DoD](../.dfd/domains/dfd-kit/dod.md) e l’[assessment di adozione](../.dfd/domains/dfd-kit/assessment.md), seguendo [CONTRIBUTING.md](CONTRIBUTING.md). La Fase 0 è confermata dal manutentore; la modalità agentica è stata provata in headless con Claude Code prima della 0.5.0.
 
 ## Provare il toolkit
 
-La CLI `dfd` è un eseguibile Rust con skill e template incorporati. Per usarlo non servono Python, Node, jq o altri runtime. La versione 0.1 copre adozione, setup di dominio, rischio, specifica, review di design, sviluppo TDD, pre-release e review di release. Esecuzione del rollout e apprendimento post-release saranno fasi successive.
+La CLI `dfd` è un eseguibile Rust con skill e template incorporati. Per usarlo non servono Python, Node, jq o altri runtime. La CLI copre adozione, setup di dominio, rischio, specifica, review di design, sviluppo TDD, pre-release e review di release, più una modalità agentica opzionale (0.5.0). Esecuzione del rollout e apprendimento post-release saranno fasi successive.
 
 I binari per Linux x86_64 (musl), macOS arm64 e x86_64 e Windows x86_64 sono pubblicati nelle [release GitHub](https://github.com/MartoEporedia/dfd-framework/releases), con `SHA256SUMS` e le note del [changelog](CHANGELOG.md). Su altri sistemi compilare con `cargo build --locked --release`. Dopo aver ottenuto il binario per il proprio sistema, posizionarlo nel PATH con nome `dfd`, oppure invocarlo tramite il suo percorso.
 
@@ -84,6 +84,35 @@ dfd status 001-paypal
 `dfd-review-release` usa la checklist light/full del dominio. Un controllo strutturale positivo attende ancora la decisione umana. Le risorse ancora da attivare possono avere un piano esplicito, ma richiedono `approved-with-conditions`; `status` ne mostra le attivazioni e le condizioni. Il gate di release vive in `release.gate`, separato da design e sviluppo, con uno storico di decisioni dedicato.
 
 Dopo cambiamenti allo sviluppo, rieseguire le verifiche precedenti e `dfd pre-release <id> --refresh`, che conserva il piano e aggiorna i riferimenti. La review di release va riconfermata dopo modifiche agli artefatti verificati. La CLI prepara e controlla i documenti: configurazione dei servizi, comunicazioni e rollout si svolgono negli strumenti del team con l'autorizzazione pertinente.
+
+## Modalità agentica
+
+Per default ogni dominio è `interactive`: i dubbi passano dalla chat e solo un umano registra le decisioni dei gate. Un dominio può dichiarare `.dfd/domains/<dominio>/autonomy.json`:
+
+```json
+{
+  "schema_version": 1,
+  "mode": "supervised",
+  "agent": "claude-code headless",
+  "stages": ["setup", "design", "release"],
+  "escalate": [{"dimension": "security", "level": "high"}]
+}
+```
+
+- `supervised`: l'agente continua sul lavoro che non dipende da te e scrive dubbi e decisioni nella coda versionata `.dfd/features/<id>/inbox.json`; si ferma solo sulle voci bloccanti e le decisioni dei gate restano umane.
+- `autonomous`: l'agente può anche registrare le decisioni degli `stages` delegati con `dfd decide --actor agent --rationale ...`, marcate `actor: agent`; `escalate` riporta la decisione a un umano quando il rischio raggiunge il livello indicato.
+
+La policy vale solo dopo la conferma di un umano; lo stage `autonomy` non è mai delegabile e, fino alla conferma (o dopo ogni modifica del file), il dominio si comporta come `supervised`:
+
+```sh
+dfd decide --stage autonomy --domain checkout --decision approved --reviewer "TL" --role tech-lead --note "Policy di autonomia rivista" --human-confirmed
+dfd ask 001-paypal --text "Quale provider?" --option Stripe --option Adyen --blocking --stage design
+dfd inbox            # esce con 2 finché una voce bloccante è aperta
+dfd answer 001-paypal item-1 --choice 1 --human-confirmed
+dfd status 001-paypal   # autonomy, awaiting, pending_ratification
+```
+
+I gate non cambiano: impronte, evidenze, cronologia TDD, CI e condizioni valgono anche per le decisioni dell'agente. Un cambio della policy invalida le decisioni dell'agente (Fase 0 compresa); le decisioni dell'agente non contano mai come review indipendente. Una decisione umana successiva sullo stesso stage ratifica (`approved`) o revoca (`changes-requested`) quella dell'agente; le review di release e le note generate dichiarano in testa un rilascio approvato dall'agente. La skill [dfd-auto](skills/dfd-auto/SKILL.md) guida il ciclo; i prompt pronti sono nel [README del framework](../../it/README.md#usare-dfd-nel-lavoro-quotidiano-i-prompt). I progetti con decisioni dell'agente richiedono la 0.5.0.
 
 ## Organizzazione
 

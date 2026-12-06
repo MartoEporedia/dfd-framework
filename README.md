@@ -56,10 +56,10 @@ SLOs or thresholds.
    dfd --lang <language> --project <repo root> init --harness <adapter> --domain <domain> --mode <mode>
    If a managed file conflicts, stop and show me the conflict.
 
-5. Non-native harnesses. If you used codex as a fallback, make the twelve skills
-   (dfd-init, dfd-setup, dfd-feature, dfd-assess, dfd-specify, dfd-review-design,
-   dfd-plan, dfd-implement, dfd-verify, dfd-pre-release, dfd-review-release,
-   dfd-status) discoverable through your harness's native mechanism (rules,
+5. Non-native harnesses. If you used codex as a fallback, make the thirteen skills
+   (dfd-init, dfd-setup, dfd-feature, dfd-assess, dfd-specify, dfd-auto,
+   dfd-review-design, dfd-plan, dfd-implement, dfd-verify, dfd-pre-release,
+   dfd-review-release, dfd-status) discoverable through your harness's native mechanism (rules,
    commands, workflows or instruction files): prefer references to
    .agents/skills/<skill>/SKILL.md over copies; if the harness requires copies,
    state that .agents/skills/ is the source and that they must be regenerated
@@ -75,6 +75,38 @@ SLOs or thresholds.
 ```
 
 See [DFD Kit](dfd-kit/README.md) for adapters, language and switching harness (`dfd install --harness <adapter>`).
+
+<a id="usare-dfd-nel-lavoro-quotidiano-i-prompt"></a>
+
+## Using DFD day to day: prompts
+
+After Phase 0, start every change from your agent with one of these prompts. Replace the parts in angle brackets.
+
+**Interactive session** (you are in the chat; the agent asks you only what is yours to decide):
+
+```text
+Use DFD for this change: <what to change and why>.
+Start from `dfd status` and follow the DFD skills installed in this repository:
+dfd-feature to open the work, then the skill the CLI reports as next.
+For a small fix with a known contract use the rapid path (`dfd quick`).
+Ask me only the doubts and the decisions that are mine (epic, design approval,
+release approval, communications). Never record a decision I did not express
+and never write evidence by hand: record every check with `dfd exec`.
+```
+
+**Headless or long-running session** (`claude -p`, `codex exec`, cloud sessions). It requires a domain policy in `supervised` or `autonomous` mode, confirmed by a human (see [agentic mode](dfd-kit/README.md#agentic-mode)):
+
+```text
+You are running headless: no human is online and you must not ask questions
+in chat. Use the dfd-auto skill and the other installed DFD skills to carry
+feature <id> of domain <domain> from creation to the release review, with the
+dfd CLI on PATH. Feature: <description>. If the feature already exists, resume
+from where it stopped. Write doubts and human decisions in the queue with
+`dfd ask` and stop on blocking items. At the end write a summary with phase,
+work done, open queue items, decisions to ratify and the next command.
+```
+
+Between runs, read the queue with `dfd inbox`, answer with `dfd answer <id> <item> --choice <n> --human-confirmed` (or record the requested `dfd decide ... --human-confirmed`), then relaunch the same prompt. In `autonomous` mode the agent also records the delegated decisions itself, marked as `agent`: review them with `dfd status <id>` (`pending_ratification`) and ratify or revoke them with a human `dfd decide`.
 
 ## Reading paths by role
 
