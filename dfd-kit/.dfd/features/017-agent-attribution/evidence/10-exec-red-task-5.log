@@ -1,0 +1,41 @@
+$ cargo test --locked --offline --test workflow communications_cannot_be
+# executed_at: 2026-12-06T19:56:51.533563Z
+
+running 1 test
+test communications_cannot_be_the_queue_or_the_agent ... FAILED
+
+failures:
+
+---- communications_cannot_be_the_queue_or_the_agent stdout ----
+
+thread 'communications_cannot_be_the_queue_or_the_agent' (24833850) panicked at tests/workflow.rs:5450:11:
+assertion `left == right` failed: args: ["review-release", "001-paypal"]
+stdout: {
+  "feature": "001-paypal",
+  "release": {
+    "checklist": "review_release_light.md",
+    "decisions": [],
+    "errors": [],
+    "gate": "awaiting-human-review",
+    "next": "dfd-review-release",
+    "pending_activation": [],
+    "warnings": []
+  }
+}
+
+stderr: 
+  left: Some(0)
+ right: Some(2)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    communications_cannot_be_the_queue_or_the_agent
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 125 filtered out; finished in 1.04s
+
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.65s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

@@ -1,0 +1,17 @@
+$ cargo test --locked --offline --test workflow epic
+# executed_at: 2026-12-06T19:56:36.131743Z
+
+running 6 tests
+test epic_stage_does_not_apply_to_quick_records ... ok
+test epic_date_without_time_means_start_of_the_day_in_utc ... ok
+test legacy_features_keep_the_epic_text_check ... ok
+test human_epic_decision_is_recorded_without_touching_the_design ... ok
+test new_features_need_a_current_epic_decision ... ok
+test agent_epic_decision_is_delegated_marked_and_ratifiable ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 119 filtered out; finished in 2.04s
+
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.71s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+# exit_code: 0

@@ -5344,3 +5344,117 @@ fn legacy_features_keep_the_epic_text_check() {
     p.approve();
     assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "approved");
 }
+
+fn agent_epic(p: &Project, expected: i32) -> String {
+    let args = [
+        "decide", "001-paypal", "--stage", "epic", "--decision", "approved", "--role",
+        "product-owner", "--note", "Epic approvata dall'agente", "--rationale",
+        "Richiesta esplicita del responsabile nella sessione", "--actor", "agent",
+    ];
+    if expected == 0 {
+        p.run(&args, 0);
+        String::new()
+    } else {
+        p.run_error(&args, expected)
+    }
+}
+
+fn set_epic_approver(p: &Project, name: &str) {
+    let mut design = p.read(".dfd/features/001-paypal/design.json");
+    design["epic"]["approved_by"] = json!(name);
+    p.save(".dfd/features/001-paypal/design.json", &design);
+}
+
+#[test]
+fn agent_epic_decision_is_delegated_marked_and_ratifiable() {
+    // Feature 017, task-4 (G1, A3): the agent approves the epic only when the policy
+    // delegates the epic stage, and the decision stays marked until a human ratifies it.
+    let p = Project::new();
+    p.ready_with_epic_gate();
+    set_epic_approver(&p, "bot");
+    let error = agent_epic(&p, 1);
+    assert!(error.contains("not confirmed and autonomous"), "{error}");
+    confirm_policy(
+        &p,
+        json!({"schema_version":1,"mode":"autonomous","agent":"bot","stages":["design","release"]}),
+    );
+    let error = agent_epic(&p, 1);
+    assert!(error.contains("Stage epic is not delegated"), "{error}");
+    confirm_policy(
+        &p,
+        json!({"schema_version":1,"mode":"autonomous","agent":"bot","escalate":[{"dimension":"security","level":"low"}]}),
+    );
+    let error = agent_epic(&p, 1);
+    assert!(error.contains("Escalation security"), "{error}");
+    confirm_policy(
+        &p,
+        json!({"schema_version":1,"mode":"autonomous","agent":"bot","stages":["epic","design"]}),
+    );
+    agent_epic(&p, 0);
+    let decision = &p.read(".dfd/features/001-paypal/epic-decisions.json")["decisions"][0];
+    assert_eq!(decision["actor"], "agent");
+    assert_eq!(decision["reviewer"], "bot");
+    assert!(decision["autonomy_fingerprint"].is_string(), "{decision}");
+    let review = p.run(&["review-design", "001-paypal"], 0);
+    assert_eq!(review["errors"], json!([]), "{review}");
+    let report = || fs::read_to_string(p.path(".dfd/features/001-paypal/design-review.md")).unwrap();
+    let text = report();
+    let banner = text
+        .find("Epic approved by the agent bot (approved): pending human ratification.")
+        .unwrap_or_else(|| panic!("{text}"));
+    let section = text.find("## Epic decisions").unwrap_or_else(|| panic!("{text}"));
+    assert!(banner < section, "{text}");
+    let pending = p.run(&["status", "001-paypal"], 0)["pending_ratification"].clone();
+    assert!(
+        pending.as_array().unwrap().iter().any(|d| d["stage"] == "epic"),
+        "{pending}"
+    );
+    // A changed policy makes the agent's epic decision stale.
+    confirm_policy(
+        &p,
+        json!({"schema_version":1,"mode":"autonomous","agent":"bot","stages":["epic"]}),
+    );
+    let errors = review_errors(&p);
+    assert!(errors.contains("autonomy policy changed"), "{errors}");
+    confirm_policy(
+        &p,
+        json!({"schema_version":1,"mode":"autonomous","agent":"bot","stages":["epic","design"]}),
+    );
+    p.run(&["review-design", "001-paypal"], 0);
+    // Human ratification keeps the epic text: the reviewer may differ from approved_by.
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    assert!(!report().contains("Epic approved by the agent"), "{}", report());
+    let pending = p.run(&["status", "001-paypal"], 0)["pending_ratification"].clone();
+    assert!(
+        !pending.as_array().unwrap().iter().any(|d| d["stage"] == "epic"),
+        "{pending}"
+    );
+    // Revocation blocks the design gate.
+    epic_decision(&p, "001-paypal", "PM", "changes-requested", 0);
+    let errors = review_errors(&p);
+    assert!(errors.contains("changes-requested"), "{errors}");
+}
+
+#[test]
+fn communications_cannot_be_the_queue_or_the_agent() {
+    // Feature 017, task-5 (G2, A5): the pilot recorded a queue item and its own
+    // conversation as communications to support and stakeholders.
+    let p = Project::new();
+    p.pre_release_ready();
+    let original = p.read(".dfd/features/001-paypal/rollout.json");
+    let review = |owner: &str, reference: &str, expected: i32| {
+        let mut rollout = original.clone();
+        rollout["communications"][0]["owner"] = json!(owner);
+        rollout["communications"][0]["reference"] = json!(reference);
+        p.save(".dfd/features/001-paypal/rollout.json", &rollout);
+        p.run(&["review-release", "001-paypal"], expected).to_string()
+    };
+    let output = review("PM", ".dfd/features/001-paypal/inbox.json (item-2)", 2);
+    assert!(output.contains("The DFD queue is not a channel"), "{output}");
+    // Without an agent policy an owner name is just a name.
+    review("bot", "ticket-communication-123", 0);
+    confirm_autonomy(&p, "bot");
+    let output = review(" Bot ", "ticket-communication-123", 2);
+    assert!(output.contains("The agent does not communicate"), "{output}");
+    review("PM", "ticket-communication-123", 0);
+}

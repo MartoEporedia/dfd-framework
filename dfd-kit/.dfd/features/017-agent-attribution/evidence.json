@@ -129,6 +129,76 @@
         "SLO-01": "3f1829d8c57a91bd1589cb30eb9849f57345394c9982bbb967214e711608794b"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "task-4",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow agent_epic_decision",
+      "executed_at": "2026-12-06T19:55:57.103110Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/08-exec-red-task-4.log",
+        "sha256": "0692614b1b10ee96103507d2a0b0179b894749b2c63639a062968131e5034bfa"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "a45806791b5669b4f529d3b6a28efde249eb0090647c9639042305599a53434c",
+        "OBS-02": "51314bb34f2a0277f45b74d8ffb152e9efe6b82867b03002233c904e079d0c01",
+        "SEC-03": "6597971a51e562cc6ca9675c3d2225df819a5ba58ebdade4779d74dfc2d2590e"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-4",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow epic",
+      "executed_at": "2026-12-06T19:56:36.131743Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/09-exec-green-task-4.log",
+        "sha256": "45f5de1bb1a5531102fceebf4ffe41ec13221cb73540b8bdf81aff9e632f0aa1"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "a45806791b5669b4f529d3b6a28efde249eb0090647c9639042305599a53434c",
+        "OBS-02": "51314bb34f2a0277f45b74d8ffb152e9efe6b82867b03002233c904e079d0c01",
+        "SEC-03": "6597971a51e562cc6ca9675c3d2225df819a5ba58ebdade4779d74dfc2d2590e"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-5",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow communications_cannot_be",
+      "executed_at": "2026-12-06T19:56:51.533563Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/10-exec-red-task-5.log",
+        "sha256": "efb0dddbb86fee1166edfb45bb40a35aeba991a814449b2ebd7ef7faaec1ed7d"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "a45806791b5669b4f529d3b6a28efde249eb0090647c9639042305599a53434c",
+        "SEC-03": "6597971a51e562cc6ca9675c3d2225df819a5ba58ebdade4779d74dfc2d2590e"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-5",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow communications_cannot_be",
+      "executed_at": "2026-12-06T19:57:04.748944Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/11-exec-green-task-5.log",
+        "sha256": "c998ccc6eedcda10f2e6288a09c148d90e7e1f0baa7575e3cdf27cbbba1699a0"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "a45806791b5669b4f529d3b6a28efde249eb0090647c9639042305599a53434c",
+        "SEC-03": "6597971a51e562cc6ca9675c3d2225df819a5ba58ebdade4779d74dfc2d2590e"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""
