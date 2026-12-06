@@ -5160,3 +5160,187 @@ fn ratifying_the_agent_design_keeps_the_release_preparation() {
     let release = p.run(&["review-release", "001-paypal"], 2)["release"].clone();
     assert_eq!(release["gate"], "blocked", "{release}");
 }
+
+#[test]
+fn product_owner_role_is_recorded_in_decisions() {
+    // Feature 017, A4: the epic approver is usually a product owner.
+    let p = Project::new();
+    p.ready();
+    p.run(
+        &[
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "PO",
+            "--role",
+            "product-owner",
+            "--note",
+            "Review del product owner",
+            "--human-confirmed",
+        ],
+        0,
+    );
+    let state = p.read(".dfd/features/001-paypal/state.json");
+    assert_eq!(state["decisions"][0]["role"], "product-owner");
+}
+
+fn epic_decision(p: &Project, id: &str, reviewer: &str, verdict: &str, expected: i32) -> Value {
+    p.run(
+        &[
+            "decide",
+            id,
+            "--stage",
+            "epic",
+            "--decision",
+            verdict,
+            "--reviewer",
+            reviewer,
+            "--role",
+            "product-owner",
+            "--note",
+            "Epic rivista",
+            "--human-confirmed",
+        ],
+        expected,
+    )
+}
+
+#[test]
+fn human_epic_decision_is_recorded_without_touching_the_design() {
+    // Feature 017, task-2 (G1): the epic approval is a recorded decision.
+    let p = Project::new();
+    p.ready();
+    let design = fs::read(p.path(".dfd/features/001-paypal/design.json")).unwrap();
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    let history = p.read(".dfd/features/001-paypal/epic-decisions.json");
+    let decision = &history["decisions"][0];
+    assert_eq!(decision["reviewer"], "PM");
+    assert_eq!(decision["role"], "product-owner");
+    assert!(decision.get("actor").is_none_or(Value::is_null), "{decision}");
+    assert_eq!(decision["fingerprint"].as_str().unwrap().len(), 64);
+    assert_eq!(
+        fs::read(p.path(".dfd/features/001-paypal/design.json")).unwrap(),
+        design
+    );
+    let args = |reviewer: &'static str, extra: &'static [&'static str]| {
+        let mut args = vec![
+            "decide", "001-paypal", "--stage", "epic", "--decision", "approved", "--reviewer",
+            reviewer, "--role", "product-owner", "--note", "Epic rivista", "--human-confirmed",
+        ];
+        args.extend_from_slice(extra);
+        args
+    };
+    let error = p.run_error(&args("Altro", &[]), 1);
+    assert!(error.contains("approved_by"), "{error}");
+    let error = p.run_error(
+        &[
+            "decide", "--stage", "epic", "--domain", "checkout", "--decision", "approved",
+            "--reviewer", "PM", "--role", "product-owner", "--note", "Epic", "--human-confirmed",
+        ],
+        1,
+    );
+    assert!(error.contains("--stage epic"), "{error}");
+    let error = p.run_error(&args("PM", &["--file", "src/lib.rs"]), 1);
+    assert!(error.contains("--file"), "{error}");
+    p.run(
+        &[
+            "ask", "001-paypal", "--text", "Quale ticket?", "--blocking", "--stage", "design",
+        ],
+        0,
+    );
+    let error = p.run_error(&args("PM", &[]), 1);
+    assert!(error.contains("dfd answer"), "{error}");
+    epic_decision(&p, "001-paypal", "PM", "changes-requested", 0);
+    p.write(".dfd/features/001-paypal/epic-decisions.json", "{");
+    let error = p.run_error(&args("PM", &[]), 1);
+    assert!(error.contains("epic-decisions.json"), "{error}");
+}
+
+#[test]
+fn epic_stage_does_not_apply_to_quick_records() {
+    let p = Project::new();
+    p.quick_ready("behavior-fix");
+    let error = p.run_error(
+        &[
+            "decide", "fix-message", "--stage", "epic", "--decision", "approved", "--reviewer",
+            "PM", "--role", "product-owner", "--note", "Epic", "--human-confirmed",
+        ],
+        1,
+    );
+    assert!(error.contains("epic"), "{error}");
+}
+
+impl Project {
+    /// Feature created by this version (no --legacy-review): the epic needs a recorded
+    /// decision (feature 017, A2).
+    fn ready_with_epic_gate(&self) {
+        self.ready();
+        fs::remove_dir_all(self.path(".dfd/features/001-paypal")).unwrap();
+        self.run(
+            &[
+                "feature", "001-paypal", "--domain", "checkout", "--title", "PayPal", "--scope",
+                "Nuovo pagamento",
+            ],
+            0,
+        );
+        self.risk("001-paypal");
+        self.run(&["specify", "001-paypal"], 0);
+        self.write(".dfd/features/001-paypal/spec.md", "# PayPal\nObiettivo: pagare con PayPal.\nOBS-01: contatore errori verificato con test di integrazione.\n");
+        self.save(".dfd/features/001-paypal/design.json", &json!({
+            "schema_version":1,"owner":"checkout-team","objective":"Pagare con PayPal",
+            "business_metrics":["Tasso di completamento checkout"],
+            "epic":{"reference":"ticket-123","approved_by":"PM","approved_at":Utc::now().to_rfc3339()},
+            "criteria":[{"id":"OBS-01","applicability":"applicable","implementation":"Contatore errori","verification":"Test di integrazione"}],
+            "test_plan":"Test del nuovo flusso", "guardrails":"Usare il provider esistente","open_questions":[]
+        }));
+    }
+}
+
+fn review_errors(p: &Project) -> String {
+    p.run(&["review-design", "001-paypal"], 2)["errors"].to_string()
+}
+
+#[test]
+fn new_features_need_a_current_epic_decision() {
+    // Feature 017, task-3 (G1): approved_by alone no longer passes the design gate.
+    let p = Project::new();
+    p.ready_with_epic_gate();
+    assert_eq!(p.read(".dfd/features/001-paypal/state.json")["epic_decision"], true);
+    let errors = review_errors(&p);
+    assert!(errors.contains("dfd decide 001-paypal --stage epic"), "{errors}");
+    let error = p.run_error(
+        &[
+            "decide", "001-paypal", "--decision", "approved", "--reviewer", "TL", "--role",
+            "tech-lead", "--note", "Review", "--human-confirmed",
+        ],
+        1,
+    );
+    assert!(error.contains("--stage epic"), "{error}");
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    let review = p.run(&["review-design", "001-paypal"], 0);
+    assert_eq!(review["errors"], json!([]), "{review}");
+    epic_decision(&p, "001-paypal", "PM", "changes-requested", 0);
+    let errors = review_errors(&p);
+    assert!(errors.contains("changes-requested"), "{errors}");
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    let mut design = p.read(".dfd/features/001-paypal/design.json");
+    design["epic"]["reference"] = json!("ticket-456");
+    p.save(".dfd/features/001-paypal/design.json", &design);
+    let errors = review_errors(&p);
+    assert!(errors.contains("changed after"), "{errors}");
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    p.approve();
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "approved");
+}
+
+#[test]
+fn legacy_features_keep_the_epic_text_check() {
+    let p = Project::new();
+    p.ready();
+    let state = p.read(".dfd/features/001-paypal/state.json");
+    assert!(state.get("epic_decision").is_none(), "{state}");
+    p.approve();
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "approved");
+}

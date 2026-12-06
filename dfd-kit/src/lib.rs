@@ -2,6 +2,7 @@ mod autonomy;
 pub mod cli;
 mod collaboration;
 mod development;
+mod epic;
 pub mod i18n;
 mod inbox;
 pub mod model;
@@ -867,6 +868,7 @@ fn new_feature(
         assessment_hash: None,
         decisions: vec![],
         selective_review,
+        epic_decision: selective_review,
     };
     let dimensions = DIMENSIONS
         .iter()
@@ -1259,6 +1261,9 @@ fn validate_design(store: &Store, state: &State) -> Result<Vec<String>> {
         errors.push(crate::i18n::text(
             "Riferimento e approvazione dell'epic mancanti.",
         ));
+    }
+    if state.epic_decision {
+        errors.extend(epic::gate_errors(store, &state.id, &design)?);
     }
     match epic_date(&design.epic.approved_at) {
         Some(date) if date <= Utc::now() => {}
@@ -2436,6 +2441,13 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
                 (ReviewStage::Autonomy, _, _) => Err(Error::message(
                     "La policy di autonomia si conferma con --stage autonomy --domain <dominio>, senza ID.",
                 )),
+                (ReviewStage::Epic, Some(id), None) if !quick::exists(&store, &id)? => {
+                    epic::decide(&store, &id, input)
+                }
+                (ReviewStage::Epic, _, _) => Err(Error::message(crate::localized_format!(
+                    "L'epic si approva con --stage epic e l'ID di una feature, senza --domain; i record rapidi non hanno epic.",
+                    "The epic is approved with --stage epic and a feature ID, without --domain; quick records have no epic."
+                ))),
                 (_, Some(id), None) => (match stage {
                     ReviewStage::Design => {
                         if quick::exists(&store, &id)? {

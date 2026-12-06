@@ -60,6 +60,8 @@ pub enum Role {
     TechLead,
     Architect,
     Reviewer,
+    /// Usually the epic approver (feature 017, A4); not bound to a stage.
+    ProductOwner,
 }
 /// Who recorded a decision: the human (historical default) or an agent acting under a
 /// confirmed autonomy policy (feature 016).
@@ -283,6 +285,9 @@ pub struct State {
     pub decisions: Vec<Decision>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub selective_review: bool,
+    /// Created by 0.6.0+: the epic needs a recorded decision (feature 017, A2).
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub epic_decision: bool,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -463,6 +468,8 @@ pub enum ExecKind {
 #[serde(rename_all = "kebab-case")]
 pub enum ReviewStage {
     Design,
+    /// Epic approval of a feature (feature 017).
+    Epic,
     Release,
     Setup,
     /// Human confirmation of the domain autonomy policy; never delegable.

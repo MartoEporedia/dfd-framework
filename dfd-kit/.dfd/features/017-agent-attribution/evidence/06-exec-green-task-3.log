@@ -1,0 +1,40 @@
+$ cargo test --locked --offline --test workflow _epic_
+# executed_at: 2026-12-06T19:54:24.240385Z
+
+running 3 tests
+test legacy_features_keep_the_epic_text_check ... ok
+test human_epic_decision_is_recorded_without_touching_the_design ... ok
+test new_features_need_a_current_epic_decision ... FAILED
+
+failures:
+
+---- new_features_need_a_current_epic_decision stdout ----
+
+thread 'new_features_need_a_current_epic_decision' (24823312) panicked at tests/workflow.rs:5190:7:
+assertion `left == right` failed: args: ["decide", "001-paypal", "--stage", "epic", "--decision", "changes-requested", "--reviewer", "PM", "--role", "product-owner", "--note", "Epic rivista", "--human-confirmed"]
+stdout: {
+  "decisions": [],
+  "errors": [
+    "Latest epic decision: changes-requested. Update the epic and record a new decision: dfd decide 001-paypal --stage epic --decision approved --reviewer \"PM\" --role product-owner --note ... --human-confirmed."
+  ],
+  "feature": "001-paypal",
+  "gate": "blocked",
+  "route": "light"
+}
+
+stderr: 
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    new_features_need_a_current_epic_decision
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 121 filtered out; finished in 1.53s
+
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101
