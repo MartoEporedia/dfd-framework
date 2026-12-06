@@ -77,6 +77,17 @@
         "path": ".dfd/changes/2026-12-06-readme-0-5/suite.log",
         "sha256": "731764410eb83ab8b0a3182f583e878afdfdf1c4698de5fc1975a6592452dc4c"
       }
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "gh run view 47689938382 --log 2>/dev/null && [ \"$(gh run view 47689938382 --json conclusion --jq .conclusion 2>/dev/null)\" = success ]",
+      "executed_at": "2026-12-06T19:23:37Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/changes/2026-12-06-readme-0-5/ci.log",
+        "sha256": "0ea905fcfd3f1d02a9a35b46025ccb3441bf6d3d80395c1bca3c863a43a765e6"
+      }
     }
   ],
   "verification_notes": "Editoriale, senza red artificiale: coppie EN/IT riviste semanticamente e manifest aggiornato (check_translations 0 errori); link relativi e ancore dei quattro README verificati con uno script locale; esempi di comandi confrontati con dfd --help della 0.5.0 (ask, inbox, answer, decide --stage autonomy). Suite completa e CI della PR.",
