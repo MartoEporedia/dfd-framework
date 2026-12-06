@@ -26,17 +26,19 @@
 
 <a id="scegliere-la-lingua"></a>
 
+<a id="modalità-agentica"></a>
+
 # DFD Kit
 
 DFD treats the Definition of Done as the continuous contract between specification, tests and production validation. DFD Kit brings that workflow to Claude Code, OpenCode, GitHub Copilot and Codex through shared skills and repository artifacts.
 
 ## Develop this toolkit with DFD
 
-The dfd-kit domain is adopted in brownfield/development-only mode. Resume [domain process](.dfd/domains/dfd-kit/process.md), [DoD](.dfd/domains/dfd-kit/dod.md) and [assessment](.dfd/domains/dfd-kit/assessment.md) following [CONTRIBUTING](CONTRIBUTING.md). Setup is structurally ready; CI is deferred until release evaluation and real harness pilots remain unverified.
+The dfd-kit domain is adopted in brownfield mode and, since 2026-11-12, in release preparation: GitHub Actions CI is required before pre-release and every version is a GitHub release. Resume [domain process](.dfd/domains/dfd-kit/process.md), [DoD](.dfd/domains/dfd-kit/dod.md) and [assessment](.dfd/domains/dfd-kit/assessment.md) following [CONTRIBUTING](CONTRIBUTING.md). Phase 0 is confirmed by the maintainer; the agentic mode was piloted headless with Claude Code before 0.5.0.
 
 ## Try the toolkit
 
-The Rust executable embeds skills/templates; users need no Python, Node, jq or other runtime. Version 0.1 covers adoption, domain setup, risk, specification, design review, TDD development, pre-release and release review. Rollout execution/post-release learning are later phases.
+The Rust executable embeds skills/templates; users need no Python, Node, jq or other runtime. The CLI covers adoption, domain setup, risk, specification, design review, TDD development, pre-release and release review, plus an optional agentic mode (0.5.0). Rollout execution/post-release learning are later phases.
 
 Binaries for Linux x86_64 (musl), macOS arm64 and x86_64 and Windows x86_64 are published as [GitHub releases](https://github.com/MartoEporedia/dfd-framework/releases), with SHA256SUMS and the [changelog](CHANGELOG.md) notes. On other systems build with cargo build --locked --release. Put the correct binary in PATH as dfd or invoke its path; macOS/Linux may need chmod +x, Windows uses dfd.exe.
 
@@ -95,6 +97,35 @@ dfd status 001-paypal
 ```
 
 Use domain light/full review checklist. Planned resources require explicit activation plans and approved-with-conditions. release.gate/history are separate from design/development. After changes reverify and pre-release --refresh, preserving plans; reconfirm invalidated reviews. The CLI prepares/checks artifacts; external resource configuration, communications and rollout require appropriate authorization.
+
+## Agentic mode
+
+By default every domain is `interactive`: doubts go to the chat and only a human records gate decisions. A domain can declare `.dfd/domains/<domain>/autonomy.json`:
+
+```json
+{
+  "schema_version": 1,
+  "mode": "supervised",
+  "agent": "claude-code headless",
+  "stages": ["setup", "design", "release"],
+  "escalate": [{"dimension": "security", "level": "high"}]
+}
+```
+
+- `supervised`: the agent keeps working on what does not depend on you and writes doubts and decisions in the versioned queue `.dfd/features/<id>/inbox.json`; it stops only on blocking items, and gate decisions stay human.
+- `autonomous`: the agent may also record the decisions of the delegated `stages` with `dfd decide --actor agent --rationale ...`, marked `actor: agent`; `escalate` sends decisions back to a human when the risk reaches the given level.
+
+The policy applies only after a human confirms it; the `autonomy` stage is never delegable, and until the confirmation (or after any change to the file) the domain behaves as `supervised`:
+
+```sh
+dfd decide --stage autonomy --domain checkout --decision approved --reviewer "TL" --role tech-lead --note "Autonomy policy reviewed" --human-confirmed
+dfd ask 001-paypal --text "Which provider?" --option Stripe --option Adyen --blocking --stage design
+dfd inbox            # exits 2 while a blocking item is open
+dfd answer 001-paypal item-1 --choice 1 --human-confirmed
+dfd status 001-paypal   # autonomy, awaiting, pending_ratification
+```
+
+The gates do not change: fingerprints, evidence, TDD chronology, CI and conditions apply to agent decisions too. A change of the policy invalidates the agent's decisions (Phase 0 included); agent decisions never count as independent review. A later human decision on the same stage ratifies (`approved`) or revokes (`changes-requested`) the agent's one; release reviews and generated notes declare an agent-approved release at the top. The [dfd-auto](skills/dfd-auto/SKILL.md) skill drives the cycle; ready-to-use prompts are in the [framework README](../README.md#using-dfd-day-to-day-prompts). Projects with agent decisions require 0.5.0.
 
 ## Organization and maturity
 

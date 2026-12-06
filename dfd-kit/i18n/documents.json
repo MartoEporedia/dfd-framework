@@ -3,8 +3,8 @@
   "documents": {
     "README.md": {
       "italian": "it/README.md",
-      "en_sha256": "3fa63bcb44890a9540e8fb6403b47e89f9638a125fd1834cf5c235ef74b07dd0",
-      "it_sha256": "f328fa902dde02386952346f747112bdb06ee7f8350966103a73e3796fe5c33c"
+      "en_sha256": "a1d480f45ac7c3e7894eb83d1b489ec6620afcf7c1212f3fc02b94d6b932490c",
+      "it_sha256": "6b5a50842ef04479b7f075e56ee9000a56581a36ac41695ded6419f22b36f144"
     },
     "adozione.md": {
       "italian": "it/adozione.md",
@@ -108,8 +108,8 @@
     },
     "dfd-kit/README.md": {
       "italian": "dfd-kit/it/README.md",
-      "en_sha256": "d994e78e0d197ca153eae3e45cbd68426da3f61fc005e124f388b4b0d69cb3b8",
-      "it_sha256": "723d80ce2bc49ce387d5ddeadaeb14e21799e53264ed22359a23a12e09386008"
+      "en_sha256": "70921740f8ba77adcb6947cc3842cb78640e47580118af08a95bf779b81086a7",
+      "it_sha256": "b69f15b56176b8c52565283db3318cdc8d87b414b4d74189ba989f263b390e75"
     },
     "dfd-kit/adozione.md": {
       "italian": "dfd-kit/it/adozione.md",

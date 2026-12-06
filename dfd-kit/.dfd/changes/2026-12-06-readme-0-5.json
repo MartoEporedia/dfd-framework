@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-06-readme-0-5",
+  "domain": "dfd-kit",
+  "title": "README di dfd-kit allineato alla 0.5.0: modalità agentica, stato del dominio, prompt",
+  "owner": "manutentore del repository",
+  "kind": "editorial",
+  "problem": "Dopo la 0.5.0 i README non sono allineati: il README di dfd-kit (EN/IT) descrive il dominio come solo sviluppo con CI rinviata e pilota non verificato, cita la 'versione 0.1' e non spiega la modalità agentica; il manutentore ha chiesto (2026-12-06) di aggiornare i README e di inserire il prompt da usare per lavorare con il framework.",
+  "scope": "Solo documentazione: dfd-kit/README.md e dfd-kit/it/README.md (stato del dominio, ambito della CLI, nuova sezione Modalità agentica con autonomy.json, coda, conferma umana, ratifica). Fuori da dfd-kit, nella documentazione del framework, README.md e it/README.md (tredici skill nel prompt di installazione e prompt d'uso interattivo e headless). Nessuna modifica a CLI, skill, template o schemi.",
+  "known_contract": "Comportamento della 0.5.0 descritto in CHANGELOG, contratto del toolkit (templates/contratto_toolkit.md) e skill dfd-auto; il prompt headless è quello usato nei piloti del task-14 della 016, reso generico.",
+  "scope_bounded": true,
+  "changes_contract": false,
+  "critical": false,
+  "open_questions": [],
+  "risk": {
+    "schema_version": 1,
+    "dimensions": {
+      "architecture": {
+        "level": "low",
+        "rationale": "Solo testo dei README; nessun codice o artefatto incorporato cambia."
+      },
+      "business": {
+        "level": "low",
+        "rationale": "Allinea la documentazione alla release pubblicata; riduce usi errati della modalità agentica."
+      },
+      "cost": {
+        "level": "low",
+        "rationale": "Nessun costo di esecuzione."
+      },
+      "reliability": {
+        "level": "low",
+        "rationale": "Nessun comportamento cambia; link e ancore verificati, traduzioni allineate."
+      },
+      "security": {
+        "level": "low",
+        "rationale": "La documentazione ribadisce che la policy richiede conferma umana e che l'agente non registra decisioni umane."
+      }
+    }
+  },
+  "criteria": [
+    "UX-01",
+    "SLO-02"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "70921740f8ba77adcb6947cc3842cb78640e47580118af08a95bf779b81086a7"
+    },
+    {
+      "path": "it/README.md",
+      "sha256": "b69f15b56176b8c52565283db3318cdc8d87b414b4d74189ba989f263b390e75"
+    },
+    {
+      "path": "i18n/documents.json",
+      "sha256": "4782a73717248d538cacfe2a4a16f4dd7cd88e15b0704a3e0a1d0ec1af62c029"
+    }
+  ],
+  "checks": [
+    {
+      "task": null,
+      "kind": "green",
+      "command": "python3 scripts/check_translations.py",
+      "executed_at": "2026-12-06T19:10:37Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/changes/2026-12-06-readme-0-5/green.log",
+        "sha256": "b2ae65fe9509ec357d22ebb058f0920ffa9e65013494ca0f9c6f5bde48028248"
+      }
+    },
+    {
+      "task": null,
+      "kind": "suite",
+      "command": "cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py",
+      "executed_at": "2026-12-06T19:10:37Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/changes/2026-12-06-readme-0-5/suite.log",
+        "sha256": "731764410eb83ab8b0a3182f583e878afdfdf1c4698de5fc1975a6592452dc4c"
+      }
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "gh run view 47689938382 --log 2>/dev/null && [ \"$(gh run view 47689938382 --json conclusion --jq .conclusion 2>/dev/null)\" = success ]",
+      "executed_at": "2026-12-06T19:23:37Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/changes/2026-12-06-readme-0-5/ci.log",
+        "sha256": "0ea905fcfd3f1d02a9a35b46025ccb3441bf6d3d80395c1bca3c863a43a765e6"
+      }
+    }
+  ],
+  "verification_notes": "Editoriale, senza red artificiale: coppie EN/IT riviste semanticamente e manifest aggiornato (check_translations 0 errori); link relativi e ancore dei quattro README verificati con uno script locale; esempi di comandi confrontati con dfd --help della 0.5.0 (ask, inbox, answer, decide --stage autonomy). Suite completa e CI della PR.",
+  "collaboration": null,
+  "decisions": []
+}
