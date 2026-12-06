@@ -199,6 +199,60 @@
         "SEC-03": "6597971a51e562cc6ca9675c3d2225df819a5ba58ebdade4779d74dfc2d2590e"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "task-6",
+      "kind": "red",
+      "command": "cargo test --locked --offline --test workflow skills_describe_epic",
+      "executed_at": "2026-12-06T20:11:44.535399Z",
+      "exit_code": 101,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/12-exec-red-task-6.log",
+        "sha256": "ae2ec5f9081dc69242ff8c1d7c9f83f15371b85b22af51e50ad2b98956a26973"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-01": "3f1829d8c57a91bd1589cb30eb9849f57345394c9982bbb967214e711608794b",
+        "UX-01": "7d7ccafd0a395fe3fb222b3daf3cded0a088ae982babf83e32175680ee030159",
+        "UX-02": "e51facf0d83743652e92f429a895693d55dfe7b9e98943c5a2307d563ca2b081"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-6",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow skills_describe_epic",
+      "executed_at": "2026-12-06T20:12:05.174968Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/13-exec-green-task-6.log",
+        "sha256": "a2f0c198e6f4ab85bae08186b7d33f4ef2ff47af555c960008e2d06b4f925374"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-01": "3f1829d8c57a91bd1589cb30eb9849f57345394c9982bbb967214e711608794b",
+        "UX-01": "7d7ccafd0a395fe3fb222b3daf3cded0a088ae982babf83e32175680ee030159",
+        "UX-02": "e51facf0d83743652e92f429a895693d55dfe7b9e98943c5a2307d563ca2b081"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-6",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow skills_describe_epic",
+      "executed_at": "2026-12-06T20:13:49.388027Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/14-exec-green-task-6.log",
+        "sha256": "8d60b3e96a3e10a126ccf0779a3097400b37a2e5f0c74a85d44cddc0aa5077fb"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-01": "3f1829d8c57a91bd1589cb30eb9849f57345394c9982bbb967214e711608794b",
+        "UX-01": "7d7ccafd0a395fe3fb222b3daf3cded0a088ae982babf83e32175680ee030159",
+        "UX-02": "e51facf0d83743652e92f429a895693d55dfe7b9e98943c5a2307d563ca2b081"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": ""

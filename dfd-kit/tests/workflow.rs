@@ -5458,3 +5458,23 @@ fn communications_cannot_be_the_queue_or_the_agent() {
     assert!(output.contains("The agent does not communicate"), "{output}");
     review("PM", "ticket-communication-123", 0);
 }
+
+#[test]
+fn skills_describe_epic_decisions_and_real_communications() {
+    // Feature 017, task-6 (G1-G3): the installed skills carry the new rules in both languages.
+    for (lang, epic, queue, communication) in [
+        ("en", "--stage epic", "do not open queue items only to answer them yourself", "never cite the queue or yourself"),
+        ("it", "--stage epic", "non aprire voci in coda solo per risponderti da solo", "mai citare la coda o te stesso"),
+    ] {
+        let p = Project::new();
+        p.run(&["--lang", lang, "init", "--harness", "codex", "--domain", "checkout"], 0);
+        let skill = |name: &str| fs::read_to_string(p.path(&format!(".agents/skills/{name}/SKILL.md"))).unwrap();
+        for name in ["dfd-specify", "dfd-review-design", "dfd-auto"] {
+            assert!(skill(name).contains(epic), "{lang} {name}");
+        }
+        assert!(skill("dfd-auto").contains(queue), "{lang}");
+        for name in ["dfd-auto", "dfd-pre-release"] {
+            assert!(skill(name).contains(communication), "{lang} {name}");
+        }
+    }
+}
