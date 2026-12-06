@@ -15,7 +15,8 @@ All notable changes to DFD Kit. The format follows [Keep a Changelog](https://ke
 
 ### Changed
 
-- Upgrade note: decisions recorded with `actor` are rejected by earlier CLIs (`deny_unknown_fields`); projects with agent decisions require 0.5.0. A policy change invalidates agent decisions through `autonomy_fingerprint`; human decisions remain valid and the domain falls back to `supervised`. Domains without `autonomy.json` keep the interactive behavior.
+- Upgrade note: decisions recorded with `actor` are rejected by earlier CLIs (`deny_unknown_fields`); projects with agent decisions require 0.5.0. A policy change invalidates agent decisions, Phase 0 confirmations included, through `autonomy_fingerprint`; human decisions remain valid and the domain falls back to `supervised`. Domains without `autonomy.json` keep the interactive behavior.
+- A JSON file of the project with a syntax error is now named in the error (`Invalid JSON in <path>`), like files with a wrong structure; the file is never rewritten.
 
 ## [0.4.0] - 2026-12-05
 

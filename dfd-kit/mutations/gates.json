@@ -1041,5 +1041,25 @@
       "independent_review_rejects_an_agent_release_decision"
     ],
     "purpose": "Una decisione dell'agente non deve soddisfare la review indipendente."
+  },
+  {
+    "id": "setup-agent-autonomy-stale",
+    "file": "src/lib.rs",
+    "before": "    if latest.actor == Some(Actor::Agent)\n        && latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "after": "    if false\n        && latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "tests": [
+      "agent_phase_zero_confirmation_goes_stale_with_the_policy"
+    ],
+    "purpose": "Una Fase 0 confermata dall'agente non deve restare valida dopo un cambio della policy di autonomia."
+  },
+  {
+    "id": "setup-agent-autonomy-human-kept",
+    "file": "src/lib.rs",
+    "before": "    if latest.actor == Some(Actor::Agent)\n        && latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "after": "    if latest.actor != Some(Actor::Agent) || latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "tests": [
+      "agent_phase_zero_confirmation_goes_stale_with_the_policy"
+    ],
+    "purpose": "Una conferma umana della Fase 0 resta valida per il solo cambio di policy."
   }
 ]

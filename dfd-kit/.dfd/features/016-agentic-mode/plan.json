@@ -158,6 +158,17 @@
       ],
       "implementation": "Registrare con dfd exec red e green per ogni task del piano, la suite finale con kind suite (cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings, cargo test --locked, cargo build --locked --release, dfd doctor, test Python, check_translations) e la CI reale della PR con kind ci, attendendo il run corrente con gh run watch e registrando il log con gh run view --log. Eseguire il pilota headless con Claude Code -p su un progetto di prova: in supervised da feature a review-release fermandosi solo sulle voci bloccanti della coda; in autonomous fino a release approvata, con ogni decisione marcata agent in state.json, status, report e release notes. Conservare i log come evidenze e preparare pre-release e review-release per la 0.5.0.",
       "verification": "dfd verify arriva a ready-for-pre-release con evidenze reali e cronologia TDD valida; il log CI e successivo al green e riferito alla revisione corrente; i due piloti headless producono i risultati attesi e i loro log sono dichiarati nelle evidenze; nessuna evidenza scritta a mano; pre-release e review-release pronte per la decisione umana."
+    },
+    {
+      "id": "task-15",
+      "owner": "manutentore del repository",
+      "description": "Fase 0 confermata dall'agente invalidata dal cambio di policy; percorso negli errori di inbox.json",
+      "criteria": [
+        "SEC-03",
+        "OBS-01"
+      ],
+      "implementation": "In src/lib.rs setup_confirmation tratta come stale-review una conferma della Fase 0 con actor agent il cui autonomy_fingerprint non coincide con l'impronta corrente della policy, come già avviene per design e release (difetto trovato nella verifica del 2026-12-06). In src/inbox.rs un inbox.json malformato produce un errore che nomina il percorso, senza riscrivere la coda.",
+      "verification": "Red/green: conferma della Fase 0 dell'agente in autonomous, policy portata a supervised, setup stale-review; una conferma umana resta ready per il solo cambio di policy; ask su inbox.json malformato fallisce nominando il percorso e lascia il file invariato; mutante sul nuovo confronto."
     }
   ],
   "open_questions": []

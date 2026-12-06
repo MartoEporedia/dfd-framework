@@ -164,6 +164,17 @@ Implementazione: registrare con `dfd exec` red e green per ogni task, la suite f
 
 Verifica: `dfd verify` arriva a `ready-for-pre-release` con evidenze reali e cronologia TDD valida; log CI successivo al green e riferito alla revisione corrente; i due piloti producono i risultati attesi con log dichiarati; nessuna evidenza scritta a mano; pre-release e review-release pronte per la decisione umana.
 
+### task-15 – Fase 0 dell'agente invalidata dal cambio di policy; percorso negli errori della coda
+
+Owner: manutentore del repository
+Criteri: SEC-03, OBS-01
+
+File: `src/lib.rs`, `src/inbox.rs`, `tests/workflow.rs`, `mutations/gates.json`.
+
+Implementazione: `setup_confirmation` tratta come `stale-review` una conferma della Fase 0 con `actor: agent` il cui `autonomy_fingerprint` non coincide con l'impronta corrente della policy, come per design e release (difetto trovato nella verifica del 2026-12-06). Un `inbox.json` malformato produce un errore che nomina il percorso, senza riscrivere la coda.
+
+Verifica: red/green su conferma dell'agente invalidata dal passaggio a `supervised`, conferma umana che resta `ready`, errore con percorso su `inbox.json` malformato e file invariato; mutante sul nuovo confronto.
+
 ## Ciclo di sviluppo
 
 Per ogni task: test rosso sul comportamento atteso, implementazione minima, test verde, refactor e riesecuzione dei test. Conservare le evidenze e verificare la suite finale secondo `lifecycle.json`: locale (suite) e CI quando richiesta.

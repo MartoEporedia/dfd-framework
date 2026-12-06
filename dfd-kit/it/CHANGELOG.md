@@ -15,7 +15,8 @@ Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](htt
 
 ### Modificato
 
-- Nota di aggiornamento: le decisioni con `actor` sono rifiutate dalle CLI precedenti (`deny_unknown_fields`); i progetti con decisioni dell'agente richiedono la 0.5.0. Un cambio della policy invalida le decisioni dell'agente tramite `autonomy_fingerprint`; le decisioni umane restano valide e il dominio torna `supervised`. I domini senza `autonomy.json` mantengono il comportamento interattivo.
+- Nota di aggiornamento: le decisioni con `actor` sono rifiutate dalle CLI precedenti (`deny_unknown_fields`); i progetti con decisioni dell'agente richiedono la 0.5.0. Un cambio della policy invalida le decisioni dell'agente, comprese le conferme della Fase 0, tramite `autonomy_fingerprint`; le decisioni umane restano valide e il dominio torna `supervised`. I domini senza `autonomy.json` mantengono il comportamento interattivo.
+- Un file JSON del progetto con un errore di sintassi ora è nominato nell'errore (`JSON non valido in <percorso>`), come i file con struttura errata; il file non viene mai riscritto.
 
 ## [0.4.0] - 2026-12-05
 

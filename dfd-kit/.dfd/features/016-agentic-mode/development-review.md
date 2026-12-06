@@ -1,7 +1,8 @@
 # DFD development verification
 
-Gate: "ready-for-pre-release"
+Gate: "blocked-evidence"
 
+- Task task-15: follow the order red → green → final suite (CI when required).
 
 ## Warnings
 

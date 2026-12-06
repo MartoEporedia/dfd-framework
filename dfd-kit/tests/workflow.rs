@@ -4990,3 +4990,55 @@ fn independent_review_rejects_an_agent_release_decision() {
     );
     assert!(stderr.contains("independent review"), "{stderr}");
 }
+
+#[test]
+fn agent_phase_zero_confirmation_goes_stale_with_the_policy() {
+    // Feature 016, task-15: a Phase 0 confirmed by the agent stayed ready after the
+    // policy was downgraded, unlike design and release decisions.
+    let p = Project::new();
+    p.ready_unconfirmed();
+    confirm_autonomy(&p, "claude-code");
+    let decide = |extra: &[&str]| {
+        let mut args = vec!["decide", "--stage", "setup", "--domain", "checkout"];
+        args.extend(["--decision", "approved", "--reviewer", "TL", "--role"]);
+        args.extend(["tech-lead", "--note", "Fase 0 rivista"]);
+        args.extend(extra);
+        p.run(&args, 0)
+    };
+    decide(&["--actor", "agent", "--rationale", "DoD e guardrail letti"]);
+    assert_eq!(
+        p.run(&["setup", "--domain", "checkout"], 0)["gate"],
+        "ready"
+    );
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"supervised","agent":"claude-code"}),
+    );
+    let setup = p.run(&["setup", "--domain", "checkout"], 0);
+    assert_eq!(setup["gate"], "stale-review", "{setup}");
+    p.run(&["review-design", "001-paypal"], 2);
+    // A human confirmation stays valid when only the policy changes.
+    decide(&["--human-confirmed"]);
+    p.save(
+        ".dfd/domains/checkout/autonomy.json",
+        &json!({"schema_version":1,"mode":"interactive"}),
+    );
+    assert_eq!(
+        p.run(&["setup", "--domain", "checkout"], 0)["gate"],
+        "ready"
+    );
+    // A malformed queue is named in the error and left untouched.
+    p.write(".dfd/features/001-paypal/inbox.json", "{bad");
+    let error = p.run_error(
+        &["ask", "001-paypal", "--text", "Dubbio", "--stage", "design"],
+        1,
+    );
+    assert!(
+        error.contains(".dfd/features/001-paypal/inbox.json"),
+        "{error}"
+    );
+    assert_eq!(
+        fs::read_to_string(p.path(".dfd/features/001-paypal/inbox.json")).unwrap(),
+        "{bad"
+    );
+}

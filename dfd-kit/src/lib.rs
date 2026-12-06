@@ -569,6 +569,13 @@ fn setup_confirmation(store: &Store, domain: &str) -> Result<Option<(&'static st
     if latest.fingerprint != hash(&serde_json::to_vec(&current)?) {
         return Ok(Some(("stale-review", snapshot_changes(latest, &current))));
     }
+    // Feature 016, task-15: like design and release, a Phase 0 confirmed by the
+    // agent no longer holds once the autonomy policy changes.
+    if latest.actor == Some(Actor::Agent)
+        && latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint
+    {
+        return Ok(Some(("stale-review", Value::Null)));
+    }
     Ok(Some((
         match latest.decision {
             Verdict::ChangesRequested => "changes-requested",
