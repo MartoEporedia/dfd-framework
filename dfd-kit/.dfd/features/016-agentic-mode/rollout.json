@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "development_fingerprint": "483af7b8fa74f0d37c65e5d0afd1b629d71e4440c727df2ed462b957b4219c13",
+  "owner": "manutentore del repository",
+  "artifact": "Release GitHub v0.5.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
+  "revision": "Commit di merge della PR #27 su main; il workflow Release riesegue la CI completa sul commit del tag v0.5.0",
+  "environment": "GitHub Releases del repository pubblico MartoEporedia/dfd-framework",
+  "strategy": "direct",
+  "strategy_rationale": "Un binario scaricabile non ha traffico da frazionare: l'esposizione è la pubblicazione della release al push del tag, preceduta dalla CI completa nello stesso run; il rollback elimina release e tag.",
+  "steps": [
+    {
+      "id": "release-v0-5-0",
+      "audience": "chi scarica dfd-kit dall'ultima release, compreso il prompt di installazione",
+      "percentage": 100,
+      "duration_minutes": 60,
+      "promotion": "workflow Release verde; quattro archivi e SHA256SUMS nella release; dfd-macos-arm64 scaricato, checksum verificato, dfd --version 0.5.0 e dfd doctor riuscito con 13 skill; note con le sezioni EN e IT della 0.5.0",
+      "stop": "workflow Release fallito, archivio mancante, checksum non corrispondente o doctor fallito sul binario scaricato"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "signal": "messaggi di status, inbox e review",
+      "threshold": "awaiting-answer, decisioni dell'agente e pending_ratification distinti; exit di inbox 2 con voce bloccante; mutanti intercettati",
+      "verification": "Red/green per coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report; 104/104 mutanti uccisi; suite locale e CI reale della PR #27; pilota headless da completare"
+    },
+    {
+      "id": "OBS-02",
+      "signal": "decisioni e risposte registrate",
+      "threshold": "attore, rationale, autonomy_fingerprint e inbox_refs presenti; log CI reale successivo al green",
+      "verification": "Red/green sui campi delle decisioni e delle risposte; CI registrata con dfd exec --kind ci; suite finale verde"
+    },
+    {
+      "id": "SEC-01",
+      "signal": "percorsi e symlink di autonomy.json e inbox.json",
+      "threshold": "letture e scritture solo nei percorsi previsti; symlink rifiutati; nessuna riscrittura su errore",
+      "verification": "Red/green su percorsi, symlink e input malformati; mutanti sui nuovi gate"
+    },
+    {
+      "id": "SEC-02",
+      "signal": "contenuto della coda dopo ask e answer",
+      "threshold": "voci esistenti preservate; domanda identica aperta non duplicata; scritture atomiche",
+      "verification": "Red/green su append, deduplica, risposta e preservazione; test esistenti sulle scritture atomiche"
+    },
+    {
+      "id": "SEC-03",
+      "signal": "decisioni umane e dell'agente",
+      "threshold": "autonomia solo con stage autonomy confermato da un umano; decisioni dell'agente marcate, mai umane o indipendenti; evidenze invariate",
+      "verification": "Red/green su policy assente o stale, stage non delegato, escalation, review indipendente e autonomia non delegabile; mutanti dedicati"
+    },
+    {
+      "id": "SLO-01",
+      "signal": "compatibilità di comandi, file e decisioni",
+      "threshold": "campi opzionali; decisioni senza actor valide come umane; incompatibilità delle CLI precedenti dichiarata nel CHANGELOG",
+      "verification": "Test di compatibilità con decisioni storiche; note di aggiornamento in CHANGELOG EN/IT; suite verde"
+    },
+    {
+      "id": "SLO-02",
+      "signal": "job quality, mutations, binaries e suite",
+      "threshold": "fmt, Clippy, 116 test, doctor 13 skill, test Python e traduzioni verdi; 104 mutanti uccisi; CI della PR e workflow Release verdi",
+      "verification": "Suite locale registrata in evidenza; CI reale run 47584012186; workflow Release rieseguito sul tag"
+    },
+    {
+      "id": "SLO-03",
+      "signal": "scritture concorrenti di coda e decisioni",
+      "threshold": "primitive atomiche e lock esistenti usati anche per inbox.json e autonomy-decisions.json",
+      "verification": "Test di preservazione e atomicità estesi ai nuovi file; suite verde"
+    },
+    {
+      "id": "COST-02",
+      "signal": "costo delle verifiche",
+      "threshold": "12 mutanti nuovi solo sui gate toccati; CI nei tempi abituali",
+      "verification": "Report dei mutanti 104/104; tempi CI del run 47584012186"
+    },
+    {
+      "id": "UX-01",
+      "signal": "contratto, skill e documenti del framework",
+      "threshold": "tre modalità e cosa resta umano descritti in EN e IT; check_translations 0 errori",
+      "verification": "check_translations verde; lettura di contratto, fondamenta, RACI, processo, CHANGELOG e skill"
+    },
+    {
+      "id": "UX-02",
+      "signal": "skill negli adapter",
+      "threshold": "dfd-auto installata in tutti gli adapter; dfd doctor 13 skill sul binario rilasciato",
+      "verification": "Test di installazione e doctor; doctor sul binario scaricato durante la promozione"
+    }
+  ],
+  "alarms": [
+    {
+      "name": "Notifica di fallimento del workflow Release",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "Notifiche GitHub Actions per i workflow falliti avviati dal proprio push (impostazioni di notifica dell'account)",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/013-unforeseen-states-kit/evidence/11-actions-notifications.log",
+          "sha256": "3bc3b71c1dc6fe736b8efb3ec8f2b88d4b3f115d6c4024806de9fe1f895624f3"
+        }
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "name": "Pagine Actions e Releases del repository",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/actions e https://github.com/MartoEporedia/dfd-framework/releases",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/016-agentic-mode/evidence/32-exec-suite.log",
+          "sha256": "7959005639d22476fec2c88d48acc75c38a728cdf8a0692f5501c90056731f4e"
+        }
+      ]
+    }
+  ],
+  "feature_flag": {
+    "name": "Controllo dell'esposizione tramite tag",
+    "owner": "Marco Martorana",
+    "status": "excluded",
+    "reference": "",
+    "activation_plan": "",
+    "justification": "Senza tag v0.5.0 non esiste release: il push del tag è il controllo dell'esposizione e il rollback è eliminare release e tag.",
+    "evidence": []
+  },
+  "rollback_trigger": "Workflow Release fallito dopo la creazione della release, archivio mancante, checksum non corrispondente, doctor fallito sul binario scaricato, o regressione bloccante sui progetti esistenti dopo l'aggiornamento",
+  "rollback_procedure": "gh release delete v0.5.0 --cleanup-tag --yes; correggere sul ramo; pubblicare v0.5.1 con la sua sezione nel changelog. La v0.4.0 resta disponibile; un progetto con decisioni dell'agente deve restare sulla 0.5.x perché la 0.4.0 rifiuta il campo actor.",
+  "rollback_verification": "gh release view v0.5.0 fallisce e la pagina Releases non mostra la v0.5.0; la release successiva supera la promozione",
+  "on_call": "Marco Martorana",
+  "communications": [
+    {
+      "audience": "manutentore e chi segue il repository",
+      "owner": "Marco Martorana",
+      "informed_at": "2026-12-05T23:13:55Z",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/pull/27"
+    }
+  ],
+  "non_functional_tests": [
+    {
+      "area": "load",
+      "applicability": "excluded",
+      "justification": "Nessun servizio: comandi locali della CLI; GitHub serve i file della release.",
+      "execution": null
+    },
+    {
+      "area": "resilience",
+      "applicability": "applicable",
+      "justification": "",
+      "execution": {
+        "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 scripts/check_translations.py",
+        "executed_at": "2026-12-05T23:43:55.404001Z",
+        "exit_code": 0,
+        "log": {
+          "path": ".dfd/features/016-agentic-mode/evidence/32-exec-suite.log",
+          "sha256": "7959005639d22476fec2c88d48acc75c38a728cdf8a0692f5501c90056731f4e"
+        }
+      }
+    },
+    {
+      "area": "security",
+      "applicability": "applicable",
+      "justification": "",
+      "execution": {
+        "command": "cargo test --locked --offline --test workflow agent_decisions_require_confirmed_policy_and_are_marked",
+        "executed_at": "2026-12-05T22:58:44.227018Z",
+        "exit_code": 0,
+        "log": {
+          "path": ".dfd/features/016-agentic-mode/evidence/29-exec-green-task-6.log",
+          "sha256": "881dbe7a1c598a20a3663421bb806b9242f7931b54a164f427353c0641a3fc3b"
+        }
+      }
+    }
+  ],
+  "open_questions": []
+}
