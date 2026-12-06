@@ -5,7 +5,7 @@
   "domain": "dfd-kit",
   "kind": "feature",
   "scope": "CLI e skill di dfd-kit: modalità supervisionata (all'utente arrivano solo dubbi e decisioni, tramite coda versionata nel repo) e modalità autonoma (l'agente registra decisioni di design e release marcate come proprie, ratificabili o revocabili), con gli stessi gate strutturali",
-  "phase": "development",
+  "phase": "pre-release",
   "created_at": "2026-12-05T07:33:45.254462Z",
   "risk": "high",
   "route": "full-complete",

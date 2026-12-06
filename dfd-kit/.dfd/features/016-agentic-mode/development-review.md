@@ -1,13 +1,13 @@
 # DFD development verification
 
-Gate: "blocked-evidence"
+Gate: "ready-for-pre-release"
 
-- Task task-15: follow the order red → green → final suite (CI when required).
 
 ## Warnings
 
 - Log .dfd/features/016-agentic-mode/evidence/33-exec-ci.log (ci, exit 0) contains the marker “skipped”.
 - Log .dfd/features/016-agentic-mode/evidence/35-exec-ci.log (ci, exit 0) contains the marker “skipped”.
+- Log .dfd/features/016-agentic-mode/evidence/39-exec-ci.log (ci, exit 0) contains the marker “skipped”.
 
 ## Recorded decisions
 
