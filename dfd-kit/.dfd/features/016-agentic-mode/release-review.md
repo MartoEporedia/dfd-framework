@@ -3,6 +3,7 @@
 Gate: "awaiting-human-review"
 
 - Warning: Log .dfd/features/016-agentic-mode/evidence/33-exec-ci.log (ci, exit 0) contains the marker “skipped”.
+- Warning: Log .dfd/features/016-agentic-mode/evidence/35-exec-ci.log (ci, exit 0) contains the marker “skipped”.
 
 ## Recorded decisions
 

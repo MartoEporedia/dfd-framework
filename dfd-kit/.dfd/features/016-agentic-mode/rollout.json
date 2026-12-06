@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_fingerprint": "483af7b8fa74f0d37c65e5d0afd1b629d71e4440c727df2ed462b957b4219c13",
+  "development_fingerprint": "1633662a49792864ddd3bb4ecd811664a941d2096c706f53691c747b8e8a6681",
   "owner": "manutentore del repository",
   "artifact": "Release GitHub v0.5.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
   "revision": "Commit di merge della PR #27 su main; il workflow Release riesegue la CI completa sul commit del tag v0.5.0",

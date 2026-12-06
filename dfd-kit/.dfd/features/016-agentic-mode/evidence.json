@@ -778,6 +778,38 @@
         "tests/workflow.rs": "63796fc0850a0cbe83268bbd44d5e81535960dc6ce98d203dd58f44bace34c9d"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "sh -c cd .. && gh run watch 47585744658 --exit-status --interval 20 && gh run view 47585744658 --log",
+      "executed_at": "2026-12-06T00:12:43.968281Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/35-exec-ci.log",
+        "sha256": "40307ef378e54db7eea0547a4d1c8b39550fda90f6b74ba834591e9901a47909"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "b380841a673adccaf80ef9956c39c3796d9e15d77ff75662e0d48299ab478af4",
+        "i18n/documents.json": "a1e6c99cab164703b5216c0985651e6d353a37b9cfd0182729684d200c665109",
+        "i18n/en.json": "776187e18626e2fff37e009c286e076320d7d50fc73304f55aaaed978760f8b4",
+        "mutations/gates.json": "0f26ed75e9ddb3f9cdaf85e89cd9f5d8e8036a582c5d1777924675d0becdde2a",
+        "scripts/mutation_test.py": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45",
+        "scripts/release_notes.py": "43a3290591b7c48e6784962f9678d781c3fb916917abe29d1531dca0ed46aafc",
+        "src/autonomy.rs": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff",
+        "src/cli.rs": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8",
+        "src/collaboration.rs": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46",
+        "src/development.rs": "42f2232ac6c0acafd6cf1304102a1d4986e07ae78f684f6e05b9542cdb682fa6",
+        "src/inbox.rs": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0",
+        "src/lib.rs": "73b2aa230453903b16b6d3a1be51609d2a96187e778406159cedd4e0168482f8",
+        "src/model.rs": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd",
+        "src/quick.rs": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f",
+        "src/release.rs": "59de77eb23c70b06407918cf1e78db9e9f3d3e5e624432138181125d4a3d687f",
+        "templates/contratto_toolkit.md": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+        "tests/test_release_notes.py": "5064c420bd2e0f1df2b3f60912f155555e5ce1b0fa8e19c2a56700b43897372b",
+        "tests/workflow.rs": "63796fc0850a0cbe83268bbd44d5e81535960dc6ce98d203dd58f44bace34c9d"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": "Estratti i moduli autonomy.rs e inbox.rs per tenere lib.rs leggibile; helper condivisi per attore, gate e decisioni. Strumentazione osservabilità: status espone autonomy/awaiting/pending_ratification, inbox elenca le voci con comando di risposta, i report di design/sviluppo/release mostrano l'attore e le release notes dichiarano una release approvata dall'agente."
