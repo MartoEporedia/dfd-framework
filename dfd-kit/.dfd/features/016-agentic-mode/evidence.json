@@ -1182,7 +1182,41 @@
         "tests/workflow.rs": "d4b0e5f3f9fbefa62b91a6def67bc64445072c529b3dea2199100e7aa6c983b8"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "sh -c id=47671798565; until [ \"$(gh run view $id --json status --jq .status)\" = completed ]; do sleep 30; done; gh run view $id --log; [ \"$(gh run view $id --json conclusion --jq .conclusion)\" = success ]",
+      "executed_at": "2026-12-06T16:23:52.922324Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/016-agentic-mode/evidence/47-exec-ci.log",
+        "sha256": "56fc81c6cec3c4175c67bd8dd3cf6ae31ae5e10968e818f9bbbda902a67a716b"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "b503d9b5ea2a6a30f578f54c697b44d8534823b0e9e2d81371e2c9930d7fb7ef",
+        "i18n/documents.json": "34fb78dc4f3ed913b3f2508336e7bde95426ece1e1632e7a4f6a127892991c9b",
+        "i18n/en.json": "754b935f39185a8021cff5a757012893f546ccaf50c654fb0bae5eac1207edf4",
+        "it/CHANGELOG.md": "cdc1c0433ed550c491ecd5ba44ba967ac33344a3eabbf084095fb3eb8f7a21ae",
+        "mutations/gates.json": "b1e7e4fea23b9d3bc89a9acbaf844ad208e7182e082d6a5232c4a7b39f39b55f",
+        "scripts/mutation_test.py": "0b5f3f62baf4979a15fea87c0add78435271215c7fb6b262392422a4b5545e45",
+        "scripts/release_notes.py": "4e5bd614960e95f4d60687e43016376fb420726fca69c29ac1959618e1166d42",
+        "src/autonomy.rs": "b89aef84296dbed3a34bfda5f31dda627cc7f0b56a2dcfa5f01aea99159bf4ff",
+        "src/cli.rs": "072454cc7ab87f315daa5ebafa849e81c012bbd8d938622bc31f840f937425d8",
+        "src/collaboration.rs": "41a234cf9f4a63e0d7aa88254c5de3be0783a9beb420c2419b43407eabc92b46",
+        "src/development.rs": "04f4cd95100526631d2e049bd6c7f9c21fc22a8bbca0a2071f80c7cb8820afb4",
+        "src/inbox.rs": "4b5b939cd27f5077a4482e9f0fd3bf5b0c43976f85a29f3011d45424d1ee70a0",
+        "src/lib.rs": "ebfbe1646b019f803330df826991f89fd1ff6842989d8d58d47f7ed9c26d4aa0",
+        "src/model.rs": "2473469ab4c34b3dcfa1099e7df02de9475ccf7393c97bf1765b9edd876b54dd",
+        "src/quick.rs": "8d7cc6f9ee1dd55c0676d5f70d9e1a4a41606559457df39ae4af172db4e3762f",
+        "src/release.rs": "6d9b6b6595e7649c7c124c83ceaeab1dd18cd8c9b3028d1da5cf113fa5e61eb2",
+        "src/store.rs": "b2d733bbc64634314526de39c4ab0f3c76aca2efdd1cf5eff8c989a16e942208",
+        "templates/contratto_toolkit.md": "eebbe142805f493bb46a509575e8d85a42f48c62ea0d822670d9528bc2b014cf",
+        "tests/test_release_notes.py": "f93b92e5168896edb75947e12fc9f9601194148f22261fd653a8ea8f7eda649c",
+        "tests/workflow.rs": "d4b0e5f3f9fbefa62b91a6def67bc64445072c529b3dea2199100e7aa6c983b8"
+      },
+      "recorded_by": "dfd"
     }
   ],
-  "refactor_notes": "Estratti i moduli autonomy.rs e inbox.rs per tenere lib.rs leggibile; helper condivisi per attore, gate e decisioni. Strumentazione osservabilità: status espone autonomy/awaiting/pending_ratification, inbox elenca le voci con comando di risposta, i report di design/sviluppo/release mostrano l'attore e le release notes dichiarano una release approvata dall'agente."
+  "refactor_notes": "Estratti i moduli autonomy.rs e inbox.rs per tenere lib.rs leggibile; helper condivisi per attore, gate e decisioni. Strumentazione osservabilità: status espone autonomy/awaiting/pending_ratification, inbox elenca le voci con comando di risposta, i report di design/sviluppo/release mostrano l'attore e le release notes dichiarano una release approvata dall'agente. Check ci del log 46 rimosso da evidence.json (log conservato): gh run watch si è interrotto per un HTTP 502 dell'API GitHub con il run 47671798565 ancora in corso, quindi non era un esito della CI; la CI dello stesso run è registrata nel log successivo con un'attesa a polling."
 }

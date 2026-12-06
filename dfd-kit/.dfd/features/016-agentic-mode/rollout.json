@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_fingerprint": "48e49208a5abfbfe4f16ecd43db73c85ff8d010c2e12f217a5e85a45729ebdc7",
+  "development_fingerprint": "4f93798384d22e1a3700801822bf6f669625dc7b812753e510c28ff91372687c",
   "owner": "manutentore del repository",
   "artifact": "Release GitHub v0.5.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
   "revision": "Commit di merge della PR #27 su main; il workflow Release riesegue la CI completa sul commit del tag v0.5.0",
@@ -45,7 +45,7 @@
     {
       "id": "SEC-03",
       "signal": "decisioni umane e dell'agente",
-      "threshold": "autonomia solo con stage autonomy confermato da un umano; decisioni dell'agente marcate, mai umane o indipendenti; evidenze invariate",
+      "threshold": "autonomia solo con stage autonomy confermato da un umano; decisioni dell'agente marcate, mai umane o indipendenti; evidenze invariate; piloti headless supervisionato e autonomo senza decisioni umane registrate dall'agente",
       "verification": "Red/green su policy assente o stale, stage non delegato, escalation, review indipendente e autonomia non delegabile; mutanti dedicati"
     },
     {
@@ -57,7 +57,7 @@
     {
       "id": "SLO-02",
       "signal": "job quality, mutations, binaries e suite",
-      "threshold": "fmt, Clippy, 117 test, doctor 13 skill, test Python e traduzioni verdi; 106 mutanti uccisi; CI della PR e workflow Release verdi",
+      "threshold": "fmt, Clippy, 119 test, doctor 13 skill, test Python e traduzioni verdi; 108 mutanti uccisi; CI della PR e workflow Release verdi",
       "verification": "Suite locale registrata in evidenza; CI reale run 47584012186; workflow Release rieseguito sul tag"
     },
     {
@@ -69,7 +69,7 @@
     {
       "id": "COST-02",
       "signal": "costo delle verifiche",
-      "threshold": "14 mutanti nuovi solo sui gate toccati; CI nei tempi abituali",
+      "threshold": "16 mutanti nuovi solo sui gate toccati; CI nei tempi abituali",
       "verification": "Report dei mutanti 104/104; tempi CI del run 47584012186"
     },
     {
@@ -111,8 +111,8 @@
       "justification": "",
       "evidence": [
         {
-          "path": ".dfd/features/016-agentic-mode/evidence/39-exec-ci.log",
-          "sha256": "0ecdb11d5203f19525daa97a2a739590f579c5ef6e9b3718eec9de77da509263"
+          "path": ".dfd/features/016-agentic-mode/evidence/47-exec-ci.log",
+          "sha256": "56fc81c6cec3c4175c67bd8dd3cf6ae31ae5e10968e818f9bbbda902a67a716b"
         }
       ]
     }
@@ -151,11 +151,11 @@
       "justification": "",
       "execution": {
         "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py",
-        "executed_at": "2026-12-06T15:39:11.324816Z",
+        "executed_at": "2026-12-06T16:14:04.661212Z",
         "exit_code": 0,
         "log": {
-          "path": ".dfd/features/016-agentic-mode/evidence/38-exec-suite.log",
-          "sha256": "e4fbd581ae30772809ab8639e2cb433d41582a33e477a7489f1729f9d13c461c"
+          "path": ".dfd/features/016-agentic-mode/evidence/45-exec-suite.log",
+          "sha256": "7e2cc4caaa25053aaf6bff419900c1e4cdebf6fe3e5cd539ccb113e814ec07d7"
         }
       }
     },

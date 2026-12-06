@@ -1,0 +1,13 @@
+$ sh -c gh run watch 47671798565 --exit-status > /dev/null; status=$?; gh run view 47671798565 --log; exit $status
+# executed_at: 2026-12-06T16:18:49.786188Z
+hint: if you need to wait for the checks of this pull request to finish before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/MartoEporedia/dfd-framework/pull/27 --event com.github.pull_request.check_suite.status.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Each check suite, such as a workflow run, sends its own event with its conclusion when it completes; after each event, read the checks with `gh pr checks https://github.com/MartoEporedia/dfd-framework/pull/27`, and if any are still pending, run the listener again.
+  - It misses changes made before it starts, so read the checks once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+failed to get annotations: HTTP 502: Server Error (https://api.github.com/repos/MartoEporedia/dfd-framework/check-runs/146152398586/annotations)
+run 47671798565 is still in progress; logs will be available when it is complete
+# exit_code: 1
