@@ -515,7 +515,11 @@ fn validate(store: &Store, state: &State) -> Result<Vec<String>> {
         .filter(|policy| policy.mode != AutonomyMode::Interactive)
         .map(|policy| policy.agent.trim().to_lowercase());
     for communication in &rollout.communications {
-        if communication.reference.to_lowercase().contains("inbox.json") {
+        if communication
+            .reference
+            .to_lowercase()
+            .contains("inbox.json")
+        {
             errors.push(crate::localized_format!(
                 "La coda DFD non è un canale verso supporto o stakeholder: registrare la comunicazione effettivamente fatta da una persona.",
                 "The DFD queue is not a channel to support or stakeholders: record the communication a person actually made."

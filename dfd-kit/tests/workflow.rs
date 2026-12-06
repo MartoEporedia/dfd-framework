@@ -5218,7 +5218,10 @@ fn human_epic_decision_is_recorded_without_touching_the_design() {
     let decision = &history["decisions"][0];
     assert_eq!(decision["reviewer"], "PM");
     assert_eq!(decision["role"], "product-owner");
-    assert!(decision.get("actor").is_none_or(Value::is_null), "{decision}");
+    assert!(
+        decision.get("actor").is_none_or(Value::is_null),
+        "{decision}"
+    );
     assert_eq!(decision["fingerprint"].as_str().unwrap().len(), 64);
     assert_eq!(
         fs::read(p.path(".dfd/features/001-paypal/design.json")).unwrap(),
@@ -5226,8 +5229,19 @@ fn human_epic_decision_is_recorded_without_touching_the_design() {
     );
     let args = |reviewer: &'static str, extra: &'static [&'static str]| {
         let mut args = vec![
-            "decide", "001-paypal", "--stage", "epic", "--decision", "approved", "--reviewer",
-            reviewer, "--role", "product-owner", "--note", "Epic rivista", "--human-confirmed",
+            "decide",
+            "001-paypal",
+            "--stage",
+            "epic",
+            "--decision",
+            "approved",
+            "--reviewer",
+            reviewer,
+            "--role",
+            "product-owner",
+            "--note",
+            "Epic rivista",
+            "--human-confirmed",
         ];
         args.extend_from_slice(extra);
         args
@@ -5236,8 +5250,20 @@ fn human_epic_decision_is_recorded_without_touching_the_design() {
     assert!(error.contains("approved_by"), "{error}");
     let error = p.run_error(
         &[
-            "decide", "--stage", "epic", "--domain", "checkout", "--decision", "approved",
-            "--reviewer", "PM", "--role", "product-owner", "--note", "Epic", "--human-confirmed",
+            "decide",
+            "--stage",
+            "epic",
+            "--domain",
+            "checkout",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "PM",
+            "--role",
+            "product-owner",
+            "--note",
+            "Epic",
+            "--human-confirmed",
         ],
         1,
     );
@@ -5246,7 +5272,13 @@ fn human_epic_decision_is_recorded_without_touching_the_design() {
     assert!(error.contains("--file"), "{error}");
     p.run(
         &[
-            "ask", "001-paypal", "--text", "Quale ticket?", "--blocking", "--stage", "design",
+            "ask",
+            "001-paypal",
+            "--text",
+            "Quale ticket?",
+            "--blocking",
+            "--stage",
+            "design",
         ],
         0,
     );
@@ -5264,8 +5296,19 @@ fn epic_stage_does_not_apply_to_quick_records() {
     p.quick_ready("behavior-fix");
     let error = p.run_error(
         &[
-            "decide", "fix-message", "--stage", "epic", "--decision", "approved", "--reviewer",
-            "PM", "--role", "product-owner", "--note", "Epic", "--human-confirmed",
+            "decide",
+            "fix-message",
+            "--stage",
+            "epic",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "PM",
+            "--role",
+            "product-owner",
+            "--note",
+            "Epic",
+            "--human-confirmed",
         ],
         1,
     );
@@ -5280,7 +5323,13 @@ impl Project {
         fs::remove_dir_all(self.path(".dfd/features/001-paypal")).unwrap();
         self.run(
             &[
-                "feature", "001-paypal", "--domain", "checkout", "--title", "PayPal", "--scope",
+                "feature",
+                "001-paypal",
+                "--domain",
+                "checkout",
+                "--title",
+                "PayPal",
+                "--scope",
                 "Nuovo pagamento",
             ],
             0,
@@ -5307,13 +5356,28 @@ fn new_features_need_a_current_epic_decision() {
     // Feature 017, task-3 (G1): approved_by alone no longer passes the design gate.
     let p = Project::new();
     p.ready_with_epic_gate();
-    assert_eq!(p.read(".dfd/features/001-paypal/state.json")["epic_decision"], true);
+    assert_eq!(
+        p.read(".dfd/features/001-paypal/state.json")["epic_decision"],
+        true
+    );
     let errors = review_errors(&p);
-    assert!(errors.contains("dfd decide 001-paypal --stage epic"), "{errors}");
+    assert!(
+        errors.contains("dfd decide 001-paypal --stage epic"),
+        "{errors}"
+    );
     let error = p.run_error(
         &[
-            "decide", "001-paypal", "--decision", "approved", "--reviewer", "TL", "--role",
-            "tech-lead", "--note", "Review", "--human-confirmed",
+            "decide",
+            "001-paypal",
+            "--decision",
+            "approved",
+            "--reviewer",
+            "TL",
+            "--role",
+            "tech-lead",
+            "--note",
+            "Review",
+            "--human-confirmed",
         ],
         1,
     );
@@ -5347,9 +5411,20 @@ fn legacy_features_keep_the_epic_text_check() {
 
 fn agent_epic(p: &Project, expected: i32) -> String {
     let args = [
-        "decide", "001-paypal", "--stage", "epic", "--decision", "approved", "--role",
-        "product-owner", "--note", "Epic approvata dall'agente", "--rationale",
-        "Richiesta esplicita del responsabile nella sessione", "--actor", "agent",
+        "decide",
+        "001-paypal",
+        "--stage",
+        "epic",
+        "--decision",
+        "approved",
+        "--role",
+        "product-owner",
+        "--note",
+        "Epic approvata dall'agente",
+        "--rationale",
+        "Richiesta esplicita del responsabile nella sessione",
+        "--actor",
+        "agent",
     ];
     if expected == 0 {
         p.run(&args, 0);
@@ -5397,16 +5472,26 @@ fn agent_epic_decision_is_delegated_marked_and_ratifiable() {
     assert!(decision["autonomy_fingerprint"].is_string(), "{decision}");
     let review = p.run(&["review-design", "001-paypal"], 0);
     assert_eq!(review["errors"], json!([]), "{review}");
-    let report = || fs::read_to_string(p.path(".dfd/features/001-paypal/design-review.md")).unwrap();
+    let report =
+        || fs::read_to_string(p.path(".dfd/features/001-paypal/design-review.md")).unwrap();
     let text = report();
     let banner = text
         .find("Epic approved by the agent bot (approved): pending human ratification.")
         .unwrap_or_else(|| panic!("{text}"));
-    let section = text.find("## Epic decisions").unwrap_or_else(|| panic!("{text}"));
-    assert!(banner < section, "{text}");
+    let checks = text
+        .find("## Structural checks")
+        .unwrap_or_else(|| panic!("{text}"));
+    let section = text
+        .find("## Epic decisions")
+        .unwrap_or_else(|| panic!("{text}"));
+    assert!(banner < checks && checks < section, "{text}");
     let pending = p.run(&["status", "001-paypal"], 0)["pending_ratification"].clone();
     assert!(
-        pending.as_array().unwrap().iter().any(|d| d["stage"] == "epic"),
+        pending
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["stage"] == "epic"),
         "{pending}"
     );
     // A changed policy makes the agent's epic decision stale.
@@ -5423,10 +5508,18 @@ fn agent_epic_decision_is_delegated_marked_and_ratifiable() {
     p.run(&["review-design", "001-paypal"], 0);
     // Human ratification keeps the epic text: the reviewer may differ from approved_by.
     epic_decision(&p, "001-paypal", "PM", "approved", 0);
-    assert!(!report().contains("Epic approved by the agent"), "{}", report());
+    assert!(
+        !report().contains("Epic approved by the agent"),
+        "{}",
+        report()
+    );
     let pending = p.run(&["status", "001-paypal"], 0)["pending_ratification"].clone();
     assert!(
-        !pending.as_array().unwrap().iter().any(|d| d["stage"] == "epic"),
+        !pending
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|d| d["stage"] == "epic"),
         "{pending}"
     );
     // Revocation blocks the design gate.
@@ -5447,15 +5540,22 @@ fn communications_cannot_be_the_queue_or_the_agent() {
         rollout["communications"][0]["owner"] = json!(owner);
         rollout["communications"][0]["reference"] = json!(reference);
         p.save(".dfd/features/001-paypal/rollout.json", &rollout);
-        p.run(&["review-release", "001-paypal"], expected).to_string()
+        p.run(&["review-release", "001-paypal"], expected)
+            .to_string()
     };
     let output = review("PM", ".dfd/features/001-paypal/inbox.json (item-2)", 2);
-    assert!(output.contains("The DFD queue is not a channel"), "{output}");
+    assert!(
+        output.contains("The DFD queue is not a channel"),
+        "{output}"
+    );
     // Without an agent policy an owner name is just a name.
     review("bot", "ticket-communication-123", 0);
     confirm_autonomy(&p, "bot");
     let output = review(" Bot ", "ticket-communication-123", 2);
-    assert!(output.contains("The agent does not communicate"), "{output}");
+    assert!(
+        output.contains("The agent does not communicate"),
+        "{output}"
+    );
     review("PM", "ticket-communication-123", 0);
 }
 
@@ -5463,12 +5563,35 @@ fn communications_cannot_be_the_queue_or_the_agent() {
 fn skills_describe_epic_decisions_and_real_communications() {
     // Feature 017, task-6 (G1-G3): the installed skills carry the new rules in both languages.
     for (lang, epic, queue, communication) in [
-        ("en", "--stage epic", "do not open queue items only to answer them yourself", "never cite the queue or yourself"),
-        ("it", "--stage epic", "non aprire voci in coda solo per risponderti da solo", "mai citare la coda o te stesso"),
+        (
+            "en",
+            "--stage epic",
+            "do not open queue items only to answer them yourself",
+            "never cite the queue or yourself",
+        ),
+        (
+            "it",
+            "--stage epic",
+            "non aprire voci in coda solo per risponderti da solo",
+            "mai citare la coda o te stesso",
+        ),
     ] {
         let p = Project::new();
-        p.run(&["--lang", lang, "init", "--harness", "codex", "--domain", "checkout"], 0);
-        let skill = |name: &str| fs::read_to_string(p.path(&format!(".agents/skills/{name}/SKILL.md"))).unwrap();
+        p.run(
+            &[
+                "--lang",
+                lang,
+                "init",
+                "--harness",
+                "codex",
+                "--domain",
+                "checkout",
+            ],
+            0,
+        );
+        let skill = |name: &str| {
+            fs::read_to_string(p.path(&format!(".agents/skills/{name}/SKILL.md"))).unwrap()
+        };
         for name in ["dfd-specify", "dfd-review-design", "dfd-auto"] {
             assert!(skill(name).contains(epic), "{lang} {name}");
         }

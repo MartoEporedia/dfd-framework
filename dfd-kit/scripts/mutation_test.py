@@ -13,7 +13,7 @@ import tempfile
 import time
 
 PACKAGE = Path(__file__).resolve().parents[1]
-SOURCES = {"src/lib.rs", "src/store.rs", "src/development.rs", "src/release.rs", "src/quick.rs", "src/collaboration.rs", "src/i18n.rs", "src/autonomy.rs", "src/inbox.rs"}
+SOURCES = {"src/lib.rs", "src/store.rs", "src/development.rs", "src/release.rs", "src/quick.rs", "src/collaboration.rs", "src/i18n.rs", "src/autonomy.rs", "src/inbox.rs", "src/epic.rs"}
 
 
 def outcome(returncode, output):

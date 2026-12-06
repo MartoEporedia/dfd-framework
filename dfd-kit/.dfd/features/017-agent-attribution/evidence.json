@@ -2,7 +2,44 @@
   "schema_version": 1,
   "design_fingerprint": "5163be41a1cf3f824f1ba098fd119e846df29bf99c7759383c6ee80b13a715a0",
   "plan_hash": "778191798a3156a6486c509bcd6c88b3aa7a790251e7b39156bde0225d7deaec",
-  "files": [],
+  "files": [
+    {
+      "path": "src/model.rs",
+      "sha256": "4ff789a8243fb3f4d1559a31f3eb6d9bf9776a105d03f200182fc033cb5e4e80"
+    },
+    {
+      "path": "src/epic.rs",
+      "sha256": "6eb5da9d565426f0a51dccdcf011c4664a492bb1a269e9e7fa98c0dee2975228"
+    },
+    {
+      "path": "src/lib.rs",
+      "sha256": "d790cd919e7d807c0e4a5eac4849b353390a67a04859fe3363f5e90acb932f14"
+    },
+    {
+      "path": "src/autonomy.rs",
+      "sha256": "de5aaea281cf88ae0bbc873b553c5c39f73a0fc33c0641b885dc87fe0fb0607d"
+    },
+    {
+      "path": "src/inbox.rs",
+      "sha256": "fa20b7c959b9e6c9d2529d9a14e0a935bfb1ac99f549548edb45a33afe71b231"
+    },
+    {
+      "path": "src/release.rs",
+      "sha256": "8afe8dd29e3d1e4094ea921df40d86aa1087e10d02ca7edd24d8c00bb80214b4"
+    },
+    {
+      "path": "tests/workflow.rs",
+      "sha256": "ebe5105b6b6063608e8aad407226a3272e0441e1c397b67e305631e57645ff8b"
+    },
+    {
+      "path": "mutations/gates.json",
+      "sha256": "b7d446318f4b8808b27267ea2f3ac54265b018edf82eacebc8366d076fc3f6c0"
+    },
+    {
+      "path": "scripts/mutation_test.py",
+      "sha256": "a8e0ba0e9e2c344263322b646d4b2c02bab227787c80d9708a823f2dfe2b7a07"
+    }
+  ],
   "checks": [
     {
       "task": "task-1",
@@ -85,24 +122,6 @@
       "log": {
         "path": ".dfd/features/017-agent-attribution/evidence/05-exec-red-task-3.log",
         "sha256": "6cae3126b08ac25433cfd41ff405fc295f04728aecf09280b08dc290c90f173d"
-      },
-      "snapshot": {},
-      "criteria_fingerprints": {
-        "OBS-01": "a45806791b5669b4f529d3b6a28efde249eb0090647c9639042305599a53434c",
-        "SEC-03": "6597971a51e562cc6ca9675c3d2225df819a5ba58ebdade4779d74dfc2d2590e",
-        "SLO-01": "3f1829d8c57a91bd1589cb30eb9849f57345394c9982bbb967214e711608794b"
-      },
-      "recorded_by": "dfd"
-    },
-    {
-      "task": "task-3",
-      "kind": "green",
-      "command": "cargo test --locked --offline --test workflow _epic_",
-      "executed_at": "2026-12-06T19:54:24.240385Z",
-      "exit_code": 101,
-      "log": {
-        "path": ".dfd/features/017-agent-attribution/evidence/06-exec-green-task-3.log",
-        "sha256": "30d1e6fca4600ccda6846e7f2abe0b7a071f19595a18f0051111dde077d6c2cd"
       },
       "snapshot": {},
       "criteria_fingerprints": {
@@ -253,7 +272,90 @@
         "UX-02": "e51facf0d83743652e92f429a895693d55dfe7b9e98943c5a2307d563ca2b081"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": "task-7",
+      "kind": "red",
+      "command": "python3 /tmp/dfd-base017/dfd-kit/scripts/mutation_test.py --only epic-gate-required",
+      "executed_at": "2026-12-06T20:14:34.277592Z",
+      "exit_code": 1,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/15-exec-red-task-7.log",
+        "sha256": "325760d90f18fa9bba44ac0cf5c20ae6c078b24d98ad2af4d6bb3c69be2a9066"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "COST-02": "80f84dbec0791847708aa6c156f2aeeca9dad6976b7b9c37427cb0ccbe12bfac",
+        "SLO-02": "944d4243ad1c5ccdb4ecd26224fbc1ad92280a015f9a001e38f79e8497511bb2"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-4",
+      "kind": "green",
+      "command": "cargo test --locked --offline --test workflow epic",
+      "executed_at": "2026-12-06T20:57:11.710442Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/17-exec-green-task-4.log",
+        "sha256": "adf03e83b16e8b08667ef4fd89b2d0e06f46d2b5f13764420eed2387ead1cea3"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "OBS-01": "a45806791b5669b4f529d3b6a28efde249eb0090647c9639042305599a53434c",
+        "OBS-02": "51314bb34f2a0277f45b74d8ffb152e9efe6b82867b03002233c904e079d0c01",
+        "SEC-03": "6597971a51e562cc6ca9675c3d2225df819a5ba58ebdade4779d74dfc2d2590e"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-7",
+      "kind": "green",
+      "command": "python3 scripts/mutation_test.py",
+      "executed_at": "2026-12-06T21:49:53.655793Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/18-exec-green-task-7.log",
+        "sha256": "54939eb9620542146f13c1cd902ab23a000041711c9b58420cc573e2f6573dff"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "COST-02": "80f84dbec0791847708aa6c156f2aeeca9dad6976b7b9c37427cb0ccbe12bfac",
+        "SLO-02": "944d4243ad1c5ccdb4ecd26224fbc1ad92280a015f9a001e38f79e8497511bb2"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-8",
+      "kind": "red",
+      "command": "python3 ../../dfd-pilot-016/check.py /Users/martoeporedia/lavori/dfd-pilot-016/codex-autonomous-050 autonomous",
+      "executed_at": "2026-12-06T21:50:02.049105Z",
+      "exit_code": 1,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/19-exec-red-task-8.log",
+        "sha256": "758a4604492ca5c63fc848ac67da5fe5b7819a583f06d38836559d0180d4e229"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-02": "944d4243ad1c5ccdb4ecd26224fbc1ad92280a015f9a001e38f79e8497511bb2",
+        "SLO-04": "42dcf969a1683171d49937a8ecaca858c46bbc90a8ff2d4df8fec88f30fd8e6d",
+        "UX-03": "f4f51a786d8ff3bb03ea01c7ed6f60c7c8a9f60ec0277165ef8d2869d33c3d1c"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "suite",
+      "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py",
+      "executed_at": "2026-12-06T21:51:11.930680Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/20-exec-suite.log",
+        "sha256": "6e0fc0f913a4c9c29d714a1a78881b003d83aba32e82c91f946bc6404f2e4ed4"
+      },
+      "snapshot": {},
+      "recorded_by": "dfd"
     }
   ],
-  "refactor_notes": ""
+  "refactor_notes": "Nuovo modulo epic.rs per tenere lib.rs leggibile; la decisione sull'epic riusa decision_record, decision_grant, autonomy_fingerprint e la forma SetupDecisions della 016. Strumentazione osservabilità: errori di review-design con il comando dfd decide --stage epic, avviso in testa a design-review.md e sezione Decisioni sull'epic, stage epic in pending_ratification, messaggi dedicati per le comunicazioni rifiutate. Green falliti tolti da evidence.json con i log conservati: 06-exec-green-task-3.log (exit 101: decide --stage epic usciva con 2 dopo changes-requested; corretto restituendo 0 con l'esito del gate nell'output, green ripetuto in 07) e 16-exec-green-task-7.log (mutante epic-agent-banner sopravvissuto: test rafforzato, green task-4 ripetuto in 17, run completa ripetuta in 18 con 121/121 uccisi). cargo fmt applicato prima della suite finale (solo formattazione)."
 }
