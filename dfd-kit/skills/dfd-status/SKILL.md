@@ -25,3 +25,5 @@ Exit `2` means at least one displayed gate is blocked: it is not a command error
 - For brownfield report current/target adoption and relevant baseline gaps. Invoking a skill does not increase adoption level.
 
 Report phase, concrete blocker and next step. development distinguishes plans/checks, never completed release. Route/gate determine quick versus feature work. Solo work needs no collaboration.json/team.json. Verified rapid ends development; promote before distribution and reassess release needs. Never automatically resolve Git conflicts in evidence/decisions.
+
+Read `autonomy` (declared/effective mode), `awaiting`, `inbox` and `pending_ratification`. `awaiting-answer` and `next: dfd-answer` mean a blocking queue item must be answered; decisions of the agent stay distinguishable and ratifiable.

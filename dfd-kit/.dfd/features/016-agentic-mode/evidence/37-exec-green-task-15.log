@@ -1,0 +1,11 @@
+$ cargo test --locked --offline --test workflow agent_phase_zero_confirmation_goes_stale_with_the_policy
+# executed_at: 2026-12-06T15:37:59.370620Z
+
+running 1 test
+test agent_phase_zero_confirmation_goes_stale_with_the_policy ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 116 filtered out; finished in 0.97s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+# exit_code: 0

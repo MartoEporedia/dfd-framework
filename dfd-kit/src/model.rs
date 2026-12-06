@@ -33,7 +33,7 @@ pub enum Kind {
     Incident,
     NewService,
 }
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Level {
     Low,
@@ -60,6 +60,94 @@ pub enum Role {
     TechLead,
     Architect,
     Reviewer,
+}
+/// Who recorded a decision: the human (historical default) or an agent acting under a
+/// confirmed autonomy policy (feature 016).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum Actor {
+    Human,
+    Agent,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum AutonomyMode {
+    Interactive,
+    Supervised,
+    Autonomous,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Escalation {
+    pub dimension: String,
+    pub level: Level,
+}
+/// Domain policy from `.dfd/domains/<domain>/autonomy.json`. An absent file means
+/// interactive; an unconfirmed or stale file never becomes more permissive than
+/// supervised (feature 016).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Autonomy {
+    pub schema_version: u32,
+    pub mode: AutonomyMode,
+    #[serde(default)]
+    pub agent: String,
+    /// Omitted means every stage except `autonomy`; an explicit empty list delegates none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stages: Option<Vec<ReviewStage>>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub escalate: Vec<Escalation>,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
+#[serde(rename_all = "kebab-case")]
+pub enum InboxStage {
+    Setup,
+    Design,
+    Plan,
+    Implement,
+    Release,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ValueEnum)]
+#[serde(rename_all = "lowercase")]
+pub enum InboxKind {
+    Question,
+    Decision,
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum InboxStatus {
+    Open,
+    Answered,
+    Withdrawn,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Inbox {
+    pub schema_version: u32,
+    pub items: Vec<InboxItem>,
+}
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct InboxItem {
+    pub id: String,
+    pub kind: InboxKind,
+    pub blocking: bool,
+    pub stage: InboxStage,
+    pub text: String,
+    #[serde(default)]
+    pub options: Vec<String>,
+    #[serde(default)]
+    pub context: Vec<String>,
+    pub created_at: DateTime<Utc>,
+    pub status: InboxStatus,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answer: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answered_by: Option<Actor>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answered_at: Option<DateTime<Utc>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rationale: Option<String>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -222,6 +310,16 @@ pub struct Decision {
     /// Component → sha256 at decision time (issue #6); absent in older decisions.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub snapshot: BTreeMap<String, String>,
+    /// Who recorded the decision (feature 016). Absent means a human decision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub actor: Option<Actor>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rationale: Option<String>,
+    /// Autonomy policy hash for agent decisions; a later policy change invalidates them.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub autonomy_fingerprint: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub inbox_refs: Vec<String>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -367,6 +465,8 @@ pub enum ReviewStage {
     Design,
     Release,
     Setup,
+    /// Human confirmation of the domain autonomy policy; never delegable.
+    Autonomy,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

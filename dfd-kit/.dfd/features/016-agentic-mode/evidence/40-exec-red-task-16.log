@@ -1,0 +1,52 @@
+$ sh -c cargo test --locked --offline --test workflow agent_release_is_declared_at_the_top_of_the_report; r=$?; python3 -m unittest tests.test_release_notes; p=$?; [ $r -eq 0 ] && [ $p -eq 0 ]
+# executed_at: 2026-12-06T16:02:29.396806Z
+
+running 1 test
+test agent_release_is_declared_at_the_top_of_the_report ... FAILED
+
+failures:
+
+---- agent_release_is_declared_at_the_top_of_the_report stdout ----
+
+thread 'agent_release_is_declared_at_the_top_of_the_report' (24264358) panicked at tests/workflow.rs:5080:28:
+# DFD release review
+
+Gate: "approved-with-conditions"
+
+
+## Recorded decisions
+
+- approved: human, TL, 2026-12-06T16:02:28.972995+00:00
+
+## Recorded decisions
+
+- approved-with-conditions: agent (bot), bot, 2026-12-06T16:02:29.112313+00:00
+
+Structural checks require semantic review by the responsible person. The CLI does not contact stakeholders, configure resources or execute rollout.
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    agent_release_is_declared_at_the_top_of_the_report
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 117 filtered out; finished in 1.08s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+error: test failed, to rerun pass `--test workflow`
+F.......
+======================================================================
+FAIL: test_agent_approval_with_conditions_is_declared_in_both_languages (tests.test_release_notes.ReleaseNotesTest.test_agent_approval_with_conditions_is_declared_in_both_languages)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/martoeporedia/lavori/dfd-framework/dfd-kit/tests/test_release_notes.py", line 90, in test_agent_approval_with_conditions_is_declared_in_both_languages
+    self.assertIn("Agent-approved release by bot (approved-with-conditions", notes)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'Agent-approved release by bot (approved-with-conditions' not found in '## English\n\n### Added\n\n- First release.\n\n## Italiano\n\n### Aggiunto\n\n- Prima release.\n'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.130s
+
+FAILED (failures=1)
+# exit_code: 1

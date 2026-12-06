@@ -1,0 +1,178 @@
+$ sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py
+# executed_at: 2026-12-06T15:39:11.324816Z
+
+running 2 tests
+test i18n::tests::formatting_preserves_user_values_and_restores_language_scope ... ok
+test dod_tests::dod_units_bind_definitions_and_fail_closed ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 117 tests
+test adoption_observation_requires_sources_and_domain_must_be_in_scope ... ok
+test agent_decisions_require_confirmed_policy_and_are_marked ... ok
+test agent_phase_zero_confirmation_goes_stale_with_the_policy ... ok
+test agent_decision_rejections_are_explicit ... ok
+test agent_can_approve_release_with_a_confirmed_policy ... ok
+test approval_requires_explicit_human_confirmation ... ok
+test acceptance_change_requires_new_green_for_the_criterion ... ok
+test agent_answers_and_links_queue_items ... ok
+test autonomy_invalid_policy_fails_closed ... ok
+test autonomy_policy_confirmation_and_downgrade ... ok
+test awaiting_answer_blocks_design_until_answered ... ok
+test bilingual_conflicts_do_not_change_language_or_files ... ok
+test bilingual_help_and_diagnostics_preserve_machine_and_user_values ... ok
+test baseline_gaps_outside_scope_do_not_block_pilot_design ... ok
+test bilingual_invalid_preferences_and_symlinks_are_rejected_before_install ... ok
+test all_adapters_install_embedded_skills_and_preserve_instructions ... ok
+test changed_risk_requires_new_assessment_and_invalidates_review ... ok
+test classification_is_proportional_and_new_service_uses_full ... ok
+test concurrent_mutation_lock_is_preserved ... ok
+test changed_source_blocks_release_and_updated_evidence_requires_rollout_refresh ... ok
+test bilingual_release_scaffolding_and_checks_use_english ... ok
+test bilingual_switch_preserves_approved_design_and_localizes_generated_plan ... ok
+test acceptance_files_bind_the_criterion_to_the_design ... ok
+test changes_criteria_require_coverage_or_justified_exclusion ... ok
+test bilingual_project_language_resources_and_preservation ... ok
+test conditional_decision_records_owner_and_due_phase ... ok
+test date_with_offset_is_accepted_and_future_date_is_rejected ... ok
+test default_language_is_english_without_preference ... ok
+test criterion_change_asks_only_for_a_new_green_when_a_valid_red_exists ... ok
+test criteria_fingerprints_require_new_green_after_a_criterion_changes ... ok
+test design_conditions_due_before_release_must_be_reconfirmed ... ok
+test doctor_works_without_project_or_external_tools ... ok
+test development_requires_current_human_design_approval ... ok
+test bilingual_english_resources_work_in_every_adapter_offline ... ok
+test development_verifies_and_can_be_resumed_without_changing_work ... ok
+test development_conditions_are_not_silently_resolved ... ok
+test dfd_exec_records_ci_check_and_keeps_the_ci_gate ... ok
+test dfd_exec_runs_and_records_red_green_and_suite ... ok
+test epic_date_without_time_means_start_of_the_day_in_utc ... ok
+test feature_spec_template_and_paypal_example_are_not_swapped ... ok
+test independent_features_keep_state_separate ... ok
+test full_release_uses_full_checklist_and_requires_operational_resources ... ok
+test individual_defaults_need_no_team_context_or_second_reviewer ... ok
+test independent_review_rejects_an_agent_release_decision ... ok
+test document_changes_require_review_reconfirmation_and_keep_history ... ok
+test init_adds_missing_setup_files_and_preserves_local_changes ... ok
+test iterative_specification_preserves_work_and_exposes_questions ... ok
+test installed_bundles_follow_english_primary_layout ... ok
+test kit_resources_adopt_unforeseen_states_revision ... ok
+test lifecycle_invalid_policy_is_not_ignored ... ok
+test lifecycle_development_completes_locally_and_never_enters_release ... ok
+test effective_phase_follows_gates_and_verify_does_not_regress_phase ... ok
+test lifecycle_local_suite_requires_success_fresh_logs_and_final_chronology ... ok
+test domain_changes_invalidate_its_reviews_and_local_templates_are_used ... ok
+test lifecycle_policy_changes_invalidate_reviews_and_existing_release ... ok
+test lockfiles_next_to_manifest_entrypoints_enter_the_design_fingerprint ... ok
+test malformed_risk_does_not_modify_state ... ok
+test modified_managed_file_stops_installation_before_any_changes ... ok
+test partial_specification_is_preserved ... ok
+test development_rejects_incomplete_unknown_failed_or_unordered_evidence ... ok
+test nonfunctional_execution_requires_success_and_unchanged_log ... ok
+test pending_ratification_appears_and_human_decision_closes_it ... ok
+test placeholder_design_blocks_approval ... ok
+test phase_zero_needs_a_human_confirmation_on_new_domains ... ok
+test log_markers_warn_on_passing_logs_without_changing_the_gate ... ok
+test plan_refresh_preserves_tasks_and_requires_new_evidence ... ok
+test queue_appends_dedupes_and_answers ... ok
+test quoted_placeholders_do_not_block_review ... ok
+test planned_resources_need_conditional_decision_and_activation_evidence ... ok
+test lifecycle_release_ci_policy_and_legacy_default_remain_strict ... ok
+test rapid_behavior_fix_requires_real_regression_without_extra_solo_gate ... ok
+test rapid_editorial_uses_pertinent_check_without_artificial_red ... ok
+test pre_release_requires_current_development_and_preserves_partial_files ... ok
+test rapid_invalid_logs_dates_and_regression_order_never_verify ... ok
+test rapid_preserves_record_rejects_collisions_and_promotes_with_origin ... ok
+test rapid_escalates_unknown_critical_contract_and_medium_risks ... ok
+test rapid_reviews_and_logs_are_bound_to_files_and_revision ... ok
+test ready_resource_requires_proof_even_with_complete_owner_and_reference ... ok
+test plan_questions_missing_coverage_and_partial_artifacts_block_development ... ok
+test release_changes_requested_preserves_human_history_on_incomplete_preparation ... ok
+test release_requires_a_real_communication_record ... ok
+test release_queue_blocks_release_until_answered ... ok
+test review_reports_mark_the_decision_actor ... ok
+test repeated_init_preserves_domain_work_and_is_fingerprint_stable ... ok
+test release_checks_rollout_progression_and_observation_duration_independently ... ok
+test rollout_resume_preserves_content_phase_and_review ... ok
+test release_review_requires_completion_and_human_decision_separate_from_design ... ok
+test rollout_and_notes_changes_invalidate_release_review_without_losing_history ... ok
+test selective_review_ignores_unrelated_domain_changes_but_tracks_contracts ... ok
+test selective_review_dod_ids_outside_units_and_prefixes_fail_closed ... ok
+test setup_blocks_design_and_is_visible_without_features ... ok
+test semantic_notes_and_adoption_changes_invalidate_review ... ok
+test selective_review_tracks_dod_sections_and_bare_references ... ok
+test setup_warns_when_the_default_lifecycle_applies ... ok
+test selective_review_tracks_dod_text_of_selected_criteria ... ok
+test selective_review_dod_obfuscated_ids_fail_closed ... ok
+test selective_review_dod_parsing_fails_closed ... ok
+test source_roots_bind_the_final_suite_to_the_current_files ... ok
+test selective_review_dod_commonmark_variants_are_tracked ... ok
+test skills_guide_unforeseen_states_and_added_criteria ... ok
+test specification_cannot_be_overwritten ... ok
+test suite_entrypoints_bind_the_suite_script_to_the_design ... ok
+test symlinks_cannot_redirect_managed_writes_or_artifact_reads ... ok
+test source_logs_and_plan_changes_invalidate_development ... ok
+test switch_adapter_keeps_feature_and_review_without_duplicate_entrypoints ... ok
+test release_rejects_invalid_coverage_steps_tests_communications_and_questions ... ok
+test traversal_and_unowned_manifest_paths_are_rejected ... ok
+test task_without_red_needs_a_design_declaration_and_a_justification ... ok
+test unmanaged_compatible_skill_is_preserved_and_blocks_installation ... ok
+test status_exit_reports_blocked_gates_for_features_changes_and_all ... ok
+test unknown_risk_does_not_become_low_or_allow_specification ... ok
+test skills_guide_pilot_gaps_of_wave_three ... ok
+test stale_review_lists_what_changed_after_the_decision ... ok
+test unsupported_json_schema_preserves_assessed_state ... ok
+test undeclared_source_files_yield_one_summary_warning ... ok
+test undeclared_acceptance_files_are_warned ... ok
+test team_requires_independent_review_and_integrated_current_evidence ... ok
+
+test result: ok. 117 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 39.95s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{
+  "resources": 34,
+  "runtime_dependencies": [],
+  "skills": [
+    "dfd-assess",
+    "dfd-auto",
+    "dfd-feature",
+    "dfd-implement",
+    "dfd-init",
+    "dfd-plan",
+    "dfd-pre-release",
+    "dfd-review-design",
+    "dfd-review-release",
+    "dfd-setup",
+    "dfd-specify",
+    "dfd-status",
+    "dfd-verify"
+  ],
+  "version": "0.5.0"
+}
+57 document pairs; 342 messages; 0 errors
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.87s
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.85s
+     Running unittests src/lib.rs (target/debug/deps/dfd_kit-5ab6c76223172ab2)
+     Running unittests src/main.rs (target/debug/deps/dfd-39b8a03298cb4665)
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+   Doc-tests dfd_kit
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `release` profile [optimized] target(s) in 11.18s
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 0.674s
+
+OK
+# exit_code: 0

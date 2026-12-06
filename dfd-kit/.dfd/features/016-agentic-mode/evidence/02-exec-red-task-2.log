@@ -1,0 +1,26 @@
+$ cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow autonomy_policy_confirmation_and_downgrade
+# executed_at: 2026-12-05T22:49:58.647157Z
+
+running 1 test
+test autonomy_policy_confirmation_and_downgrade ... FAILED
+
+failures:
+
+---- autonomy_policy_confirmation_and_downgrade stdout ----
+
+thread 'autonomy_policy_confirmation_and_downgrade' (22483272) panicked at tests/workflow.rs:4278:5:
+assertion `left == right` failed
+  left: Null
+ right: "interactive"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    autonomy_policy_confirmation_and_downgrade
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.87s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (/tmp/dfd-base/dfd-kit/target/debug/deps/workflow-6126a3ecc6e1940a)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

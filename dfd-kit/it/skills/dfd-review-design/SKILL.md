@@ -21,3 +21,5 @@ Per un record rapido individuale completo usare `verify` senza seconda approvazi
 Con design approvato e attuale proseguire con `dfd-plan` e sviluppo TDD. L'approvazione del design non autorizza automaticamente un deploy. Riportare esito, condizioni e prossima azione.
 
 Per un record rapido non aprire un nuovo design se ripristina il contratto indicato. Verificare problema, ambito e test pertinenti nel solo record. Senza independent_review il singolo dev non deve esprimere una seconda approvazione; con policy team registrare la review PR effettiva una sola volta usando decide. Non inventare decisioni. Per light/full un reviewer delegato può registrare la review pertinente già espressa nella PR.
+
+Controllare `autonomy.mode`, `awaiting` e `pending_ratification`. Una decisione dell'agente vale solo con policy confermata e stage delegato; resta marcata come dell'agente e non va presentata come umana o come review indipendente.

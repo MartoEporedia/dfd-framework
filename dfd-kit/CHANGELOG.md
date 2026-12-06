@@ -4,6 +4,20 @@
 
 All notable changes to DFD Kit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Each version is published as a [GitHub release](https://github.com/MartoEporedia/dfd-framework/releases) with binaries and checksums.
 
+## [0.5.0] - 2026-12-06
+
+### Added
+
+- Agentic mode (feature 016): a domain can declare `.dfd/domains/<domain>/autonomy.json` with mode interactive, supervised or autonomous. `supervised` routes doubts and human decisions through `.dfd/features/<id>/inbox.json`; `autonomous` additionally lets an agent record setup/design/release decisions marked `actor: "agent"`, with rationale, autonomy fingerprint and linked queue items.
+- Queue commands: `dfd ask` appends a question or decision request without overwriting existing items or duplicating open identical ones; `dfd inbox [<id>]` lists open items blocking-first and exits 2 while a blocking item is open; `dfd answer` records a human (`--human-confirmed`) or agent (`--actor agent --rationale`) answer. A blocking item makes status/reviews `awaiting-answer`.
+- `dfd decide --actor agent` (alternative to `--human-confirmed`) is accepted only with a confirmed autonomous policy, a delegated stage, a non-empty rationale and no matching escalation; the stage `autonomy` is never delegable and is confirmed by a human with `dfd decide --stage autonomy --domain <domain> --human-confirmed`.
+- `status` and `inbox` expose `autonomy`, `awaiting` and `pending_ratification`; design, development and release reports mark each decision's actor; a release whose latest decision is the agent's (approved, with or without conditions) is declared at the top of the release review and in the generated release notes, in English and Italian, pending ratification. A human ratification identical to the agent's design decision (same fingerprint, verdict and conditions) does not invalidate the release preparation. Agent decisions never satisfy `independent_review`.
+
+### Changed
+
+- Upgrade note: decisions recorded with `actor` are rejected by earlier CLIs (`deny_unknown_fields`); projects with agent decisions require 0.5.0. A policy change invalidates agent decisions, Phase 0 confirmations included, through `autonomy_fingerprint`; human decisions remain valid and the domain falls back to `supervised`. Domains without `autonomy.json` keep the interactive behavior.
+- A JSON file of the project with a syntax error is now named in the error (`Invalid JSON in <path>`), like files with a wrong structure; the file is never rewritten.
+
 ## [0.4.0] - 2026-12-05
 
 ### Added

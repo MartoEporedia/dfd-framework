@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "design_fingerprint": "59d4d7d7381b2694f5700714cc63258a1a7a9c0fcc3bb07178524e1bf0221b55",
+  "tasks": [
+    {
+      "id": "task-1",
+      "owner": "manutentore del repository",
+      "description": "Modello della policy e caricamento di autonomy.json",
+      "criteria": [
+        "SEC-01",
+        "SLO-01",
+        "SLO-03"
+      ],
+      "implementation": "In src/model.rs aggiungere enum AutonomyMode (interactive, supervised, autonomous), struct Autonomy {schema_version, mode, agent, stages, escalate} e struct Escalation {dimension, level} con deny_unknown_fields e default documentati: file assente = interactive, stages omesso = tutti gli stage, escalate omesso = vuoto. Caricare la policy in src/lib.rs con Store::path su .dfd/domains/<dominio>/autonomy.json, riusando i controlli esistenti su symlink e confini del progetto; JSON malformato, mode sconosciuto o schema non supportato producono un errore che nomina il percorso e lasciano il dominio interattivo. Esporre un helper effective_autonomy(store, domain) che restituisce modalita, policy e impronta sha256 del file, usato dai task successivi. Nessun effetto sui domini senza autonomy.json.",
+      "verification": "Red/green in tests/workflow.rs: file assente = interactive; supervised e autonomous validi letti con default corretti; JSON malformato, mode sconosciuto e schema diverso da 1 danno errore con il percorso e comportamento interactive; autonomy.json con symlink fuori dal progetto rifiutato; comandi esistenti invariati sui domini senza file."
+    },
+    {
+      "id": "task-2",
+      "owner": "manutentore del repository",
+      "description": "Conferma umana dello stage autonomy e downgrade su policy cambiata",
+      "criteria": [
+        "SEC-03"
+      ],
+      "implementation": "In src/model.rs estendere ReviewStage con Autonomy; in src/cli.rs accettare --stage autonomy con --domain e rifiutare --file; in src/lib.rs salvare la conferma in .dfd/domains/<dominio>/autonomy-decisions.json con Decision.autonomy_fingerprint = sha256 di autonomy.json e snapshot dei componenti del dominio. Lo stage autonomy non e mai delegabile: --actor agent su questo stage e errore. Se la decisione umana non e aggiornata rispetto all'impronta corrente del file, effective_autonomy scende a supervised (mai piu permissivo), status mostra stale-review con il motivo e i gate di design/release continuano a richiedere una decisione consentita dalla policy effettiva. La conferma richiede --human-confirmed come le altre decisioni umane.",
+      "verification": "Red/green: conferma valida approvata e visibile in status; modifica di autonomy.json dopo la conferma produce stale-review e modalita effettiva supervised; --actor agent sullo stage autonomy rifiutato senza scrivere la decisione; conferma con file assente o malformato impossibile; storico delle conferme preservato."
+    },
+    {
+      "id": "task-3",
+      "owner": "manutentore del repository",
+      "description": "Coda versionata: modelli e comandi ask e inbox",
+      "criteria": [
+        "SEC-01",
+        "SEC-02",
+        "OBS-01",
+        "SLO-03"
+      ],
+      "implementation": "In src/model.rs aggiungere Inbox {schema_version, items} e InboxItem {id, kind, blocking, stage, text, options, context, created_at, status, answer, answered_by, answered_at, rationale} con deny_unknown_fields. In src/cli.rs aggiungere Ask {id, text, option ripetibile, blocking, stage, context ripetibile} e Inbox {id opzionale}. In src/lib.rs leggere e scrivere .dfd/features/<id>/inbox.json solo nei percorsi previsti, con le primitive atomiche e il lock di Store; ask aggiunge una voce senza riscrivere le esistenti e una domanda identica gia aperta (stesso text e stage) restituisce quella esistente; inbox elenca le voci aperte di una feature o di tutte, bloccanti per prime, con il comando per rispondere, e termina con exit 2 se esiste una voce bloccante aperta, 0 altrimenti. File malformato o feature inesistente danno errore con percorso o id e non riscrivono la coda.",
+      "verification": "Red/green: append preserva byte per byte le voci esistenti; domanda duplicata non aggiunta; exit code 2/0 e ordinamento bloccanti-prima; contesto con artefatto assente resta valido ma segnalato; inbox.json malformato e id inesistente danno errore senza riscrittura; symlink e confini del progetto rispettati; scritture atomiche verificate con il lock esistente."
+    },
+    {
+      "id": "task-4",
+      "owner": "manutentore del repository",
+      "description": "Gate awaiting-answer su status, review-design e review-release",
+      "criteria": [
+        "OBS-01"
+      ],
+      "implementation": "In src/lib.rs e src/release.rs calcolare le voci bloccanti aperte con stage uguale o precedente alla fase corrente (ordine setup, design, plan, implement, release) e, se presenti, impostare gate awaiting-answer in status_feature, review del design e status della release, con id, testo e comando di risposta nel payload. Come awaiting-human-review, per status non e un gate bloccato: exit 0 e nessuna voce in blocking_gates; decide non puo approvare finche la voce bloccante e aperta. Il campo next della feature punta al comando answer. Le voci non bloccanti e quelle answered/withdrawn non cambiano il gate; una voce che riferisce un artefatto rimosso resta valida ed e segnalata.",
+      "verification": "Red/green per ciascuno stage della coda: voce bloccante in design blocca design e non release, voce in release blocca la release, voce plan/implement blocca lo sviluppo; status exit 0 con awaiting-answer; answer sblocca il gate; voci non bloccanti ignorate; decide rifiutato con voce aperta; segnalazione artefatto assente."
+    },
+    {
+      "id": "task-5",
+      "owner": "manutentore del repository",
+      "description": "Risposta umana alla coda con il comando answer",
+      "criteria": [
+        "SEC-02",
+        "OBS-01"
+      ],
+      "implementation": "In src/cli.rs aggiungere Answer {id, item, choice opzionale, text opzionale, rationale, human_confirmed}; in src/lib.rs validare che la voce esista e sia open, che --choice sia un indice valido fra le options o che --text sia non vuoto, e registrare status answered, answer, answered_by human, answered_at, rationale senza toccare le altre voci ne gli altri campi. La risposta non approva alcun gate: se la voce era una decisione, la skill esegue poi dfd decide con il riferimento alla voce. Scrittura atomica e preservazione delle voci esistenti; voce inesistente o gia chiusa e errore senza riscrittura.",
+      "verification": "Red/green: scelta valida e testo libero registrati; indice fuori intervallo, voce inesistente, voce gia answered e file malformato rifiutati senza modifiche; risposta non cambia il gate di design o release; idempotenza e preservazione delle altre voci; exit code coerente."
+    },
+    {
+      "id": "task-6",
+      "owner": "manutentore del repository",
+      "description": "Decisioni dell'agente con decide --actor agent",
+      "criteria": [
+        "SEC-03",
+        "OBS-02",
+        "SLO-01"
+      ],
+      "implementation": "In src/cli.rs rendere --human-confirmed e --actor <human|agent> mutuamente esclusivi e obbligatori (uno dei due), aggiungere --rationale e --inbox ripetibile; in src/model.rs estendere Decision con actor, rationale, autonomy_fingerprint e inbox_refs opzionali, cosi le decisioni storiche restano valide come human. In src/lib.rs (decide, decide_setup) e src/release.rs (decide) accettare l'attore agent solo se: rationale non vuota; policy autonomous e confermata e aggiornata; lo stage e tra stages; lo stage non e autonomy; nessuna voce di escalate corrisponde ai livelli correnti di risk.json. In tal caso reviewer e il nome dell'agente della policy, actor e agent e si salvano rationale, autonomy_fingerprint e riferimenti alle voci chiuse. Ogni rifiuto nomina il motivo e non scrive decisioni; il percorso umano resta invariato.",
+      "verification": "Red/green per ogni rifiuto: nessuna policy, policy supervised, policy stale, stage non delegato, stage autonomy, escalation security high, rationale vuota, --actor con --human-confirmed; successi per setup, design e release con i campi serializzati attesi e reviewer uguale al nome dell'agente; nessuna scrittura su errore; decisioni senza actor lette come umane."
+    },
+    {
+      "id": "task-7",
+      "owner": "manutentore del repository",
+      "description": "Risposte dell'agente e collegamento delle voci alla decisione",
+      "criteria": [
+        "SEC-03",
+        "OBS-02"
+      ],
+      "implementation": "Estendere il comando answer con --actor agent --rationale: consentito solo con policy autonomous confermata e aggiornata, per voci non soggette a escalation, e registra answered_by agent e rationale lasciando la voce visibile. In src/lib.rs e src/release.rs validare --inbox su decide: ogni voce deve esistere, essere answered, essere stata chiusa dall'agente e appartenere allo stage della decisione; i riferimenti sono salvati in Decision.inbox_refs. Una voce aperta, di un altro stage o chiusa da un umano e un errore che nomina la voce e non scrive la decisione.",
+      "verification": "Red/green: risposta agente consentita in autonoma e rifiutata in supervised o su escalation; riferimenti persistiti nella decisione; voce inesistente, aperta, di altro stage o umana rifiutata; la voce resta consultabile in inbox con answered_by agent."
+    },
+    {
+      "id": "task-8",
+      "owner": "manutentore del repository",
+      "description": "Invalidazione per policy cambiata ed esclusione dalla review indipendente",
+      "criteria": [
+        "SEC-03",
+        "SLO-01"
+      ],
+      "implementation": "In src/lib.rs e src/release.rs trattare una decisione con actor agent come non aggiornata quando autonomy_fingerprint non coincide con l'impronta corrente della policy confermata, anche se il resto del fingerprint e invariato: gate stale-review, motivo esplicito e nessun conteggio come decisione valida. Una decisione umana resta valida per un cambio della sola policy (il dominio torna supervised). In src/collaboration.rs una decisione dell'agente non soddisfa independent_review: il gate resta in attesa e il messaggio lo dichiara.",
+      "verification": "Red/green: cambio di autonomy.json invalida la decisione agente e non quella umana; design e release riportano il motivo; independent_review attiva con approvazione agente resta non soddisfatta; mutanti sui nuovi confronti intercettati."
+    },
+    {
+      "id": "task-9",
+      "owner": "manutentore del repository",
+      "description": "Ratifica, revoca e voci da ratificare in status e inbox",
+      "criteria": [
+        "OBS-01",
+        "OBS-02"
+      ],
+      "implementation": "In src/lib.rs e src/release.rs calcolare le decisioni agente non seguite da una decisione umana sullo stesso stage e fingerprint e pubblicarle come pending_ratification in status e inbox, informative e fuori da blocking/exit code. Una decisione umana successiva approved ratifica, changes-requested revoca e blocca il gate come oggi; entrambe restano nella cronologia nell'ordine di registrazione. La ratifica richiede lo stage corrispondente e non riscrive la decisione agente.",
+      "verification": "Red/green: elenco da ratificare presente dopo una decisione agente e assente dopo ratifica o revoca; revoca blocca il gate; exit code e blocking invariati dalla sola presenza informativa; cronologia con entrambe le decisioni; nessuna riscrittura della decisione agente."
+    },
+    {
+      "id": "task-10",
+      "owner": "manutentore del repository",
+      "description": "Attore visibile in status, report di review e release notes",
+      "criteria": [
+        "OBS-01",
+        "UX-01"
+      ],
+      "implementation": "In src/lib.rs e src/release.rs includere actor, reviewer e rationale nelle viste di status; in design-review.md, development-review.md e nel report di review di release marcare ogni decisione come umana o dell'agente e dichiarare in testa un rilascio approvato dall'agente; in src/lib.rs/release_notes.py generare le note con la stessa marcatura in EN e IT. Aggiungere i messaggi localizzati in i18n/en.json e nelle stringhe italiane, senza cambiare i codici dei gate.",
+      "verification": "Red/green sulle stringhe dei report e delle note nelle due lingue; status espone actor; una release approvata dall'agente e dichiarata in testa; check_translations senza errori; nessuna decisione agente presentata come umana."
+    },
+    {
+      "id": "task-11",
+      "owner": "manutentore del repository",
+      "description": "Testo SEC-03 in DoD e criteri, con riconferma del design",
+      "criteria": [
+        "SEC-03",
+        "UX-01"
+      ],
+      "implementation": "Dopo il merge della 015 (gia avvenuto) aggiornare .dfd/domains/dfd-kit/dod.md e .dfd/domains/dfd-kit/criteria.json con il testo SEC-03 confermato nella specifica §5: decisioni umane solo se espresse e pertinenti; decisioni dell'agente solo con policy confermata da un umano, sempre marcate e mai conteggiate come umane o indipendenti; le modifiche invalidano i fingerprint previsti. Poiche il testo e una dipendenza del design, registrare la riconferma gia espressa dal manutentore in chat il 2026-12-05 (nota della specifica §7) con dfd decide --stage design e poi eseguire dfd plan 016-agentic-mode --refresh, che preserva i task e riallinea il fingerprint. Eseguire questo task prima di registrare evidenze di sviluppo.",
+      "verification": "Status mostra stale-review subito dopo la modifica e approved dopo la riconferma; plan --refresh conserva i task e aggiorna design_fingerprint; dod.md e criteria.json contengono il testo confermato; check_translations e controllo placeholder senza errori; nessun'altra modifica di design introdotta."
+    },
+    {
+      "id": "task-12",
+      "owner": "manutentore del repository",
+      "description": "Skill dfd-auto, skill aggiornate, contratto e documenti del framework",
+      "criteria": [
+        "UX-01",
+        "UX-02",
+        "SLO-01"
+      ],
+      "implementation": "Creare skills/dfd-auto/SKILL.md e it/skills/dfd-auto/SKILL.md: la skill legge status, esegue la skill del prossimo passo, lavora su cio che non dipende da voci bloccanti, scrive nella coda i dubbi e le richieste di decisione e termina con il riepilogo e il comando answer; in modalita interactive rifiuta di partire e rimanda alle skill esistenti. Aggiornare dfd-specify, dfd-review-design, dfd-review-release, dfd-setup e dfd-status (EN e IT) per ask, inbox, answer, actor e modalita. Aggiornare templates/contratto_toolkit.md con comandi, schemi, stage autonomy e semantica dell'attore; fondamenta.md, raci.md e processo-e2e.md EN e IT con la delega esplicita e la responsabilita residua; i18n/documents.json per le nuove risorse; CHANGELOG.md e it/CHANGELOG.md con la 0.5.0 e l'incompatibilita delle CLI precedenti con le decisioni dell'agente. Installare dfd-auto in tutti gli adapter.",
+      "verification": "dfd doctor verde con 13 skill in ogni adapter; check_translations 0 errori; test red/green sul conteggio delle skill installate e sul manifesto; dfd-auto rifiutata in interactive e usata nel pilota; lettura manuale EN e IT di contratto, fondamenta, raci, processo e CHANGELOG; nessun link relativo rotto."
+    },
+    {
+      "id": "task-13",
+      "owner": "manutentore del repository",
+      "description": "Mutanti curati sui nuovi gate",
+      "criteria": [
+        "COST-02",
+        "SLO-02"
+      ],
+      "implementation": "In mutations/gates.json aggiungere mutanti con frammenti reali per: controllo della modalita autonomous, stage autonomy non delegabile, corrispondenza di escalate con risk.json, downgrade su policy stale, esclusione dalla review indipendente, invalidazione per autonomy_fingerprint, deduplica della coda, exit code di inbox e precedenza di awaiting-answer. Estendere scripts/mutation_test.py solo se i nuovi frammenti richiedono entrypoint o root; mantenere il runtime dei mutanti curati.",
+      "verification": "python3 scripts/mutation_test.py uccide tutti i mutanti nuovi e quelli esistenti, senza mutanti sopravvissuti; python3 -m unittest discover -s tests -p 'test_mutation_runner.py' verde; report con conteggio aggiornato."
+    },
+    {
+      "id": "task-14",
+      "owner": "manutentore del repository",
+      "description": "Evidenze reali, CI e pilota headless supervisionato e autonomo",
+      "criteria": [
+        "SLO-02",
+        "OBS-02"
+      ],
+      "implementation": "Registrare con dfd exec red e green per ogni task del piano, la suite finale con kind suite (cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings, cargo test --locked, cargo build --locked --release, dfd doctor, test Python, check_translations) e la CI reale della PR con kind ci, attendendo il run corrente con gh run watch e registrando il log con gh run view --log. Eseguire il pilota headless con Claude Code -p su un progetto di prova: in supervised da feature a review-release fermandosi solo sulle voci bloccanti della coda; in autonomous fino a release approvata, con ogni decisione marcata agent in state.json, status, report e release notes. Conservare i log come evidenze e preparare pre-release e review-release per la 0.5.0.",
+      "verification": "dfd verify arriva a ready-for-pre-release con evidenze reali e cronologia TDD valida; il log CI e successivo al green e riferito alla revisione corrente; i due piloti headless producono i risultati attesi e i loro log sono dichiarati nelle evidenze; nessuna evidenza scritta a mano; pre-release e review-release pronte per la decisione umana."
+    },
+    {
+      "id": "task-15",
+      "owner": "manutentore del repository",
+      "description": "Fase 0 confermata dall'agente invalidata dal cambio di policy; percorso negli errori di inbox.json",
+      "criteria": [
+        "SEC-03",
+        "OBS-01"
+      ],
+      "implementation": "In src/lib.rs setup_confirmation tratta come stale-review una conferma della Fase 0 con actor agent il cui autonomy_fingerprint non coincide con l'impronta corrente della policy, come già avviene per design e release (difetto trovato nella verifica del 2026-12-06). In src/inbox.rs un inbox.json malformato produce un errore che nomina il percorso, senza riscrivere la coda.",
+      "verification": "Red/green: conferma della Fase 0 dell'agente in autonomous, policy portata a supervised, setup stale-review; una conferma umana resta ready per il solo cambio di policy; ask su inbox.json malformato fallisce nominando il percorso e lascia il file invariato; mutante sul nuovo confronto."
+    },
+    {
+      "id": "task-16",
+      "owner": "manutentore del repository",
+      "description": "Rilascio approvato dall'agente dichiarato in testa al report e nelle note EN/IT, anche con condizioni",
+      "criteria": [
+        "SEC-03",
+        "UX-01"
+      ],
+      "implementation": "In src/release.rs il report di review di release dichiara subito dopo il gate un rilascio la cui ultima decisione è dell'agente (approved o approved-with-conditions), con agente e verdetto, in attesa di ratifica; le liste di decisioni hanno titoli distinti per design e release (src/lib.rs). In scripts/release_notes.py la dichiarazione vale anche per approved-with-conditions ed è scritta in inglese e in italiano. Lacune del task-10 emerse dal pilota headless autonomo del 2026-12-06.",
+      "verification": "Red/green: report di release con approvazione dell'agente con condizioni dichiarata in testa e titoli distinti; dichiarazione assente dopo la ratifica umana; note con dichiarazione EN e IT anche per approved-with-conditions; check_translations senza errori."
+    },
+    {
+      "id": "task-17",
+      "owner": "manutentore del repository",
+      "description": "La ratifica umana del design dell'agente non invalida pre-release e release",
+      "criteria": [
+        "SEC-03",
+        "SLO-01"
+      ],
+      "implementation": "In src/release.rs l'impronta di sviluppo usa la decisione di design ratificata quando l'ultima decisione è umana e conferma quella dell'agente con stessa impronta, stesso verdetto e stesse condizioni; in tutti gli altri casi resta l'ultima decisione, così le impronte dei rollout esistenti non cambiano. Difetto emerso dal pilota headless autonomo del 2026-12-06: ratificare il design dopo la release bloccava la release.",
+      "verification": "Red/green: design approvato dall'agente, pre-release allineata, ratifica umana identica, release non bloccata; una decisione umana diversa (verdetto o condizioni) continua a invalidare il rollout; mutante sul confronto."
+    }
+  ],
+  "open_questions": []
+}

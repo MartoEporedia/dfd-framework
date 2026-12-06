@@ -1,0 +1,11 @@
+$ cargo test --locked --offline --test workflow pending_ratification_appears_and_human_decision_closes_it
+# executed_at: 2026-12-05T22:51:08.192909Z
+
+running 1 test
+test pending_ratification_appears_and_human_decision_closes_it ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.96s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (target/debug/deps/workflow-6126a3ecc6e1940a)
+# exit_code: 0

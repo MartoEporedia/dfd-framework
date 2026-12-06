@@ -1,0 +1,16 @@
+$ sh -c cargo test --locked --offline --test workflow agent_release_is_declared_at_the_top_of_the_report && python3 -m unittest tests.test_release_notes
+# executed_at: 2026-12-06T16:09:10.093099Z
+
+running 1 test
+test agent_release_is_declared_at_the_top_of_the_report ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 117 filtered out; finished in 1.17s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.128s
+
+OK
+# exit_code: 0

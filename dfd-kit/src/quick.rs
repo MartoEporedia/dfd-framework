@@ -343,6 +343,12 @@ pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
     Ok((output, exit))
 }
 pub(super) fn decide(store: &Store, id: &str, input: HumanDecision) -> Result<(Value, i32)> {
+    if input.actor.is_some() {
+        return Err(Error::message(crate::localized_format!(
+            "I record rapidi restano fuori dalla modalità agentica: serve una decisione umana.",
+            "Quick records stay outside agentic mode: a human decision is required."
+        )));
+    }
     let mut change = read(store, id)?;
     if input.verdict == Verdict::ApprovedWithConditions {
         return Err(Error::message(

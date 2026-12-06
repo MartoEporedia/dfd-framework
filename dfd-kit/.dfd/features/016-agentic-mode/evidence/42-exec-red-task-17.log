@@ -1,0 +1,42 @@
+$ cargo test --locked --offline --test workflow ratifying_the_agent_design_keeps_the_release_preparation
+# executed_at: 2026-12-06T16:10:12.446424Z
+
+running 1 test
+test ratifying_the_agent_design_keeps_the_release_preparation ... FAILED
+
+failures:
+
+---- ratifying_the_agent_design_keeps_the_release_preparation stdout ----
+
+thread 'ratifying_the_agent_design_keeps_the_release_preparation' (24311575) panicked at tests/workflow.rs:5137:21:
+assertion `left == right` failed: args: ["review-release", "001-paypal"]
+stdout: {
+  "feature": "001-paypal",
+  "release": {
+    "checklist": "review_release_light.md",
+    "decisions": [],
+    "errors": [
+      "Rollout refers to earlier development: verify evidence and use pre-release --refresh."
+    ],
+    "gate": "blocked",
+    "next": "dfd-pre-release",
+    "pending_activation": [],
+    "warnings": []
+  }
+}
+
+stderr: 
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ratifying_the_agent_design_keeps_the_release_preparation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 118 filtered out; finished in 1.14s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

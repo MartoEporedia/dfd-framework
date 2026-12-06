@@ -1,0 +1,33 @@
+$ cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow queue_appends_dedupes_and_answers
+# executed_at: 2026-12-05T22:49:59.604831Z
+
+running 1 test
+test queue_appends_dedupes_and_answers ... FAILED
+
+failures:
+
+---- queue_appends_dedupes_and_answers stdout ----
+
+thread 'queue_appends_dedupes_and_answers' (22483382) panicked at tests/workflow.rs:4328:19:
+assertion `left == right` failed: args: ["ask", "001-paypal", "--text", "Quale provider usare?", "--option", "Provider A", "--option", "Provider B", "--blocking", "--stage", "design"]
+stdout: 
+stderr: error: unrecognized subcommand 'ask'
+
+Usage: dfd [OPTIONS] <COMMAND>
+
+For more information, try '--help'.
+
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    queue_appends_dedupes_and_answers
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.88s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (/tmp/dfd-base/dfd-kit/target/debug/deps/workflow-6126a3ecc6e1940a)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

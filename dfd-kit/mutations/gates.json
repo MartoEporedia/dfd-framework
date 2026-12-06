@@ -921,5 +921,165 @@
       "task_without_red_needs_a_design_declaration_and_a_justification"
     ],
     "purpose": "regression false richiede una motivazione non vuota."
+  },
+  {
+    "id": "autonomy-confirmation-check",
+    "file": "src/autonomy.rs",
+    "before": "        AutonomyMode::Autonomous if confirmed => AutonomyMode::Autonomous,",
+    "after": "        AutonomyMode::Autonomous => AutonomyMode::Autonomous,",
+    "tests": [
+      "autonomy_policy_confirmation_and_downgrade"
+    ],
+    "purpose": "Una policy autonoma non confermata non deve diventare effettiva."
+  },
+  {
+    "id": "autonomy-confirmed-fingerprint",
+    "file": "src/autonomy.rs",
+    "before": "        decision.decision != Verdict::ChangesRequested && decision.fingerprint == fingerprint",
+    "after": "        decision.decision != Verdict::ChangesRequested",
+    "tests": [
+      "autonomy_policy_confirmation_and_downgrade"
+    ],
+    "purpose": "Una conferma legata a un file modificato non deve restare valida."
+  },
+  {
+    "id": "autonomy-confirm-agent",
+    "file": "src/autonomy.rs",
+    "before": "    if input.actor.is_some() {",
+    "after": "    if false {",
+    "tests": [
+      "agent_decision_rejections_are_explicit"
+    ],
+    "purpose": "La conferma dello stage autonomy non può essere registrata dall'agente."
+  },
+  {
+    "id": "autonomy-escalation",
+    "file": "src/autonomy.rs",
+    "before": "        if current.is_some_and(|level| level >= escalation.level) {",
+    "after": "        if false {",
+    "tests": [
+      "agent_decision_rejections_are_explicit"
+    ],
+    "purpose": "Un'escalation corrispondente deve riportare la decisione a un umano."
+  },
+  {
+    "id": "agent-policy-fingerprint-gate",
+    "file": "src/lib.rs",
+    "before": "        if latest.autonomy_fingerprint != policy.fingerprint {",
+    "after": "        if false {",
+    "tests": [
+      "agent_decisions_require_confirmed_policy_and_are_marked"
+    ],
+    "purpose": "Un cambio della policy deve invalidare la decisione dell'agente."
+  },
+  {
+    "id": "decision-actor-marker",
+    "file": "src/lib.rs",
+    "before": "        actor: if agent { Some(Actor::Agent) } else { None },",
+    "after": "        actor: None,",
+    "tests": [
+      "agent_decisions_require_confirmed_policy_and_are_marked"
+    ],
+    "purpose": "Una decisione dell'agente deve restare marcata come tale."
+  },
+  {
+    "id": "queue-deduplication",
+    "file": "src/inbox.rs",
+    "before": "        .find(|item| open(item) && item.stage == stage && item.text == text)",
+    "after": "        .find(|_| false)",
+    "tests": [
+      "queue_appends_dedupes_and_answers"
+    ],
+    "purpose": "Una domanda identica ancora aperta non deve essere duplicata."
+  },
+  {
+    "id": "queue-blocking-exit",
+    "file": "src/inbox.rs",
+    "before": "        return Ok((value, if blocking { 2 } else { 0 }));",
+    "after": "        return Ok((value, 0));",
+    "tests": [
+      "queue_appends_dedupes_and_answers"
+    ],
+    "purpose": "inbox deve segnalare con exit 2 una voce bloccante aperta."
+  },
+  {
+    "id": "queue-awaiting-gate",
+    "file": "src/lib.rs",
+    "before": "    if inbox::first_blocking(store, &state.id, inbox::Gate::Design)?.is_some() {",
+    "after": "    if false {",
+    "tests": [
+      "awaiting_answer_blocks_design_until_answered"
+    ],
+    "purpose": "Una voce bloccante deve rendere il gate awaiting-answer."
+  },
+  {
+    "id": "queue-agent-reference",
+    "file": "src/inbox.rs",
+    "before": "        if item.status != InboxStatus::Answered\n            || item.answered_by != Some(Actor::Agent)\n            || item.stage != stage",
+    "after": "        if item.status != InboxStatus::Answered\n            || item.stage != stage",
+    "tests": [
+      "agent_answers_and_links_queue_items"
+    ],
+    "purpose": "Una decisione dell'agente può collegare solo voci chiuse dall'agente."
+  },
+  {
+    "id": "pending-ratification-actor",
+    "file": "src/inbox.rs",
+    "before": "        if decision.actor == Some(Actor::Agent) {",
+    "after": "        if true {",
+    "tests": [
+      "pending_ratification_appears_and_human_decision_closes_it"
+    ],
+    "purpose": "Solo le decisioni dell'agente restano in attesa di ratifica."
+  },
+  {
+    "id": "independent-review-agent-exclusion",
+    "file": "src/release.rs",
+    "before": "        if crate::collaboration::policy(store, &state.domain)?.independent_review {",
+    "after": "        if false {",
+    "tests": [
+      "independent_review_rejects_an_agent_release_decision"
+    ],
+    "purpose": "Una decisione dell'agente non deve soddisfare la review indipendente."
+  },
+  {
+    "id": "setup-agent-autonomy-stale",
+    "file": "src/lib.rs",
+    "before": "    if latest.actor == Some(Actor::Agent)\n        && latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "after": "    if false\n        && latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "tests": [
+      "agent_phase_zero_confirmation_goes_stale_with_the_policy"
+    ],
+    "purpose": "Una Fase 0 confermata dall'agente non deve restare valida dopo un cambio della policy di autonomia."
+  },
+  {
+    "id": "setup-agent-autonomy-human-kept",
+    "file": "src/lib.rs",
+    "before": "    if latest.actor == Some(Actor::Agent)\n        && latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "after": "    if latest.actor != Some(Actor::Agent) || latest.autonomy_fingerprint != autonomy::effective(store, domain)?.fingerprint\n    {\n        return Ok(Some((\"stale-review\", Value::Null)));",
+    "tests": [
+      "agent_phase_zero_confirmation_goes_stale_with_the_policy"
+    ],
+    "purpose": "Una conferma umana della Fase 0 resta valida per il solo cambio di policy."
+  },
+  {
+    "id": "release-report-agent-declaration",
+    "file": "src/release.rs",
+    "before": "decision.actor == Some(Actor::Agent) && decision.decision != Verdict::ChangesRequested",
+    "after": "decision.decision != Verdict::ChangesRequested",
+    "tests": [
+      "agent_release_is_declared_at_the_top_of_the_report"
+    ],
+    "purpose": "Solo un rilascio la cui ultima decisione è dell'agente va dichiarato in testa come da ratificare."
+  },
+  {
+    "id": "release-ratified-design-decision",
+    "file": "src/release.rs",
+    "before": "            return Some(previous);",
+    "after": "            return Some(latest);",
+    "tests": [
+      "ratifying_the_agent_design_keeps_the_release_preparation"
+    ],
+    "purpose": "Una ratifica umana identica al design dell'agente non deve invalidare la preparazione al rilascio."
   }
 ]

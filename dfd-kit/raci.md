@@ -42,6 +42,8 @@ Roles: PM Product Manager/Owner; TL Tech Lead/Architect; DEV Developer; QA QA/SD
 
 <a id="2-descrizione-ruoli"></a>
 
+Agentic mode does not add a new accountable role: the human who confirms the autonomy policy remains accountable for the agent's setup, design and release decisions and may ratify or revoke them. An agent decision never replaces a human approval where the policy or independent review requires one.
+
 ## 2. Role descriptions
 
 ### PM (Product Manager / Product Owner)

@@ -10,6 +10,7 @@ changelogs need a non-empty section `## [X.Y.Z]`. Standard library only.
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 from pathlib import Path
@@ -55,9 +56,37 @@ def check(root: Path, tag: str) -> list[str]:
     return errors
 
 
+def agent_approval(root: Path) -> dict | None:
+    """Latest release decision across features, declared when the agent approved it, with or without conditions."""
+    latest = None
+    for path in sorted((root / ".dfd" / "features").glob("*/release-decisions.json")):
+        try:
+            decisions = json.loads(path.read_text()).get("decisions", [])
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not decisions:
+            continue
+        decision = decisions[-1]
+        if latest is None or decision.get("recorded_at", "") > latest.get("recorded_at", ""):
+            latest = decision
+    if latest is None or latest.get("actor") != "agent":
+        return None
+    if latest.get("decision") not in ("approved", "approved-with-conditions"):
+        return None
+    return latest
+
+
 def notes(root: Path, tag: str) -> str:
     version = TAG.match(tag).group(1)
     parts = []
+    approval = agent_approval(root)
+    if approval:
+        reviewer = approval.get("reviewer", "agent")
+        details = f"{approval.get('decision')}, {approval.get('recorded_at', '')}"
+        parts.append(
+            f"Agent-approved release by {reviewer} ({details}); pending human ratification.\n"
+            f"Rilascio approvato dall'agente {reviewer} ({details}); in attesa di ratifica umana."
+        )
     for name, language in CHANGELOGS:
         parts.append(f"## {language}\n\n{section((root / name).read_text(), version)}")
     return "\n\n".join(parts) + "\n"
