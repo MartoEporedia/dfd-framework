@@ -8,123 +8,74 @@ Red/green per l'epic non registrato, stale, con revisore diverso e changes-reque
 
 ## TDD tasks
 
-### task-1 – Satisfy OBS-01
+### task-1 – Ruolo product-owner nelle decisioni
 
 Owner: manutentore del repository
-Criteria: OBS-01
+Criteria: SLO-01, UX-01
 
-Implementation: Errori di review-design sull'epic con il comando da eseguire; pending_ratification e design-review.md marcano l'epic approvata dall'agente.
+Implementation: In src/model.rs aggiungere Role::ProductOwner (serializzato product-owner, ValueEnum); i report e le release notes mostrano il ruolo come gli altri; nessun vincolo tra ruolo e stage.
 
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
+Verification: Red/green in tests/workflow.rs: decide --role product-owner accettato e registrato come product-owner nella decisione e nel report di design.
 
-### task-2 – Satisfy OBS-02
-
-Owner: manutentore del repository
-Criteria: OBS-02
-
-Implementation: La decisione sull'epic registra attore, motivazione, fingerprint dell'epic e impronta della policy.
-
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
-
-### task-3 – Satisfy SEC-01
+### task-2 – Decisione umana sull'epic con decide --stage epic
 
 Owner: manutentore del repository
-Criteria: SEC-01
+Criteria: OBS-02, SEC-01, SEC-02, SLO-03
 
-Implementation: epic-decisions.json letto solo nel percorso della feature con le regole esistenti su symlink e confini.
+Implementation: ReviewStage::Epic; dispatch di decide con ID di feature verso una nuova funzione che salva in .dfd/features/<id>/epic-decisions.json (forma SetupDecisions) con fingerprint = sha256 dell'oggetto epic di design.json e snapshot dell'epic; rifiuto di --domain, --file, record rapidi e di una voce bloccante di stage design aperta (awaiting-answer); design.json non viene riscritto.
 
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
+Verification: Red/green: decisione umana registrata con fingerprint e attore assente; design.json invariato; --stage epic su record rapido e con --domain rifiutati; voce bloccante aperta blocca l'approvazione; JSON malformato nomina il percorso.
 
-### task-4 – Satisfy SEC-02
-
-Owner: manutentore del repository
-Criteria: SEC-02
-
-Implementation: La decisione si aggiunge alla storia in epic-decisions.json senza riscrivere design.json.
-
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
-
-### task-5 – Satisfy SEC-03
+### task-3 – Gate dell'epic per le feature create dalla 0.6.0
 
 Owner: manutentore del repository
-Criteria: SEC-03
+Criteria: OBS-01, SEC-03, SLO-01
 
-Implementation: Nessuna approvazione dell'epic senza decisione registrata con attore; quella dell'agente solo con stage epic delegato, marcata e ratificabile; comunicazioni che citano la coda o hanno come owner l'agente rifiutate.
+Implementation: Flag epic_decision in State (skip se false) impostato da feature senza --legacy-review; validate_design per le feature con il flag richiede un'ultima decisione sull'epic non changes-requested, con fingerprint uguale all'epic corrente, revisore uguale a epic.approved_by e, se dell'agente, impronta della policy corrente; ogni errore indica dfd decide <id> --stage epic. Feature senza flag invariate.
 
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
+Verification: Red/green: feature nuova senza decisione bloccata; changes-requested, epic modificata dopo la decisione e approved_by diverso bloccano; decisione coerente sblocca review-design; feature senza flag e --legacy-review invariate.
 
-### task-6 – Satisfy SLO-01
-
-Owner: manutentore del repository
-Criteria: SLO-01
-
-Implementation: Flag epic_decision e epic-decisions.json nuovi; feature senza flag invariate; incompatibilità con la 0.5.x dichiarata nel CHANGELOG.
-
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
-
-### task-7 – Satisfy SLO-02
+### task-4 – Epic approvata dall'agente: delega, invalidazione, ratifica e marcatura
 
 Owner: manutentore del repository
-Criteria: SLO-02
+Criteria: SEC-03, OBS-01, OBS-02
 
-Implementation: Suite, doctor, traduzioni, mutanti e CI verdi.
+Implementation: decide --stage epic --actor agent passa da decision_grant con lo stage epic (policy confermata e autonoma, stage delegato, escalation sul rischio) e registra autonomy_fingerprint; lo stage epic è ammesso in autonomy.json; pending_ratification include lo stage epic; design-review.md dichiara in testa l'epic approvata dall'agente e ha una sezione Decisioni sull'epic; una decisione umana successiva ratifica o revoca.
 
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
+Verification: Red/green: agente consentito con stage epic delegato; rifiutato con stage non delegato, policy supervisionata ed escalation; policy cambiata rende stale l'epic dell'agente; pending_ratification e banner del report; ratifica umana rimuove il banner, revoca blocca.
 
-### task-8 – Satisfy SLO-03
-
-Owner: manutentore del repository
-Criteria: SLO-03
-
-Implementation: Decisioni scritte con le primitive atomiche e il lock esistenti.
-
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
-
-### task-9 – Satisfy SLO-04
+### task-5 – Comunicazioni reali nel rollout
 
 Owner: manutentore del repository
-Criteria: SLO-04
+Criteria: SEC-03, OBS-01
 
-Implementation: CI GitHub Actions sulla PR registrata come check ci prima della pre-release.
+Implementation: In validate_rollout rifiutare una comunicazione il cui reference cita inbox.json o il cui owner coincide (maiuscole e spazi ignorati) con l'agente di una policy non interattiva del dominio, con messaggi dedicati IT/EN.
 
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
+Verification: Red/green: review-release rifiuta reference alla coda e owner uguale all'agente; comunicazione di una persona con riferimento esterno accettata; dominio senza policy invariato.
 
-### task-10 – Satisfy COST-02
-
-Owner: manutentore del repository
-Criteria: COST-02
-
-Implementation: Mutanti solo sui gate toccati.
-
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
-
-### task-11 – Satisfy UX-01
+### task-6 – Skill, contratto, README e CHANGELOG
 
 Owner: manutentore del repository
-Criteria: UX-01
+Criteria: UX-01, UX-02, SLO-01
 
-Implementation: Skill, contratto, README e CHANGELOG descrivono --stage epic e le regole sulle comunicazioni, in EN e IT.
+Implementation: dfd-auto (EN/IT): niente voci aperte e chiuse da sé in modalità autonoma; comunicazioni solo dichiarate da persone. dfd-specify e dfd-review-design: epic approvata con dfd decide --stage epic, mai approved_by scritto al posto di un umano. dfd-pre-release: regole delle comunicazioni. Contratto del toolkit, README (EN/IT), traduzioni i18n e CHANGELOG 0.6.0 con incompatibilità verso la 0.5.x.
 
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
+Verification: Red/green: test sulle skill installate che cercano --stage epic e la regola sulla coda; check_translations; doctor.
 
-### task-12 – Satisfy UX-02
-
-Owner: manutentore del repository
-Criteria: UX-02
-
-Implementation: Skill dfd-specify, dfd-review-design, dfd-pre-release e dfd-auto aggiornate e coerenti in tutti gli adapter.
-
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
-
-### task-13 – Satisfy UX-03
+### task-7 – Mutanti curati sui nuovi gate
 
 Owner: manutentore del repository
-Criteria: UX-03
+Criteria: COST-02, SLO-02
 
-Implementation: Pilota headless Codex ripetuto con la CLI candidata, supervisionato e autonomo.
+Implementation: Aggiungere a mutations/gates.json mutanti sul flag epic_decision, sul fingerprint e sul revisore dell'epic, su changes-requested, sullo stage epic delegato, sull'impronta della policy, sulla marcatura e sulle due regole delle comunicazioni.
 
-Verification: Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto.
+Verification: Red: un nuovo mutante sopravvive prima del test che lo uccide (o --only su base); green: scripts/mutation_test.py completo, tutti uccisi (mai due esecuzioni insieme).
 
-## Development cycle
+### task-8 – Evidenze reali, CI e pilota Codex ripetuto
 
-For each task: red test for the expected behavior, minimal implementation, green test, refactoring and test rerun. Keep evidence and verify the final suite according to lifecycle.json: local (suite) or CI when required.
+Owner: manutentore del repository
+Criteria: SLO-02, SLO-04, UX-03
+
+Implementation: Suite locale completa (fmt, Clippy, test, doctor, check_translations, test Python), CI GitHub Actions sulla PR registrata come check ci, pilota headless Codex supervisionato e autonomo con la CLI candidata tramite reset-codex.sh e check.py esteso a G1-G3.
+
+Verification: Red: check.py sul pilota 0.5.0 segnala G1-G3; green: check.py senza problemi sulle nuove tornate; suite e CI verdi.
