@@ -1196,8 +1196,8 @@
   {
     "id": "communication-queue-reference",
     "file": "src/release.rs",
-    "before": "        if communication.reference.to_lowercase().contains(\"inbox.json\") {",
-    "after": "        if false && communication.reference.to_lowercase().contains(\"inbox.json\") {",
+    "before": "            .contains(\"inbox.json\")\n",
+    "after": "            .contains(\"inbox.json-never-matches\")\n",
     "tests": [
       "communications_cannot_be_the_queue_or_the_agent"
     ],

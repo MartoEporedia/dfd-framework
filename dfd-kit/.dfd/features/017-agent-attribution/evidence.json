@@ -33,7 +33,7 @@
     },
     {
       "path": "mutations/gates.json",
-      "sha256": "b7d446318f4b8808b27267ea2f3ac54265b018edf82eacebc8366d076fc3f6c0"
+      "sha256": "652ddf44a6e816d47feb03534c24cd99964dd07ce32ccf3597b13da2cd95dd10"
     },
     {
       "path": "scripts/mutation_test.py",
@@ -355,7 +355,57 @@
       },
       "snapshot": {},
       "recorded_by": "dfd"
+    },
+    {
+      "task": "task-7",
+      "kind": "green",
+      "command": "python3 scripts/mutation_test.py",
+      "executed_at": "2026-12-06T23:47:57.344255Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/19-exec-green-task-7.log",
+        "sha256": "25ccdfa33947cd3b3f22637ee766be34b5e5740ec9b7d6e4ee6d912274bbe93d"
+      },
+      "snapshot": {
+        "mutations/gates.json": "652ddf44a6e816d47feb03534c24cd99964dd07ce32ccf3597b13da2cd95dd10",
+        "scripts/mutation_test.py": "a8e0ba0e9e2c344263322b646d4b2c02bab227787c80d9708a823f2dfe2b7a07",
+        "src/autonomy.rs": "de5aaea281cf88ae0bbc873b553c5c39f73a0fc33c0641b885dc87fe0fb0607d",
+        "src/epic.rs": "6eb5da9d565426f0a51dccdcf011c4664a492bb1a269e9e7fa98c0dee2975228",
+        "src/inbox.rs": "fa20b7c959b9e6c9d2529d9a14e0a935bfb1ac99f549548edb45a33afe71b231",
+        "src/lib.rs": "d790cd919e7d807c0e4a5eac4849b353390a67a04859fe3363f5e90acb932f14",
+        "src/model.rs": "4ff789a8243fb3f4d1559a31f3eb6d9bf9776a105d03f200182fc033cb5e4e80",
+        "src/release.rs": "8afe8dd29e3d1e4094ea921df40d86aa1087e10d02ca7edd24d8c00bb80214b4",
+        "tests/workflow.rs": "ebe5105b6b6063608e8aad407226a3272e0441e1c397b67e305631e57645ff8b"
+      },
+      "criteria_fingerprints": {
+        "COST-02": "80f84dbec0791847708aa6c156f2aeeca9dad6976b7b9c37427cb0ccbe12bfac",
+        "SLO-02": "944d4243ad1c5ccdb4ecd26224fbc1ad92280a015f9a001e38f79e8497511bb2"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "suite",
+      "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py",
+      "executed_at": "2026-12-06T23:48:57.287877Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/21-exec-suite.log",
+        "sha256": "bb548297acd14b3094e5be1e5f6029ed6dd8ce0fb7812160f81f9e4baabdb121"
+      },
+      "snapshot": {
+        "mutations/gates.json": "652ddf44a6e816d47feb03534c24cd99964dd07ce32ccf3597b13da2cd95dd10",
+        "scripts/mutation_test.py": "a8e0ba0e9e2c344263322b646d4b2c02bab227787c80d9708a823f2dfe2b7a07",
+        "src/autonomy.rs": "de5aaea281cf88ae0bbc873b553c5c39f73a0fc33c0641b885dc87fe0fb0607d",
+        "src/epic.rs": "6eb5da9d565426f0a51dccdcf011c4664a492bb1a269e9e7fa98c0dee2975228",
+        "src/inbox.rs": "fa20b7c959b9e6c9d2529d9a14e0a935bfb1ac99f549548edb45a33afe71b231",
+        "src/lib.rs": "d790cd919e7d807c0e4a5eac4849b353390a67a04859fe3363f5e90acb932f14",
+        "src/model.rs": "4ff789a8243fb3f4d1559a31f3eb6d9bf9776a105d03f200182fc033cb5e4e80",
+        "src/release.rs": "8afe8dd29e3d1e4094ea921df40d86aa1087e10d02ca7edd24d8c00bb80214b4",
+        "tests/workflow.rs": "ebe5105b6b6063608e8aad407226a3272e0441e1c397b67e305631e57645ff8b"
+      },
+      "recorded_by": "dfd"
     }
   ],
-  "refactor_notes": "Nuovo modulo epic.rs per tenere lib.rs leggibile; la decisione sull'epic riusa decision_record, decision_grant, autonomy_fingerprint e la forma SetupDecisions della 016. Strumentazione osservabilità: errori di review-design con il comando dfd decide --stage epic, avviso in testa a design-review.md e sezione Decisioni sull'epic, stage epic in pending_ratification, messaggi dedicati per le comunicazioni rifiutate. Green falliti tolti da evidence.json con i log conservati: 06-exec-green-task-3.log (exit 101: decide --stage epic usciva con 2 dopo changes-requested; corretto restituendo 0 con l'esito del gate nell'output, green ripetuto in 07) e 16-exec-green-task-7.log (mutante epic-agent-banner sopravvissuto: test rafforzato, green task-4 ripetuto in 17, run completa ripetuta in 18 con 121/121 uccisi). cargo fmt applicato prima della suite finale (solo formattazione)."
+  "refactor_notes": "Nuovo modulo epic.rs per tenere lib.rs leggibile; la decisione sull'epic riusa decision_record, decision_grant, autonomy_fingerprint e la forma SetupDecisions della 016. Strumentazione osservabilità: errori di review-design con il comando dfd decide --stage epic, avviso in testa a design-review.md e sezione Decisioni sull'epic, stage epic in pending_ratification, messaggi dedicati per le comunicazioni rifiutate. Green falliti tolti da evidence.json con i log conservati: 06-exec-green-task-3.log (exit 101: decide --stage epic usciva con 2 dopo changes-requested; corretto restituendo 0 con l'esito del gate nell'output, green ripetuto in 07) e 16-exec-green-task-7.log (mutante epic-agent-banner sopravvissuto: test rafforzato, green task-4 ripetuto in 17, run completa ripetuta in 18 con 121/121 uccisi). cargo fmt applicato prima della suite finale (solo formattazione). CI fallita tolta da evidence.json con il log conservato: 19-exec-ci.log (job mutations: il mutante communication-queue-reference non corrispondeva più al codice dopo cargo fmt; testo del mutante riallineato, run completa dei mutanti ripetuta)."
 }
