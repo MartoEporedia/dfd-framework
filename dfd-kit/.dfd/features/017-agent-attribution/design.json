@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "owner": "manutentore del repository",
+  "objective": "Rendere ogni approvazione dell'epic una decisione registrata con attore e ratificabile, impedire che la coda o l'agente figurino come comunicazione a supporto e stakeholder, e togliere dalla skill agentica l'uso della coda come rituale.",
+  "business_metrics": [
+    "Feature nuova bloccata in review-design finché l'epic non ha una decisione corrente coerente con design.json",
+    "Epic approvata dall'agente marcata in pending_ratification e in testa a design-review.md, ratificabile o revocabile da un umano",
+    "review-release rifiuta comunicazioni che citano inbox.json o hanno come owner l'agente",
+    "Pilota headless Codex ripetuto senza G1, G2, G3; suite, mutanti e CI verdi"
+  ],
+  "epic": {
+    "reference": "Richiesta del manutentore in chat il 2026-12-06 dopo il report del pilota Codex: 'correggi i due punti ed il terzo come hai detto tu' (G1 e G2 con feature DFD, G3 con una riga in dfd-auto); assorbe la feature futura accettata lo stesso giorno sull'epic scritta dall'agente",
+    "approved_by": "",
+    "approved_at": ""
+  },
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "applicability": "applicable",
+      "implementation": "Errori di review-design sull'epic con il comando da eseguire; pending_ratification e design-review.md marcano l'epic approvata dall'agente.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "OBS-02",
+      "applicability": "applicable",
+      "implementation": "La decisione sull'epic registra attore, motivazione, fingerprint dell'epic e impronta della policy.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "SEC-01",
+      "applicability": "applicable",
+      "implementation": "epic-decisions.json letto solo nel percorso della feature con le regole esistenti su symlink e confini.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "SEC-02",
+      "applicability": "applicable",
+      "implementation": "La decisione si aggiunge alla storia in epic-decisions.json senza riscrivere design.json.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "SEC-03",
+      "applicability": "applicable",
+      "implementation": "Nessuna approvazione dell'epic senza decisione registrata con attore; quella dell'agente solo con stage epic delegato, marcata e ratificabile; comunicazioni che citano la coda o hanno come owner l'agente rifiutate.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "SLO-01",
+      "applicability": "applicable",
+      "implementation": "Flag epic_decision e epic-decisions.json nuovi; feature senza flag invariate; incompatibilità con la 0.5.x dichiarata nel CHANGELOG.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "SLO-02",
+      "applicability": "applicable",
+      "implementation": "Suite, doctor, traduzioni, mutanti e CI verdi.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "SLO-03",
+      "applicability": "applicable",
+      "implementation": "Decisioni scritte con le primitive atomiche e il lock esistenti.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "SLO-04",
+      "applicability": "applicable",
+      "implementation": "CI GitHub Actions sulla PR registrata come check ci prima della pre-release.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "COST-01",
+      "applicability": "excluded",
+      "justification": "Nessuna rete, dipendenza o servizio nella CLI."
+    },
+    {
+      "id": "COST-02",
+      "applicability": "applicable",
+      "implementation": "Mutanti solo sui gate toccati.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "UX-01",
+      "applicability": "applicable",
+      "implementation": "Skill, contratto, README e CHANGELOG descrivono --stage epic e le regole sulle comunicazioni, in EN e IT.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "UX-02",
+      "applicability": "applicable",
+      "implementation": "Skill dfd-specify, dfd-review-design, dfd-pre-release e dfd-auto aggiornate e coerenti in tutti gli adapter.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    },
+    {
+      "id": "UX-03",
+      "applicability": "applicable",
+      "implementation": "Pilota headless Codex ripetuto con la CLI candidata, supervisionato e autonomo.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (epic non registrato, stale, revisore diverso, changes-requested, decisione dell'agente e suoi rifiuti, ratifica e revoca, marcatura, feature legacy, regole sulle comunicazioni); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless Codex ripetuto."
+    }
+  ],
+  "test_plan": "Red/green per l'epic non registrato, stale, con revisore diverso e changes-requested; per la decisione dell'agente sull'epic (consentita, stage non delegato, escalation, policy cambiata); per ratifica e revoca; per la marcatura in design-review.md e pending_ratification; per le feature senza flag; per le due regole sulle comunicazioni. Mutanti sui nuovi gate; suite completa e CI; pilota headless Codex ripetuto.",
+  "guardrails": "Nessun gate più permissivo; nessuna approvazione attribuita a una persona senza decisione registrata con attore; feature esistenti invariate; nessuna rete nella CLI.",
+  "open_questions": [
+    "Approvazione dell'epic: il manutentore conferma la richiesta del 2026-12-06 come epic, con il proprio nome e la data?"
+  ]
+}

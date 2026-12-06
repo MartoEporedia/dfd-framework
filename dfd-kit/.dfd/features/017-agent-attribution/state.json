@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "017-agent-attribution",
+  "title": "Epic e comunicazioni attribuibili nelle sessioni agentiche",
+  "domain": "dfd-kit",
+  "kind": "feature",
+  "scope": "CLI e skill di dfd-kit: l'approvazione dell'epic diventa una decisione registrata con attore (umana o dell'agente, delegabile solo come stage epic), le comunicazioni non possono citare la coda DFD né avere come owner l'agente della policy, la skill dfd-auto non apre voci di coda per poi chiuderle da sé",
+  "phase": "design",
+  "created_at": "2026-12-06T19:43:40.002550Z",
+  "risk": "high",
+  "route": "full-complete",
+  "assessment_hash": "d7bef59301accdc6702c818067e2d3cba2db63f064ed97fad2651c98910f7db3",
+  "decisions": [],
+  "selective_review": true
+}
