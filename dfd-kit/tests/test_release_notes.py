@@ -66,6 +66,48 @@ class ReleaseNotesTest(unittest.TestCase):
         self.assertNotIn("Prima release.", notes)
         self.assertNotIn("Lavoro non ancora rilasciato.", notes)
 
+    def test_agent_approved_release_is_declared_before_the_sections(self):
+        root = self.project()
+        feature = root / ".dfd" / "features" / "001-agent"
+        feature.mkdir(parents=True)
+        (feature / "release-decisions.json").write_text(
+            '{"schema_version":1,"decisions":[{"decision":"approved","actor":"agent",'
+            '"reviewer":"bot","recorded_at":"2026-01-01T00:00:00Z"}]}'
+        )
+        notes = load().notes(root, "v0.1.0")
+        self.assertIn("Agent-approved release by bot", notes)
+        self.assertLess(notes.index("Agent-approved release"), notes.index("## English"))
+
+    def test_agent_approval_with_conditions_is_declared_in_both_languages(self):
+        root = self.project()
+        feature = root / ".dfd" / "features" / "001-agent"
+        feature.mkdir(parents=True)
+        (feature / "release-decisions.json").write_text(
+            '{"schema_version":1,"decisions":[{"decision":"approved-with-conditions",'
+            '"actor":"agent","reviewer":"bot","recorded_at":"2026-01-01T00:00:00Z"}]}'
+        )
+        notes = load().notes(root, "v0.1.0")
+        self.assertIn("Agent-approved release by bot (approved-with-conditions", notes)
+        self.assertIn("Rilascio approvato dall'agente bot (approved-with-conditions", notes)
+        self.assertLess(notes.index("Rilascio approvato"), notes.index("## English"))
+
+    def test_later_human_decision_supersedes_agent_approval(self):
+        root = self.project()
+        features = root / ".dfd" / "features"
+        for name, decision in (
+            ("001-agent", '{"decision":"approved","actor":"agent","reviewer":"bot",'
+                          '"recorded_at":"2026-01-01T00:00:00Z"}'),
+            ("002-human", '{"decision":"approved","reviewer":"TL",'
+                          '"recorded_at":"2026-01-02T00:00:00Z"}'),
+        ):
+            folder = features / name
+            folder.mkdir(parents=True)
+            (folder / "release-decisions.json").write_text(
+                f'{{"schema_version":1,"decisions":[{decision}]}}'
+            )
+        notes = load().notes(root, "v0.1.0")
+        self.assertNotIn("Agent-approved release", notes)
+
     def test_check_accepts_a_consistent_tag(self):
         self.assertEqual(load().check(self.project(), "v0.1.0"), [])
 

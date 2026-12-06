@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "owner": "manutentore del repository",
+  "objective": "Permettere a un agente di percorrere tutto il ciclo DFD senza fermarsi in chat, portando all'utente solo dubbi e decisioni tramite una coda nel repository e, se l'utente lo abilita, di prendere da solo le decisioni dei gate, sempre distinguibili da quelle umane e ratificabili.",
+  "business_metrics": [
+    "Pilota headless supervisionato da feature a review-release fermandosi solo sulle voci bloccanti della coda",
+    "Pilota autonomo fino a release approvata con ogni decisione marcata agent in state.json, status, report e release notes",
+    "Nessuna evidenza scritta a mano; mutanti sui nuovi gate tutti uccisi",
+    "Suite, doctor, traduzioni e CI verdi"
+  ],
+  "epic": {
+    "reference": "Richiesta del manutentore in chat il 2026-12-05 ('Vorrei fare in modo che dfd si possa usare anche in modalità full agentica mantenendo gli stessi gate...') con le scelte Q1 'Tutto, release inclusa', Q2 'Coda nel repo', Q3 'Feature 016 dopo la 015' (orario: primo timestamp registrato dopo le risposte, non l'ora esatta del messaggio; la CLI 0.3.1 non accetta ancora la sola data, G7 della 015)",
+    "approved_by": "Marco Martorana",
+    "approved_at": "2026-12-05T07:34:18Z"
+  },
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "applicability": "applicable",
+      "implementation": "status, inbox e i report distinguono awaiting-answer, decisioni dell'agente e decisioni da ratificare; exit code di inbox 2 con voci bloccanti aperte.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "OBS-02",
+      "applicability": "applicable",
+      "implementation": "Ogni decisione e risposta registra attore, motivazione, impronta della policy di autonomia e voci della coda collegate.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "SEC-01",
+      "applicability": "applicable",
+      "implementation": "autonomy.json e inbox.json letti solo nei percorsi previsti, con le regole esistenti su symlink e confini.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "SEC-02",
+      "applicability": "applicable",
+      "implementation": "ask e answer aggiungono senza riscrivere voci esistenti; domande identiche aperte non duplicate.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "SEC-03",
+      "applicability": "applicable",
+      "implementation": "Autonomia solo con conferma umana dello stage autonomy (mai delegabile); decisioni dell'agente marcate, mai conteggiate come umane o indipendenti; evidenze invariate. Testo del criterio da aggiornare con conferma del manutentore.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "SLO-01",
+      "applicability": "applicable",
+      "implementation": "Campi e file nuovi opzionali; decisioni senza actor valgono come umane; incompatibilità delle CLI precedenti con decisioni dell'agente dichiarata nel CHANGELOG.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "SLO-02",
+      "applicability": "applicable",
+      "implementation": "Suite, doctor, traduzioni, mutanti e CI verdi.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "SLO-03",
+      "applicability": "applicable",
+      "implementation": "Coda e decisioni scritte con le primitive atomiche e il lock esistenti.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "COST-01",
+      "applicability": "excluded",
+      "justification": "Nessuna rete né servizio AI nella CLI; l'orchestrazione resta nell'harness."
+    },
+    {
+      "id": "COST-02",
+      "applicability": "applicable",
+      "implementation": "Mutanti solo sui gate toccati.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "UX-01",
+      "applicability": "applicable",
+      "implementation": "Contratto, skill e documenti del framework descrivono le tre modalità e cosa resta umano, in EN e IT.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    },
+    {
+      "id": "UX-02",
+      "applicability": "applicable",
+      "implementation": "Nuova skill dfd-auto installata in tutti gli adapter.",
+      "verification": "Red/green per ogni comportamento della CLI in §3 (coda, conferma della policy, rifiuti di --actor agent, ratifica e revoca, marcatura nei report); mutanti sui nuovi gate; suite locale (fmt, Clippy, test, doctor, check_translations, test Python); CI reale sulla PR; pilota headless supervisionato e autonomo."
+    }
+  ],
+  "test_plan": "Red/green per ask/inbox/answer (idempotenza, exit code, awaiting-answer), conferma e invalidazione di autonomy.json, ogni rifiuto di --actor agent (senza policy, policy stale, stage non delegato, stage autonomy, escalation, insieme a --human-confirmed), ratifica e revoca, esclusione dalla review indipendente, marcatura dell'attore nei report; mutanti su controllo della policy, stage autonomy, escalation, review indipendente e autonomy_fingerprint; suite completa e CI; pilota headless con Claude Code -p in modalità supervisionata e autonoma.",
+  "guardrails": "Nessun gate di evidenza più permissivo; nessuna decisione dell'agente indistinguibile da una umana; autonomia solo da decisione umana; nessuna rete nella CLI; domini senza autonomy.json invariati.",
+  "open_questions": []
+}

@@ -109,6 +109,8 @@ Phase 0 is the domain prerequisite; eight feature phases follow: Idea/Epic, Desi
 
 - [ ] Production rollout may start.
 
+Agentic mode does not skip phases: `supervised` keeps the same gates and moves doubts/human decisions to the versioned queue, where an open blocking item makes the gate `awaiting-answer`; `autonomous` lets the agent record setup, design and release decisions only under a human-confirmed policy, always marked, ratifiable or revocable and never counted as independent review. Rollout execution and post-release learning remain human-accountable phases.
+
 <a id="27-rilascio-shift-right"></a>
 
 ### 2.7 Shift-right release

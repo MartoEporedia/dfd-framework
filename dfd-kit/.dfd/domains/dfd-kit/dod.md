@@ -13,7 +13,7 @@ Ogni feature seleziona i criteri applicabili e motiva le esclusioni nella DoD es
 - **OBS-02**: Ogni criterio applicabile è collegato a verifiche reali, risultati e decisioni; file e log delle evidenze mantengono hash, provenienza e ordine temporale verificabili.
 - **SEC-01**: Percorsi e symlink non consentono letture o scritture oltre i confini autorizzati del progetto; input non validi vengono rifiutati preservando lo stato.
 - **SEC-02**: Installazione, inizializzazione e iterazioni preservano file dell’utente e artefatti esistenti; conflitti e aggiornamenti sono espliciti e ripetibili.
-- **SEC-03**: Approvazioni umane sono registrate solo se espresse e pertinenti; modifiche invalidano i fingerprint previsti. Skill e CLI non inventano test, comunicazioni o decisioni.
+- **SEC-03**: Decisioni umane registrate solo se espresse e pertinenti; decisioni dell'agente solo con una policy di autonomia confermata da un umano, sempre marcate come tali e mai conteggiate come umane o indipendenti; modifiche invalidano i fingerprint previsti. Skill e CLI non inventano test, evidenze o comunicazioni.
 - **SLO-01**: Comandi, schemi JSON versionati, adapter e contratti restano compatibili oppure documentano migrazione e impatto; versioni non supportate sono rifiutate.
 - **SLO-02**: Le verifiche pertinenti passano: test comportamentali, fmt, Clippy e doctor per codice o risorse incorporate; regressioni dei gate hanno test e mutanti mirati, con evidenze red/green per lo sviluppo.
 - **SLO-03**: Scritture atomiche per file e lock preservano il contratto documentato anche in caso di errore; non si promette atomicità di transazioni su più file.

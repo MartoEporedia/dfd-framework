@@ -69,6 +69,47 @@ pub enum Command {
         #[arg(long)]
         domain: String,
     },
+    /// Aggiunge un dubbio o una richiesta di decisione alla coda della feature.
+    Ask {
+        id: String,
+        #[arg(long)]
+        text: String,
+        /// Opzione proposta; la prima è il default. Ripetibile.
+        #[arg(long = "option")]
+        option: Vec<String>,
+        #[arg(long)]
+        blocking: bool,
+        #[arg(long, value_enum)]
+        stage: crate::model::InboxStage,
+        /// Percorso di contesto per chi risponde. Ripetibile.
+        #[arg(long)]
+        context: Vec<String>,
+        #[arg(long, value_enum, default_value = "question")]
+        kind: crate::model::InboxKind,
+    },
+    /// Elenca le voci aperte della coda, bloccanti per prime.
+    Inbox { id: Option<String> },
+    /// Risponde a una voce della coda; non approva alcun gate.
+    Answer {
+        id: String,
+        item: String,
+        /// Numero dell'opzione scelta (1-based).
+        #[arg(long, conflicts_with = "text")]
+        choice: Option<usize>,
+        #[arg(long)]
+        text: Option<String>,
+        #[arg(long)]
+        rationale: Option<String>,
+        #[arg(
+            long,
+            value_enum,
+            conflicts_with = "human_confirmed",
+            required_unless_present = "human_confirmed"
+        )]
+        actor: Option<crate::model::Actor>,
+        #[arg(long, conflicts_with = "actor", required_unless_present = "actor")]
+        human_confirmed: bool,
+    },
     /// Crea una feature con titolo e ambito espliciti.
     Feature {
         id: String,
@@ -165,7 +206,7 @@ pub enum Command {
         #[arg(long, value_enum)]
         decision: crate::model::Verdict,
         #[arg(long)]
-        reviewer: String,
+        reviewer: Option<String>,
         #[arg(long, value_enum)]
         role: crate::model::Role,
         #[arg(long)]
@@ -179,8 +220,22 @@ pub enum Command {
         /// Condizione: testo|responsabile|fase. Ripetibile.
         #[arg(long)]
         condition: Vec<String>,
+        /// Motivazione obbligatoria per una decisione dell'agente.
+        #[arg(long)]
+        rationale: Option<String>,
+        /// Voci della coda chiuse dall'agente e collegate alla decisione. Ripetibile.
+        #[arg(long)]
+        inbox: Vec<String>,
+        /// Registra la decisione come dell'agente, secondo la policy di autonomia.
+        #[arg(
+            long,
+            value_enum,
+            conflicts_with = "human_confirmed",
+            required_unless_present = "human_confirmed"
+        )]
+        actor: Option<crate::model::Actor>,
         /// Conferma che la decisione è stata espressa dal responsabile umano.
-        #[arg(long, required = true)]
+        #[arg(long, conflicts_with = "actor", required_unless_present = "actor")]
         human_confirmed: bool,
     },
     /// Mostra stato, gate e lacune; senza ID elenca le feature.

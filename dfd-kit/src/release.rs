@@ -70,13 +70,32 @@ fn history(store: &Store, id: &str) -> Result<ReleaseHistory> {
     }
 }
 
+/// Feature 016, task-17: a human ratification identical to the agent design decision
+/// (same fingerprint, verdict and conditions) confirms it without changing the
+/// development fingerprint; any other latest decision is used as before.
+fn ratified_design_decision(decisions: &[Decision]) -> Option<&Decision> {
+    let latest = decisions.last()?;
+    if let [.., previous, _] = decisions {
+        if latest.actor.is_none()
+            && previous.actor == Some(Actor::Agent)
+            && previous.fingerprint == latest.fingerprint
+            && previous.decision == latest.decision
+            && serde_json::to_value(&previous.conditions).ok()
+                == serde_json::to_value(&latest.conditions).ok()
+        {
+            return Some(previous);
+        }
+    }
+    Some(latest)
+}
+
 fn development_fingerprint(store: &Store, state: &State) -> Result<String> {
     let mut files = BTreeMap::new();
     for name in ["plan.md", "plan.json", "evidence.json"] {
         let path = format!(".dfd/features/{}/{name}", state.id);
         files.insert(path.clone(), store.hash(&path)?);
     }
-    let mut value = json!({"design":design_fingerprint(store, state)?, "decision":state.decisions.last(), "files":files});
+    let mut value = json!({"design":design_fingerprint(store, state)?, "decision":ratified_design_decision(&state.decisions), "files":files});
     let context = collaboration::context(store, &state.id)?;
     if context.is_some()
         || store
@@ -555,19 +574,36 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
     let any = store.path(&format!("{root}/rollout.json"))?.exists()
         || store.path(&format!("{root}/rollout.md"))?.exists();
     if !any && history.decisions.is_empty() {
+        if let Some(item) =
+            crate::inbox::first_blocking(store, &state.id, crate::inbox::Gate::Release)?
+        {
+            return Ok(
+                json!({"gate":"awaiting-answer","errors":[],"decisions":[],"next":"dfd-answer","awaiting":item}),
+            );
+        }
         return Ok(
             json!({"gate":"not-started","errors":[],"decisions":[],"next":"dfd-pre-release"}),
         );
     }
     let errors = validate(store, state)?;
+    let awaiting = crate::inbox::first_blocking(store, &state.id, crate::inbox::Gate::Release)?;
     let mut gate = "blocked";
     let mut next = "dfd-pre-release";
     let mut pending = vec![];
+    let mut autonomy_stale = false;
     if errors.is_empty() {
         let rollout: Rollout = store.json(&format!("{root}/rollout.json"))?;
         pending = planned(&rollout);
-        gate = if let Some(decision) = history.decisions.last() {
+        gate = if awaiting.is_some() {
+            "awaiting-answer"
+        } else if let Some(decision) = history.decisions.last() {
             if decision.fingerprint != fingerprint(store, state)? {
+                "stale-review"
+            } else if decision.actor == Some(Actor::Agent)
+                && decision.autonomy_fingerprint
+                    != crate::autonomy::effective(store, &state.domain)?.fingerprint
+            {
+                autonomy_stale = true;
                 "stale-review"
             } else {
                 match decision.decision {
@@ -579,25 +615,35 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         } else {
             "awaiting-human-review"
         };
-        next = match gate {
-            "approved" => "rollout",
-            "approved-with-conditions" => {
-                let decision = history.decisions.last().unwrap();
-                if pending.is_empty()
-                    && decision.conditions.iter().all(|condition| {
-                        matches!(condition.due_phase.as_str(), "rollout" | "post-release")
-                    })
-                {
-                    "rollout-with-conditions"
-                } else {
-                    "resolve-release-conditions"
+        next = if awaiting.is_some() {
+            "dfd-answer"
+        } else {
+            match gate {
+                "approved" => "rollout",
+                "approved-with-conditions" => {
+                    let decision = history.decisions.last().unwrap();
+                    if pending.is_empty()
+                        && decision.conditions.iter().all(|condition| {
+                            matches!(condition.due_phase.as_str(), "rollout" | "post-release")
+                        })
+                    {
+                        "rollout-with-conditions"
+                    } else {
+                        "resolve-release-conditions"
+                    }
                 }
+                _ => "dfd-review-release",
             }
-            _ => "dfd-review-release",
         };
     }
     let mut output = json!({"gate":gate,"errors":errors,"next":next,"decisions":history.decisions,"pending_activation":pending,
         "checklist":if state.route == Some(Route::Light) {"review_release_light.md"} else {"review_release.md"}});
+    if let Some(item) = awaiting {
+        output["awaiting"] = json!(item);
+    }
+    if autonomy_stale {
+        output["autonomy_stale"] = json!(true);
+    }
     if gate == "stale-review" {
         let latest = history.decisions.last().unwrap();
         output["changes"] = snapshot_changes(latest, &snapshot(store, state)?);
@@ -618,6 +664,18 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
         "# DFD release review\n\nGate: {}\n\n",
         output["gate"]
     );
+    // Feature 016, task-16: a release whose latest decision is the agent's says so first.
+    let releases = history(store, id)?;
+    if let Some(decision) = releases.decisions.last().filter(|decision| {
+        decision.actor == Some(Actor::Agent) && decision.decision != Verdict::ChangesRequested
+    }) {
+        report.push_str(&crate::localized_format!(
+            "> Rilascio approvato dall'agente {} ({}): in attesa di ratifica umana.\n\n",
+            "> Release approved by the agent {} ({}): pending human ratification.\n\n",
+            decision.reviewer,
+            crate::verdict_name(decision.decision)
+        ));
+    }
     for error in output["errors"].as_array().unwrap() {
         report.push_str(&format!("- {}\n", error.as_str().unwrap()));
     }
@@ -645,6 +703,14 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
     if let Ok(plan) = store.json::<Plan>(&format!(".dfd/features/{id}/plan.json")) {
         report.push_str(&development::without_red_report(&plan));
     }
+    report.push_str(&crate::decisions_report(
+        ReviewStage::Design,
+        &state.decisions,
+    ));
+    report.push_str(&crate::decisions_report(
+        ReviewStage::Release,
+        &releases.decisions,
+    ));
     report.push_str(&crate::i18n::text("\nControlli strutturali: serve la review semantica del responsabile. La CLI non comunica agli stakeholder, configura risorse o esegue il rollout.\n"));
     store.write(
         &format!(".dfd/features/{id}/release-review.md"),
@@ -659,7 +725,7 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
     Ok((json!({"feature":id,"release":output}), exit))
 }
 
-pub(super) fn decide(store: &Store, id: &str, input: HumanDecision) -> Result<(Value, i32)> {
+pub(super) fn decide(store: &Store, id: &str, mut input: HumanDecision) -> Result<(Value, i32)> {
     let mut state = state(store, id)?;
     let errors = validate(store, &state)?;
     if input.verdict != Verdict::ChangesRequested && !errors.is_empty() {
@@ -669,14 +735,55 @@ pub(super) fn decide(store: &Store, id: &str, input: HumanDecision) -> Result<(V
             errors.join("; ")
         )));
     }
+    if input.verdict != Verdict::ChangesRequested {
+        if let Some(item) = crate::inbox::first_blocking(store, id, crate::inbox::Gate::Release)? {
+            return Err(Error::message(crate::localized_format!(
+                "Gate in attesa di risposta: {} ({}). Rispondere con dfd answer.",
+                "Gate awaiting an answer: {} ({}). Answer with dfd answer.",
+                item.id,
+                item.text
+            )));
+        }
+    }
     if input.verdict == Verdict::Approved {
         let rollout: Rollout = store.json(&format!(".dfd/features/{id}/rollout.json"))?;
         if !planned(&rollout).is_empty() {
             return Err(Error::message("Risorse ancora da attivare: registrare approved-with-conditions con owner e fase, oppure completare l'attivazione."));
         }
     }
+    let mut autonomy_fingerprint = None;
+    if input.actor == Some(Actor::Agent) {
+        if crate::collaboration::policy(store, &state.domain)?.independent_review {
+            return Err(Error::message(crate::localized_format!(
+                "La policy team richiede una review indipendente: una decisione di release dell'agente non è ammessa. Registrare una decisione umana.",
+                "Team policy requires independent review: an agent release decision is not allowed. Record a human decision."
+            )));
+        }
+        let risk_path = format!(".dfd/features/{id}/risk.json");
+        let risk: Option<Risk> = if store.path(&risk_path)?.exists() {
+            Some(store.json(&risk_path)?)
+        } else {
+            None
+        };
+        let grant = crate::autonomy::decision_grant(
+            store,
+            &state.domain,
+            ReviewStage::Release,
+            risk.as_ref(),
+            input.rationale.as_deref(),
+        )?;
+        input.reviewer = grant.agent;
+        crate::inbox::validate_refs(store, id, InboxStage::Release, &input.inbox)?;
+        autonomy_fingerprint = Some(grant.fingerprint);
+    } else if !input.inbox.is_empty() {
+        return Err(Error::message(crate::localized_format!(
+            "--inbox vale solo per una decisione dell'agente.",
+            "--inbox applies only to an agent decision."
+        )));
+    }
     let mut decision = decision_record(input, fingerprint(store, &state)?)?;
     decision.snapshot = snapshot(store, &state)?;
+    decision.autonomy_fingerprint = autonomy_fingerprint;
     let mut history = history(store, id)?;
     history.decisions.push(decision);
     store.path(&format!(".dfd/features/{id}/release-review.md"))?;

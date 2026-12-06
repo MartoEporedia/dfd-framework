@@ -1,0 +1,32 @@
+$ cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow review_reports_mark_the_decision_actor
+# executed_at: 2026-12-05T22:50:06.425189Z
+
+running 1 test
+test review_reports_mark_the_decision_actor ... FAILED
+
+failures:
+
+---- review_reports_mark_the_decision_actor stdout ----
+
+thread 'review_reports_mark_the_decision_actor' (22483815) panicked at tests/workflow.rs:4246:7:
+assertion `left == right` failed: args: ["decide", "--stage", "autonomy", "--domain", "checkout", "--decision", "approved", "--reviewer", "TL", "--role", "tech-lead", "--note", "Policy di autonomia confermata", "--human-confirmed"]
+stdout: 
+stderr: error: invalid value 'autonomy' for '--stage <STAGE>'
+  [possible values: design, release, setup]
+
+For more information, try '--help'.
+
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    review_reports_mark_the_decision_actor
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.84s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (/tmp/dfd-base/dfd-kit/target/debug/deps/workflow-6126a3ecc6e1940a)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

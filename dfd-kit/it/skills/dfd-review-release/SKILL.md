@@ -24,3 +24,5 @@ Rieseguire `status`. Le modifiche a rollout, note, design, decisione di design o
 Valutare la policy CI in lifecycle.json rispetto a rischio e destinazione, incluse motivazione ed evidenze locali alternative quando ci_required false. La modalità development-only non ammette approvazione di release.
 
 Valutare origine e completezza delle prove integrate quando richieste, snapshot correnti e review della PR. La CLI verifica dichiarazioni e hash, senza autenticare identità o revisioni Git. Ogni bug grave sfuggito deve portare a una regressione utile e, se sistemico, a criteri aggiornati: non misurare la sicurezza del rilascio dal solo numero di test.
+
+Una voce bloccante di stage `release` mantiene il gate `awaiting-answer`. Una decisione di release dell'agente richiede policy confermata, resta marcata e non soddisfa `independent_review`; mostrarla come in attesa di ratifica.

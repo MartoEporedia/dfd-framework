@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dimensions": {
+    "architecture": {
+      "level": "medium",
+      "rationale": "Nuovi file versionati (autonomy.json di dominio, inbox.json di feature), nuovi comandi (ask, inbox, answer) e un attore nelle decisioni; schema 1 esteso con campi opzionali, nessun servizio nuovo."
+    },
+    "business": {
+      "level": "medium",
+      "rationale": "Cambia un principio del framework (solo un umano approva): utile per chi usa agenti headless, ma un uso sbagliato porta a rilasci senza occhi umani; serve documentazione chiara di cosa resta umano."
+    },
+    "cost": {
+      "level": "low",
+      "rationale": "Nessuna dipendenza, rete o servizio AI nella CLI; l'orchestrazione resta nell'harness."
+    },
+    "reliability": {
+      "level": "high",
+      "rationale": "Tocca tutti i gate di decisione (setup, design, release): un errore può far passare una decisione dell'agente dove la policy non la consente o farla sembrare umana (falso verde)."
+    },
+    "security": {
+      "level": "high",
+      "rationale": "L'agente può approvare il proprio lavoro, release inclusa: l'unica barriera è che l'abilitazione dell'autonomia sia una decisione umana dichiarata, che le decisioni dell'agente restino distinguibili e che le evidenze restino reali (SEC-03)."
+    }
+  }
+}

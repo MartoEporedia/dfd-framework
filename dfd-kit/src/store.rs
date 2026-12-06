@@ -65,7 +65,16 @@ impl Store {
         })
     }
     pub fn json<T: DeserializeOwned>(&self, relative: &str) -> Result<T> {
-        let value: serde_json::Value = serde_json::from_str(&self.read(relative)?)?;
+        let invalid = |error: serde_json::Error| {
+            Error::message(crate::localized_format!(
+                "JSON non valido in {relative}: {error}",
+                "Invalid JSON in {relative}: {error}",
+                relative = relative,
+                error = error
+            ))
+        };
+        let value: serde_json::Value =
+            serde_json::from_str(&self.read(relative)?).map_err(invalid)?;
         if value["schema_version"] != 1 {
             return Err(Error::message(crate::localized_format!(
                 "Schema non supportato: {relative}",
@@ -73,14 +82,7 @@ impl Store {
                 relative = relative
             )));
         }
-        serde_json::from_value(value).map_err(|error| {
-            Error::message(crate::localized_format!(
-                "JSON non valido in {relative}: {error}",
-                "Invalid JSON in {relative}: {error}",
-                relative = relative,
-                error = error
-            ))
-        })
+        serde_json::from_value(value).map_err(invalid)
     }
     pub fn write(&self, relative: &str, content: &[u8], exclusive: bool) -> Result<()> {
         let path = self.path(relative)?;

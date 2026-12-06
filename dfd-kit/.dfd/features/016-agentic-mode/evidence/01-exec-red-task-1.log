@@ -1,0 +1,135 @@
+$ cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow autonomy_invalid_policy_fails_closed
+# executed_at: 2026-12-05T22:49:57.706746Z
+
+running 1 test
+test autonomy_invalid_policy_fails_closed ... FAILED
+
+failures:
+
+---- autonomy_invalid_policy_fails_closed stdout ----
+
+thread 'autonomy_invalid_policy_fails_closed' (22483107) panicked at tests/workflow.rs:4314:7:
+assertion `left == right` failed: args: ["status", "001-paypal"]
+stdout: {
+  "adoption": {
+    "areas": {
+      "cost": {
+        "evidence": [],
+        "notes": "",
+        "status": "unknown"
+      },
+      "culture": {
+        "evidence": [],
+        "notes": "",
+        "status": "unknown"
+      },
+      "observability": {
+        "evidence": [],
+        "notes": "",
+        "status": "unknown"
+      },
+      "process": {
+        "evidence": [],
+        "notes": "",
+        "status": "unknown"
+      },
+      "reliability": {
+        "evidence": [],
+        "notes": "",
+        "status": "unknown"
+      },
+      "security": {
+        "evidence": [],
+        "notes": "",
+        "status": "unknown"
+      }
+    },
+    "baseline_gaps": [],
+    "current_level": 0,
+    "next_steps": [],
+    "pilot": true,
+    "schema_version": 1,
+    "target_level": 1
+  },
+  "assessment_hash": "67030909f20e2e0a2ca756359512e442df5c16b5533fa691be9fa165855a2d8c",
+  "blocking": [],
+  "collaboration": null,
+  "created_at": "2026-12-05T22:49:57.622066Z",
+  "decisions": [],
+  "development": {
+    "errors": [],
+    "gate": "not-started",
+    "next": "dfd-plan"
+  },
+  "domain": "checkout",
+  "effective_phase": "design",
+  "errors": [],
+  "gate": "awaiting-human-review",
+  "id": "001-paypal",
+  "kind": "feature",
+  "next": "dfd-review-design",
+  "phase": "design",
+  "release": {
+    "decisions": [],
+    "errors": [],
+    "gate": "not-started",
+    "next": "dfd-pre-release"
+  },
+  "risk": "low",
+  "route": "light",
+  "schema_version": 1,
+  "scope": "Nuovo pagamento",
+  "setup": {
+    "decisions": [
+      {
+        "conditions": [],
+        "decision": "approved",
+        "fingerprint": "42284d27de7c971437b55bc7e6508fd600ae0d003af5bfc6e597ee788f28e67c",
+        "note": "DoD, guardrail e processo rivisti",
+        "recorded_at": "2026-12-05T22:49:57.680749Z",
+        "reviewer": "TL",
+        "role": "tech-lead",
+        "snapshot": {
+          ".dfd/domains/checkout/criteria.json": "c6ba22ca0b6cd73823cbade57ae0e4aa84adb1c3c87ae3a74686b9e6caeed1a4",
+          ".dfd/domains/checkout/dod.md": "37d89dcecdf1fcc2ffe51f88e28b2d0190c9fd7de7f6a526ca580cbbd1aa9727",
+          ".dfd/domains/checkout/guardrails.md": "32740b6ddd1f9b2555d6eb1a4f7b98256ed7282e3ed9f177cebfa3fa7e019894",
+          ".dfd/domains/checkout/lifecycle.json": "absent",
+          ".dfd/domains/checkout/process.md": "8d5cbbff40b6e373350ff416a3526958131feca1fea6a0c50d45798e42f2561e",
+          ".dfd/guardrails.md": "3d3513d577a51ff6eee5eba9415f5675321e5e8f248dabace5d590ab7ffbf719"
+        }
+      }
+    ],
+    "domain": "checkout",
+    "errors": [],
+    "gate": "ready",
+    "lifecycle": {
+      "ci_required": true,
+      "mode": "release-preparation",
+      "rationale": "Legacy compatibility: CI required before pre-release.",
+      "schema_version": 1
+    },
+    "next": "dfd-assess",
+    "phase": "domain-setup",
+    "warnings": [
+      "Missing .dfd/domains/checkout/lifecycle.json: the default release-preparation with CI required before pre-release applies. Create the file to declare the domain policy."
+    ]
+  },
+  "title": "PayPal"
+}
+
+stderr: 
+  left: Some(0)
+ right: Some(1)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    autonomy_invalid_policy_fails_closed
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 115 filtered out; finished in 1.01s
+
+   Compiling dfd-kit v0.4.0 (/tmp/dfd-base/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.50s
+     Running tests/workflow.rs (/tmp/dfd-base/dfd-kit/target/debug/deps/workflow-6126a3ecc6e1940a)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

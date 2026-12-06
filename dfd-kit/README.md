@@ -48,7 +48,7 @@ dfd --project /path/product setup --domain checkout
 dfd --project /path/product feature 001-paypal --domain checkout --title "PayPal" --scope "New payment method"
 ```
 
-init installs twelve skills: dfd-init, dfd-setup, dfd-feature, dfd-assess, dfd-specify, dfd-review-design, dfd-plan, dfd-implement, dfd-verify, dfd-pre-release, dfd-review-release, dfd-status. Phase 0 is the shared reference: DoD, guardrails, local templates and conventions. Complete adoption/setup under .dfd/domains/<domain>/ and run setup. Idea/risk may precede setup; specify requires readiness. Unrelated baseline debt stays in adoption planning. Skills guide the harness agent; CLI checks deterministically.
+init installs thirteen skills: dfd-init, dfd-setup, dfd-feature, dfd-assess, dfd-specify, dfd-auto, dfd-review-design, dfd-plan, dfd-implement, dfd-verify, dfd-pre-release, dfd-review-release, dfd-status. dfd-auto coordinates headless/supervised sessions through the optional queue and autonomy policy; interactive domains keep the normal skills. Phase 0 is the shared reference: DoD, guardrails, local templates and conventions. Complete adoption/setup under .dfd/domains/<domain>/ and run setup. Idea/risk may precede setup; specify requires readiness. Unrelated baseline debt stays in adoption planning. Skills guide the harness agent; CLI checks deterministically.
 
 | Harness | Option | Installation directory |
 |---|---|---|

@@ -1,0 +1,26 @@
+$ cargo test --locked --offline --manifest-path /tmp/dfd-base/dfd-kit/Cargo.toml --test workflow doctor_works_without_project_or_external_tools
+# executed_at: 2026-12-05T22:50:07.046355Z
+
+running 1 test
+test doctor_works_without_project_or_external_tools ... FAILED
+
+failures:
+
+---- doctor_works_without_project_or_external_tools stdout ----
+
+thread 'doctor_works_without_project_or_external_tools' (22483915) panicked at tests/workflow.rs:180:5:
+assertion `left == right` failed
+  left: 12
+ right: 13
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    doctor_works_without_project_or_external_tools
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 115 filtered out; finished in 0.52s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running tests/workflow.rs (/tmp/dfd-base/dfd-kit/target/debug/deps/workflow-6126a3ecc6e1940a)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

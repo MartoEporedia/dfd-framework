@@ -4,6 +4,20 @@
 
 Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/). Ogni versione è pubblicata come [release GitHub](https://github.com/MartoEporedia/dfd-framework/releases) con i binari e i checksum.
 
+## [0.5.0] - 2026-12-06
+
+### Aggiunto
+
+- Modalità agentica (feature 016): un dominio può dichiarare `.dfd/domains/<dominio>/autonomy.json` con modalità interactive, supervised o autonomous. `supervised` porta dubbi e decisioni umane nella coda `.dfd/features/<id>/inbox.json`; `autonomous` consente inoltre a un agente di registrare decisioni di setup, design e release marcate `actor: "agent"`, con motivazione, impronta della policy e voci collegate.
+- Comandi della coda: `dfd ask` aggiunge un dubbio o una richiesta di decisione senza sovrascrivere le voci esistenti né duplicare quelle identiche ancora aperte; `dfd inbox [<id>]` elenca le voci aperte, bloccanti per prime, ed esce con 2 finché una voce bloccante è aperta; `dfd answer` registra una risposta umana (`--human-confirmed`) o dell'agente (`--actor agent --rationale`). Una voce bloccante rende status e review `awaiting-answer`.
+- `dfd decide --actor agent` (alternativo a `--human-confirmed`) è ammesso solo con policy autonoma confermata, stage delegato, motivazione non vuota e nessuna escalation corrispondente; lo stage `autonomy` non è mai delegabile e si conferma con una decisione umana `dfd decide --stage autonomy --domain <dominio> --human-confirmed`.
+- `status` e `inbox` espongono `autonomy`, `awaiting` e `pending_ratification`; i report di design, sviluppo e release indicano l'attore di ogni decisione; una release la cui ultima decisione è dell'agente (approvata, con o senza condizioni) è dichiarata in testa alla review di release e nelle release notes generate, in inglese e in italiano, in attesa di ratifica. Una ratifica umana identica alla decisione di design dell'agente (stessa impronta, verdetto e condizioni) non invalida la preparazione al rilascio. Le decisioni dell'agente non soddisfano mai `independent_review`.
+
+### Modificato
+
+- Nota di aggiornamento: le decisioni con `actor` sono rifiutate dalle CLI precedenti (`deny_unknown_fields`); i progetti con decisioni dell'agente richiedono la 0.5.0. Un cambio della policy invalida le decisioni dell'agente, comprese le conferme della Fase 0, tramite `autonomy_fingerprint`; le decisioni umane restano valide e il dominio torna `supervised`. I domini senza `autonomy.json` mantengono il comportamento interattivo.
+- Un file JSON del progetto con un errore di sintassi ora è nominato nell'errore (`JSON non valido in <percorso>`), come i file con struttura errata; il file non viene mai riscritto.
+
 ## [0.4.0] - 2026-12-05
 
 ### Aggiunto

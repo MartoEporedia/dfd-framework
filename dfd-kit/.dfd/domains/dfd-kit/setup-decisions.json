@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "decision": "approved",
+      "reviewer": "Marco Martorana",
+      "role": "tech-lead",
+      "note": "Fase 0 di dfd-kit (DoD, catalogo, guardrail, processo, lifecycle) confermata in chat il 2026-12-06 ('2 e poi 3') dopo la release v0.4.0",
+      "conditions": [],
+      "recorded_at": "2026-12-06T15:12:46.321686Z",
+      "fingerprint": "2f510b0e80123a68ef8a1def806b1060a4902b3c5467aa04756eb44eee98a6d0",
+      "snapshot": {
+        ".dfd/domains/dfd-kit/criteria.json": "074a2c9a572134e040c8981d14364b9e042b20a53a429ac49c1265b72f1a54b2",
+        ".dfd/domains/dfd-kit/dod.md": "dfd744faf8d9d04d2871417c4827f67a3f724cd3c152faf7760d0e1b219fc31b",
+        ".dfd/domains/dfd-kit/guardrails.md": "0eb7c87c6657b92a99257476c26a419622adacdb3e6eed33535cc67ab9104f11",
+        ".dfd/domains/dfd-kit/lifecycle.json": "bbdb28dddf4755ab9af8dcc2328cb57abfcf6a79e3e86b84b87f53c144701941",
+        ".dfd/domains/dfd-kit/process.md": "9e67e75b83a6cfc26b07de2cb3fef3d4e75ea149cf611bdedf8eb0af30f48218",
+        ".dfd/guardrails.md": "14e9b1bdcb53e25eea7592a429b1b74881bc35eac0bd6a62ff4d88382fe1dbfc"
+      }
+    }
+  ]
+}
