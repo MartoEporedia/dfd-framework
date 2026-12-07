@@ -4,7 +4,7 @@
 
 All notable changes to DFD Kit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Each version is published as a [GitHub release](https://github.com/MartoEporedia/dfd-framework/releases) with binaries and checksums.
 
-## [Unreleased]
+## [0.6.0] - 2026-12-07
 
 ### Added
 

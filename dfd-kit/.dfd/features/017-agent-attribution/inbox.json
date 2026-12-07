@@ -42,6 +42,22 @@
       "answer": "Approvato con una modifica: A1, A2, A3, A5 così; A4 aggiungere il ruolo product-owner (risposta in chat: 'Tutte così ma A4 aggiungi PO')",
       "answered_by": "human",
       "answered_at": "2026-12-06T19:50:55.451762Z"
+    },
+    {
+      "id": "item-3",
+      "kind": "decision",
+      "blocking": true,
+      "stage": "release",
+      "text": "Comunicazione della release v0.6.0 a chi segue il repository: il manutentore la fa (per esempio commento o descrizione nella PR #29, o un altro canale) e riporta destinatari, data con fuso e riferimento consultabile. La PR #29 è stata aperta dall'agente: vale come comunicazione solo se il manutentore la fa propria dichiarandolo.",
+      "options": [
+        "La PR #29 vale come mia comunicazione (indicare la data)",
+        "Ho comunicato altrove (indicare destinatari, data e riferimento)"
+      ],
+      "context": [
+        ".dfd/features/017-agent-attribution/rollout.md"
+      ],
+      "created_at": "2026-12-07T00:53:10.906765Z",
+      "status": "open"
     }
   ]
 }

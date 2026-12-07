@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "development_fingerprint": "d09439bf3b0c03d63fd929df94e4173d607a15141b60f5d8be2a44dd8df7e017",
+  "owner": "manutentore del repository",
+  "artifact": "Release GitHub v0.6.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
+  "revision": "Commit di merge della PR #29 su main; il workflow Release riesegue la CI completa sul commit del tag v0.6.0",
+  "environment": "GitHub Releases del repository pubblico MartoEporedia/dfd-framework",
+  "strategy": "direct",
+  "strategy_rationale": "Un binario scaricabile non ha traffico da frazionare: l'esposizione è la pubblicazione della release al push del tag, preceduta dalla CI completa nello stesso run; il rollback elimina release e tag.",
+  "steps": [
+    {
+      "id": "release-v0-6-0",
+      "audience": "chi scarica dfd-kit dall'ultima release, compreso il prompt di installazione",
+      "percentage": 100,
+      "duration_minutes": 60,
+      "promotion": "workflow Release verde; quattro archivi e SHA256SUMS nella release; dfd-macos-arm64 scaricato, checksum verificato, dfd --version 0.6.0 e dfd doctor riuscito con 13 skill; note con le sezioni EN e IT della 0.6.0",
+      "stop": "workflow Release fallito, archivio mancante, checksum non corrispondente o doctor fallito sul binario scaricato"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "signal": "errori di review-design, avviso in design-review.md, pending_ratification",
+      "threshold": "errore con il comando dfd decide --stage epic; avviso dell'agente prima dei controlli strutturali; stage epic in pending_ratification",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "OBS-02",
+      "signal": "decisioni sull'epic registrate",
+      "threshold": "attore, rationale, fingerprint dell'epic e autonomy_fingerprint presenti; CI reale successiva all'ultimo green",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "SEC-01",
+      "signal": "percorso di epic-decisions.json",
+      "threshold": "letto solo nella cartella della feature; JSON malformato nominato senza riscrittura",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "SEC-02",
+      "signal": "design.json e storia delle decisioni",
+      "threshold": "decide --stage epic non riscrive design.json; la storia si accoda",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "SEC-03",
+      "signal": "approvazioni dell'epic e comunicazioni",
+      "threshold": "nessuna approvazione dell'epic senza decisione registrata; epic dell'agente solo con stage delegato e marcata; comunicazioni dalla coda o dall'agente rifiutate; pilota Codex senza G1, G2, G3",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "SLO-01",
+      "signal": "compatibilità delle feature esistenti",
+      "threshold": "feature senza epic_decision invariate; incompatibilità con le 0.5.x dichiarata nel CHANGELOG EN/IT",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "SLO-02",
+      "signal": "job quality, mutations, binaries e suite",
+      "threshold": "fmt, Clippy, 127 test, doctor 13 skill, test Python e traduzioni verdi; 121 mutanti uccisi; CI della PR e workflow Release verdi",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "SLO-03",
+      "signal": "scritture di epic-decisions.json",
+      "threshold": "primitive atomiche e lock esistenti",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "SLO-04",
+      "signal": "CI GitHub Actions",
+      "threshold": "run della PR verde registrata come check ci prima della pre-release; workflow Release riesegue la CI sul tag",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "COST-02",
+      "signal": "costo delle verifiche",
+      "threshold": "13 mutanti nuovi solo sui gate toccati; CI nei tempi abituali",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "UX-01",
+      "signal": "skill, contratto, README e CHANGELOG",
+      "threshold": "--stage epic, product-owner e regole delle comunicazioni descritti in EN e IT; check_translations 0 errori",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "UX-02",
+      "signal": "skill negli adapter",
+      "threshold": "skill aggiornate installate con dfd install; doctor 13 skill sul binario rilasciato",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    },
+    {
+      "id": "UX-03",
+      "signal": "pilota reale nell'harness Codex",
+      "threshold": "pilota headless Codex supervisionato (4 tornate) e autonomo (2 tornate) con la CLI candidata; check.py senza problemi",
+      "verification": "Red/green per epic non registrato, stale, changes-requested, revisore, decisione dell'agente, ratifica e revoca, comunicazioni; 121/121 mutanti uccisi in locale e in CI; suite locale 23 e CI reale della PR #29; pilota headless Codex supervisionato e autonomo con check.py senza problemi"
+    }
+  ],
+  "alarms": [
+    {
+      "name": "Notifica di fallimento del workflow Release",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "Notifiche GitHub Actions per i workflow falliti avviati dal proprio push (impostazioni di notifica dell'account)",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/013-unforeseen-states-kit/evidence/11-actions-notifications.log",
+          "sha256": "3bc3b71c1dc6fe736b8efb3ec8f2b88d4b3f115d6c4024806de9fe1f895624f3"
+        }
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "name": "Pagine Actions e Releases del repository",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/actions e https://github.com/MartoEporedia/dfd-framework/releases",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/017-agent-attribution/evidence/24-exec-ci.log",
+          "sha256": "c621782d7a4748d2204136534ef1d5993bb620229f7ffab357b6625f4d16f2cc"
+        }
+      ]
+    }
+  ],
+  "feature_flag": {
+    "name": "Controllo dell'esposizione tramite tag",
+    "owner": "Marco Martorana",
+    "status": "excluded",
+    "reference": "",
+    "activation_plan": "",
+    "justification": "Senza tag v0.6.0 non esiste release: il push del tag è il controllo dell'esposizione e il rollback è eliminare release e tag.",
+    "evidence": []
+  },
+  "rollback_trigger": "Workflow Release fallito dopo la creazione della release, archivio mancante, checksum non corrispondente, doctor fallito sul binario scaricato, o regressione bloccante sui progetti esistenti dopo l'aggiornamento",
+  "rollback_procedure": "gh release delete v0.6.0 --cleanup-tag --yes; correggere sul ramo; pubblicare v0.6.1 con la sua sezione nel changelog. La v0.5.0 resta disponibile; un progetto con feature create dalla 0.6.0, decisioni sull'epic o ruolo product-owner deve restare sulla 0.6.x perché la 0.5.0 rifiuta quei campi.",
+  "rollback_verification": "gh release view v0.6.0 fallisce e la pagina Releases non mostra la v0.6.0; la release successiva supera la promozione",
+  "on_call": "Marco Martorana",
+  "communications": [],
+  "non_functional_tests": [
+    {
+      "area": "load",
+      "applicability": "excluded",
+      "justification": "Nessun servizio: comandi locali della CLI; GitHub serve i file della release.",
+      "execution": null
+    },
+    {
+      "area": "resilience",
+      "applicability": "applicable",
+      "justification": "",
+      "execution": {
+        "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p 'test_*.py' && python3 scripts/check_translations.py",
+        "executed_at": "2026-12-07T00:41:17.525602Z",
+        "exit_code": 0,
+        "log": {
+          "path": ".dfd/features/017-agent-attribution/evidence/23-exec-suite.log",
+          "sha256": "7dfabf5c18162b7c969f956c620521391ddd6b744a16f18718615a97819444e9"
+        }
+      }
+    },
+    {
+      "area": "security",
+      "applicability": "applicable",
+      "justification": "",
+      "execution": {
+        "command": "cargo test --locked --offline --test workflow communications_cannot_be",
+        "executed_at": "2026-12-06T19:57:04.748944Z",
+        "exit_code": 0,
+        "log": {
+          "path": ".dfd/features/017-agent-attribution/evidence/11-exec-green-task-5.log",
+          "sha256": "c998ccc6eedcda10f2e6288a09c148d90e7e1f0baa7575e3cdf27cbbba1699a0"
+        }
+      }
+    }
+  ],
+  "open_questions": []
+}

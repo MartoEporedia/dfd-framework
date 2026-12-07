@@ -1,8 +1,7 @@
 # DFD development verification
 
-Gate: "blocked-evidence"
+Gate: "ready-for-pre-release"
 
-- Task task-8: follow the order red → green → final suite (CI when required).
 
 ## Design decisions
 
