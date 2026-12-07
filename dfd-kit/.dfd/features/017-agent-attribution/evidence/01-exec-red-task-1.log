@@ -1,0 +1,33 @@
+$ cargo test --locked --offline --test workflow product_owner_role_is_recorded_in_decisions
+# executed_at: 2026-12-06T19:52:09.673115Z
+
+running 1 test
+test product_owner_role_is_recorded_in_decisions ... FAILED
+
+failures:
+
+---- product_owner_role_is_recorded_in_decisions stdout ----
+
+thread 'product_owner_role_is_recorded_in_decisions' (24814844) panicked at tests/workflow.rs:5169:7:
+assertion `left == right` failed: args: ["decide", "001-paypal", "--decision", "approved", "--reviewer", "PO", "--role", "product-owner", "--note", "Review del product owner", "--human-confirmed"]
+stdout: 
+stderr: error: invalid value 'product-owner' for '--role <ROLE>'
+  [possible values: tech-lead, architect, reviewer]
+
+For more information, try '--help'.
+
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    product_owner_role_is_recorded_in_decisions
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 119 filtered out; finished in 1.04s
+
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.85s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

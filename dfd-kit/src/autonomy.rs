@@ -28,6 +28,7 @@ fn stage_name(stage: ReviewStage) -> &'static str {
     match stage {
         ReviewStage::Setup => "setup",
         ReviewStage::Design => "design",
+        ReviewStage::Epic => "epic",
         ReviewStage::Release => "release",
         ReviewStage::Autonomy => "autonomy",
     }

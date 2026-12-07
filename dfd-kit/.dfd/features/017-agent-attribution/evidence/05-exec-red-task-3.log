@@ -1,0 +1,29 @@
+$ cargo test --locked --offline --test workflow _epic_
+# executed_at: 2026-12-06T19:54:05.437435Z
+
+running 3 tests
+test legacy_features_keep_the_epic_text_check ... ok
+test new_features_need_a_current_epic_decision ... FAILED
+test human_epic_decision_is_recorded_without_touching_the_design ... ok
+
+failures:
+
+---- new_features_need_a_current_epic_decision stdout ----
+
+thread 'new_features_need_a_current_epic_decision' (24821911) panicked at tests/workflow.rs:5310:5:
+assertion `left == right` failed
+  left: Null
+ right: true
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    new_features_need_a_current_epic_decision
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 121 filtered out; finished in 1.34s
+
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

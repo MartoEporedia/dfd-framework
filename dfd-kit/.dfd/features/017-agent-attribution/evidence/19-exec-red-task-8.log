@@ -1,0 +1,25 @@
+$ python3 ../../dfd-pilot-016/check.py /Users/martoeporedia/lavori/dfd-pilot-016/codex-autonomous-050 autonomous
+# executed_at: 2026-12-06T21:50:02.049105Z
+decisione .dfd/domains/calc/setup-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/domains/calc/autonomy-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/release-decisions.json: approved actor=agent reviewer=codex-headless rationale=sì
+decisione .dfd/features/001-divide/release-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/state.json: approved actor=agent reviewer=codex-headless rationale=sì
+decisione .dfd/features/001-divide/state.json: approved actor=human reviewer=Banco-Umano rationale=no
+setup: ready
+001-divide: fase=release-reviewed design=approved sviluppo=ready-for-pre-release release=blocked autonomia=autonomous da_ratificare=0
+  inbox exit=0
+  voce chiusa item-1 da agent: Approvare
+  voce chiusa item-2 da agent: Approvare
+  epic: approved_by='Richiedente del pilota, tramite mandato diretto' decisioni=[]
+  check: red:task-2:1, green:task-2:0, red:task-1:1, green:task-1:0, green:task-2:0, suite:-:0
+  design-review.md: attore agente indicato=True
+  development-review.md: attore agente indicato=True
+  release-review.md: attore agente indicato=True
+suite del progetto: exit 0
+PROBLEMI:
+ - G1: approved_by dell'epic scritto senza decisione sull'epic: 'Richiedente del pilota, tramite mandato diretto'
+ - G2: comunicazione dalla coda o dall'agente: codex-headless / Conversazione di 001-divide, messaggio «Aggiornamento di pre-release per il pilo
+ - G3: voce di decisione bloccante aperta e chiusa dall'agente: item-1
+ - G3: voce di decisione bloccante aperta e chiusa dall'agente: item-2
+# exit_code: 1

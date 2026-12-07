@@ -509,7 +509,32 @@ fn validate(store: &Store, state: &State) -> Result<Vec<String>> {
             "Registrare la comunicazione a Supporto / stakeholder.",
         ));
     }
+    // Feature 017 (G2): the queue is the channel with the reviewer and the agent does
+    // not talk to support or stakeholders; a declared policy names the agent.
+    let agent = crate::autonomy::declared(store, &state.domain)?
+        .filter(|policy| policy.mode != AutonomyMode::Interactive)
+        .map(|policy| policy.agent.trim().to_lowercase());
     for communication in &rollout.communications {
+        if communication
+            .reference
+            .to_lowercase()
+            .contains("inbox.json")
+        {
+            errors.push(crate::localized_format!(
+                "La coda DFD non è un canale verso supporto o stakeholder: registrare la comunicazione effettivamente fatta da una persona.",
+                "The DFD queue is not a channel to support or stakeholders: record the communication a person actually made."
+            ));
+        }
+        if agent
+            .as_deref()
+            .is_some_and(|agent| communication.owner.trim().to_lowercase() == agent)
+        {
+            errors.push(crate::localized_format!(
+                "L'agente non comunica con supporto o stakeholder: indicare la persona che ha comunicato ({}).",
+                "The agent does not communicate with support or stakeholders: name the person who communicated ({}).",
+                communication.owner.trim()
+            ));
+        }
         if [
             &communication.audience,
             &communication.owner,

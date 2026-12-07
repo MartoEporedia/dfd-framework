@@ -1081,5 +1081,136 @@
       "ratifying_the_agent_design_keeps_the_release_preparation"
     ],
     "purpose": "Una ratifica umana identica al design dell'agente non deve invalidare la preparazione al rilascio."
+  },
+  {
+    "id": "epic-gate-required",
+    "file": "src/lib.rs",
+    "before": "    if state.epic_decision {\n        errors.extend(",
+    "after": "    if false && state.epic_decision {\n        errors.extend(",
+    "tests": [
+      "new_features_need_a_current_epic_decision"
+    ],
+    "purpose": "Le feature nuove non superano il gate di design senza una decisione sull'epic."
+  },
+  {
+    "id": "epic-flag-new-features",
+    "file": "src/lib.rs",
+    "before": "        epic_decision: selective_review,",
+    "after": "        epic_decision: false,",
+    "tests": [
+      "new_features_need_a_current_epic_decision"
+    ],
+    "purpose": "Le feature create senza --legacy-review richiedono la decisione sull'epic."
+  },
+  {
+    "id": "epic-changes-requested",
+    "file": "src/epic.rs",
+    "before": "    if latest.decision == Verdict::ChangesRequested {",
+    "after": "    if false && latest.decision == Verdict::ChangesRequested {",
+    "tests": [
+      "new_features_need_a_current_epic_decision",
+      "agent_epic_decision_is_delegated_marked_and_ratifiable"
+    ],
+    "purpose": "Un'epic con changes-requested blocca il gate di design."
+  },
+  {
+    "id": "epic-fingerprint-stale",
+    "file": "src/epic.rs",
+    "before": "    if latest.fingerprint != hash(",
+    "after": "    if false && latest.fingerprint != hash(",
+    "tests": [
+      "new_features_need_a_current_epic_decision"
+    ],
+    "purpose": "Un'epic modificata dopo la decisione va registrata di nuovo."
+  },
+  {
+    "id": "epic-reviewer-match",
+    "file": "src/epic.rs",
+    "before": "        if !ratifies && design.epic.approved_by.trim() != input.reviewer.trim() {",
+    "after": "        if false && !ratifies && design.epic.approved_by.trim() != input.reviewer.trim() {",
+    "tests": [
+      "human_epic_decision_is_recorded_without_touching_the_design"
+    ],
+    "purpose": "approved_by deve coincidere con chi registra la decisione sull'epic."
+  },
+  {
+    "id": "epic-ratification",
+    "file": "src/epic.rs",
+    "before": "        let ratifies = input.actor != Some(Actor::Agent)",
+    "after": "        let ratifies = false && input.actor != Some(Actor::Agent)",
+    "tests": [
+      "agent_epic_decision_is_delegated_marked_and_ratifiable"
+    ],
+    "purpose": "Un umano ratifica l'epic dell'agente senza riscrivere approved_by."
+  },
+  {
+    "id": "epic-blocking-item",
+    "file": "src/epic.rs",
+    "before": "crate::inbox::first_blocking(store, id, crate::inbox::Gate::Design)? {",
+    "after": "crate::inbox::first_blocking(store, id, crate::inbox::Gate::Design)?.filter(|_| false) {",
+    "tests": [
+      "human_epic_decision_is_recorded_without_touching_the_design"
+    ],
+    "purpose": "Una voce bloccante di design aperta blocca l'approvazione dell'epic."
+  },
+  {
+    "id": "epic-agent-stage",
+    "file": "src/epic.rs",
+    "before": "            ReviewStage::Epic,",
+    "after": "            ReviewStage::Design,",
+    "tests": [
+      "agent_epic_decision_is_delegated_marked_and_ratifiable"
+    ],
+    "purpose": "L'agente approva l'epic solo con lo stage epic delegato."
+  },
+  {
+    "id": "epic-agent-policy-stale",
+    "file": "src/epic.rs",
+    "before": "    if latest.actor == Some(Actor::Agent)\n",
+    "after": "    if false && latest.actor == Some(Actor::Agent)\n",
+    "tests": [
+      "agent_epic_decision_is_delegated_marked_and_ratifiable"
+    ],
+    "purpose": "Una policy cambiata invalida l'epic approvata dall'agente."
+  },
+  {
+    "id": "epic-agent-banner",
+    "file": "src/lib.rs",
+    "before": "            report.find(\"## \").unwrap_or(report.len()),",
+    "after": "            report.len(),",
+    "tests": [
+      "agent_epic_decision_is_delegated_marked_and_ratifiable"
+    ],
+    "purpose": "L'epic dell'agente è dichiarata in testa a design-review.md."
+  },
+  {
+    "id": "epic-pending-ratification",
+    "file": "src/inbox.rs",
+    "before": "        push(\"epic\", decision);",
+    "after": "        let _ = decision;",
+    "tests": [
+      "agent_epic_decision_is_delegated_marked_and_ratifiable"
+    ],
+    "purpose": "L'epic dell'agente compare in pending_ratification."
+  },
+  {
+    "id": "communication-queue-reference",
+    "file": "src/release.rs",
+    "before": "            .contains(\"inbox.json\")\n",
+    "after": "            .contains(\"inbox.json-never-matches\")\n",
+    "tests": [
+      "communications_cannot_be_the_queue_or_the_agent"
+    ],
+    "purpose": "La coda DFD non vale come comunicazione a supporto o stakeholder."
+  },
+  {
+    "id": "communication-agent-owner",
+    "file": "src/release.rs",
+    "before": "            .is_some_and(|agent| communication.owner.trim().to_lowercase() == agent)",
+    "after": "            .is_some_and(|_| false)",
+    "tests": [
+      "communications_cannot_be_the_queue_or_the_agent"
+    ],
+    "purpose": "L'agente della policy non può essere owner di una comunicazione."
   }
 ]

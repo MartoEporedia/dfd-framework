@@ -342,5 +342,17 @@
   "Voci della coda chiuse dall'agente e collegate alla decisione. Ripetibile.": "Queue items closed by the agent and linked to the decision. Repeatable.",
   "Registra la decisione come dell'agente, secondo la policy di autonomia.": "Records the decision as the agent's, according to the autonomy policy.",
   "La policy team richiede una review indipendente: una decisione di release dell'agente non è ammessa. Registrare una decisione umana.": "Team policy requires independent review: an agent release decision is not allowed. Record a human decision.",
-  "> Rilascio approvato dall'agente {} ({}): in attesa di ratifica umana.\n\n": "> Release approved by the agent {} ({}): pending human ratification.\n\n"
+  "> Rilascio approvato dall'agente {} ({}): in attesa di ratifica umana.\n\n": "> Release approved by the agent {} ({}): pending human ratification.\n\n",
+  "--file vale per le review di design e release, non per l'epic.": "--file applies to design and release reviews, not to the epic.",
+  "Compilare epic.reference in design.json prima di registrare la decisione sull'epic.": "Fill epic.reference in design.json before recording the epic decision.",
+  "epic.approved_by in design.json ({}) deve coincidere con il revisore della decisione ({}).": "epic.approved_by in design.json ({}) must match the reviewer of the decision ({}).",
+  "Approvazione dell'epic non registrata: {}.": "Epic approval not recorded: {}.",
+  "Ultima decisione sull'epic: changes-requested. Aggiornare l'epic e registrare una nuova decisione: {}.": "Latest epic decision: changes-requested. Update the epic and record a new decision: {}.",
+  "L'epic in design.json è cambiata dopo la decisione: registrarla di nuovo con {}.": "The epic in design.json changed after the decision: record it again with {}.",
+  "La policy di autonomia è cambiata dopo la decisione dell'agente sull'epic: registrarla di nuovo.": "The autonomy policy changed after the agent's epic decision: record it again.",
+  "\n## Decisioni sull'epic\n\n": "\n## Epic decisions\n\n",
+  "> Epic approvata dall'agente {} ({}): in attesa di ratifica umana.\n\n": "> Epic approved by the agent {} ({}): pending human ratification.\n\n",
+  "L'epic si approva con --stage epic e l'ID di una feature, senza --domain; i record rapidi non hanno epic.": "The epic is approved with --stage epic and a feature ID, without --domain; quick records have no epic.",
+  "La coda DFD non è un canale verso supporto o stakeholder: registrare la comunicazione effettivamente fatta da una persona.": "The DFD queue is not a channel to support or stakeholders: record the communication a person actually made.",
+  "L'agente non comunica con supporto o stakeholder: indicare la persona che ha comunicato ({}).": "The agent does not communicate with support or stakeholders: name the person who communicated ({})."
 }

@@ -125,7 +125,7 @@ dfd answer 001-paypal item-1 --choice 1 --human-confirmed
 dfd status 001-paypal   # autonomy, awaiting, pending_ratification
 ```
 
-The gates do not change: fingerprints, evidence, TDD chronology, CI and conditions apply to agent decisions too. A change of the policy invalidates the agent's decisions (Phase 0 included); agent decisions never count as independent review. A later human decision on the same stage ratifies (`approved`) or revokes (`changes-requested`) the agent's one; release reviews and generated notes declare an agent-approved release at the top. The [dfd-auto](skills/dfd-auto/SKILL.md) skill drives the cycle; ready-to-use prompts are in the [framework README](../README.md#using-dfd-day-to-day-prompts). Projects with agent decisions require 0.5.0.
+The gates do not change: fingerprints, evidence, TDD chronology, CI and conditions apply to agent decisions too. A change of the policy invalidates the agent's decisions (Phase 0 included); agent decisions never count as independent review. A later human decision on the same stage ratifies (`approved`) or revokes (`changes-requested`) the agent's one; release reviews and generated notes declare an agent-approved release at the top. The [dfd-auto](skills/dfd-auto/SKILL.md) skill drives the cycle; ready-to-use prompts are in the [framework README](../README.md#using-dfd-day-to-day-prompts). Projects with agent decisions require 0.5.0. Since 0.6.0 the epic approval of a new feature is a decision too (`dfd decide <id> --stage epic`, role `product-owner` available), delegable to the agent only as the `epic` stage; rollout communications cannot cite the queue or the agent.
 
 ## Organization and maturity
 

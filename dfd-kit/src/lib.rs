@@ -2,6 +2,7 @@ mod autonomy;
 pub mod cli;
 mod collaboration;
 mod development;
+mod epic;
 pub mod i18n;
 mod inbox;
 pub mod model;
@@ -867,6 +868,7 @@ fn new_feature(
         assessment_hash: None,
         decisions: vec![],
         selective_review,
+        epic_decision: selective_review,
     };
     let dimensions = DIMENSIONS
         .iter()
@@ -1259,6 +1261,9 @@ fn validate_design(store: &Store, state: &State) -> Result<Vec<String>> {
         errors.push(crate::i18n::text(
             "Riferimento e approvazione dell'epic mancanti.",
         ));
+    }
+    if state.epic_decision {
+        errors.extend(epic::gate_errors(store, state, &design)?);
     }
     match epic_date(&design.epic.approved_at) {
         Some(date) if date <= Utc::now() => {}
@@ -1765,6 +1770,9 @@ fn decisions_report(stage: ReviewStage, decisions: &[Decision]) -> String {
             "\n## Decisioni di release\n\n",
             "\n## Release decisions\n\n"
         ),
+        ReviewStage::Epic => {
+            crate::localized_format!("\n## Decisioni sull'epic\n\n", "\n## Epic decisions\n\n")
+        }
         _ => crate::localized_format!("\n## Decisioni di design\n\n", "\n## Design decisions\n\n"),
     };
     for decision in decisions {
@@ -1789,6 +1797,21 @@ fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
         "# DFD design review\n\nGate: {gate}\n\n## Structural checks\n\n",
         gate = gate
     );
+    let epics = epic::decisions(store, id)?;
+    // Feature 017, task-4: an epic whose latest decision is the agent's says so first.
+    if let Some(decision) = epics.last().filter(|decision| {
+        decision.actor == Some(Actor::Agent) && decision.decision != Verdict::ChangesRequested
+    }) {
+        report.insert_str(
+            report.find("## ").unwrap_or(report.len()),
+            &crate::localized_format!(
+                "> Epic approvata dall'agente {} ({}): in attesa di ratifica umana.\n\n",
+                "> Epic approved by the agent {} ({}): pending human ratification.\n\n",
+                decision.reviewer,
+                verdict_name(decision.decision)
+            ),
+        );
+    }
     if errors.is_empty() {
         report.push_str(&crate::i18n::text(
             "Nessuna lacuna strutturale rilevata. Serve la review semantica del responsabile.\n",
@@ -1809,6 +1832,7 @@ fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
             item.text
         ));
     }
+    report.push_str(&decisions_report(ReviewStage::Epic, &epics));
     report.push_str(&decisions_report(ReviewStage::Design, &state.decisions));
     report.push_str(&crate::i18n::text(
         "\nI controlli non provano la qualità del design e non attribuiscono approvazioni umane.\n",
@@ -2436,6 +2460,13 @@ fn execute_inner(cli: Cli) -> Result<(Value, i32)> {
                 (ReviewStage::Autonomy, _, _) => Err(Error::message(
                     "La policy di autonomia si conferma con --stage autonomy --domain <dominio>, senza ID.",
                 )),
+                (ReviewStage::Epic, Some(id), None) if !quick::exists(&store, &id)? => {
+                    epic::decide(&store, &id, input)
+                }
+                (ReviewStage::Epic, _, _) => Err(Error::message(crate::localized_format!(
+                    "L'epic si approva con --stage epic e l'ID di una feature, senza --domain; i record rapidi non hanno epic.",
+                    "The epic is approved with --stage epic and a feature ID, without --domain; quick records have no epic."
+                ))),
                 (_, Some(id), None) => (match stage {
                     ReviewStage::Design => {
                         if quick::exists(&store, &id)? {

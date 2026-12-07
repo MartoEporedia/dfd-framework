@@ -1,0 +1,49 @@
+$ cargo test --locked --offline --test workflow epic_
+# executed_at: 2026-12-06T19:53:01.234245Z
+
+running 3 tests
+test human_epic_decision_is_recorded_without_touching_the_design ... FAILED
+test epic_stage_does_not_apply_to_quick_records ... FAILED
+test epic_date_without_time_means_start_of_the_day_in_utc ... ok
+
+failures:
+
+---- human_epic_decision_is_recorded_without_touching_the_design stdout ----
+
+thread 'human_epic_decision_is_recorded_without_touching_the_design' (24818356) panicked at tests/workflow.rs:5190:7:
+assertion `left == right` failed: args: ["decide", "001-paypal", "--stage", "epic", "--decision", "approved", "--reviewer", "PM", "--role", "product-owner", "--note", "Epic rivista", "--human-confirmed"]
+stdout: 
+stderr: error: invalid value 'epic' for '--stage <STAGE>'
+  [possible values: design, release, setup, autonomy]
+
+For more information, try '--help'.
+
+  left: Some(2)
+ right: Some(0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- epic_stage_does_not_apply_to_quick_records stdout ----
+
+thread 'epic_stage_does_not_apply_to_quick_records' (24818355) panicked at tests/workflow.rs:5265:19:
+assertion `left == right` failed: args: ["decide", "fix-message", "--stage", "epic", "--decision", "approved", "--reviewer", "PM", "--role", "product-owner", "--note", "Epic", "--human-confirmed"]
+stdout: 
+stderr: error: invalid value 'epic' for '--stage <STAGE>'
+  [possible values: design, release, setup, autonomy]
+
+For more information, try '--help'.
+
+  left: Some(2)
+ right: Some(1)
+
+
+failures:
+    epic_stage_does_not_apply_to_quick_records
+    human_epic_decision_is_recorded_without_touching_the_design
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 119 filtered out; finished in 1.28s
+
+   Compiling dfd-kit v0.5.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s
+     Running tests/workflow.rs (target/debug/deps/workflow-636671e690eba513)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

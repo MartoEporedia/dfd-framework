@@ -4,6 +4,19 @@
 
 All notable changes to DFD Kit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Each version is published as a [GitHub release](https://github.com/MartoEporedia/dfd-framework/releases) with binaries and checksums.
 
+## [0.6.0] - 2026-12-07
+
+### Added
+
+- Epic approval as a recorded decision (feature 017): `dfd decide <id> --stage epic` writes `.dfd/features/<id>/epic-decisions.json` with actor, fingerprint of the epic and ratification. Features created by this version need a current epic decision before the design gate; the agent may record it only in autonomous mode with the `epic` stage delegated, marked and pending ratification at the top of design-review.md.
+- Role `product-owner` for `--role`.
+
+### Changed
+
+- Rollout communications citing the DFD queue (`inbox.json`) or owned by the agent of a non-interactive autonomy policy are rejected.
+- dfd-auto: delegated decisions are recorded directly, without opening queue items only to answer them; dfd-specify, dfd-review-design, dfd-pre-release and dfd-auto never write `epic.approved_by` or communications for a person.
+- Upgrade note: features created by this version (`epic_decision` in state.json), epic decisions and the `product-owner` role are rejected by 0.5.x CLIs. Existing features keep the previous epic check.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added

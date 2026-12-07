@@ -198,6 +198,9 @@ pub(super) fn pending_ratification(store: &Store, id: &str) -> Result<Vec<Value>
     if let Some(decision) = state.decisions.last() {
         push("design", decision);
     }
+    if let Some(decision) = crate::epic::decisions(store, id)?.last() {
+        push("epic", decision);
+    }
     let setup_file = format!(".dfd/domains/{}/setup-decisions.json", state.domain);
     if store.path(&setup_file)?.exists() {
         let history: SetupDecisions = store.json(&setup_file)?;
