@@ -5,7 +5,7 @@
   "domain": "dfd-kit",
   "kind": "feature",
   "scope": "CLI e skill di dfd-kit: l'approvazione dell'epic diventa una decisione registrata con attore (umana o dell'agente, delegabile solo come stage epic), le comunicazioni non possono citare la coda DFD né avere come owner l'agente della policy, la skill dfd-auto non apre voci di coda per poi chiuderle da sé",
-  "phase": "pre-release",
+  "phase": "release-reviewed",
   "created_at": "2026-12-06T19:43:40.002550Z",
   "risk": "high",
   "route": "full-complete",
