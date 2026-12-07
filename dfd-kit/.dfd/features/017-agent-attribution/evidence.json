@@ -525,6 +525,29 @@
         "tests/workflow.rs": "ebe5105b6b6063608e8aad407226a3272e0441e1c397b67e305631e57645ff8b"
       },
       "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "sh -c until [ \"$(gh run view 47725467903 --json status --jq .status 2>/dev/null)\" = completed ]; do sleep 30; done; gh run view 47725467903 --log 2>/dev/null | grep -E 'Results:|test result: ok. 1[0-9][0-9]|errors$' | tail -12; [ \"$(gh run view 47725467903 --json conclusion --jq .conclusion 2>/dev/null)\" = success ]",
+      "executed_at": "2026-12-07T01:04:04.623316Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/017-agent-attribution/evidence/26-exec-ci.log",
+        "sha256": "2cfa83e0d9b34702dab3e9c50d092440d949d3c55b4e9d9ad9a015fde1f6454e"
+      },
+      "snapshot": {
+        "mutations/gates.json": "652ddf44a6e816d47feb03534c24cd99964dd07ce32ccf3597b13da2cd95dd10",
+        "scripts/mutation_test.py": "a8e0ba0e9e2c344263322b646d4b2c02bab227787c80d9708a823f2dfe2b7a07",
+        "src/autonomy.rs": "de5aaea281cf88ae0bbc873b553c5c39f73a0fc33c0641b885dc87fe0fb0607d",
+        "src/epic.rs": "6eb5da9d565426f0a51dccdcf011c4664a492bb1a269e9e7fa98c0dee2975228",
+        "src/inbox.rs": "fa20b7c959b9e6c9d2529d9a14e0a935bfb1ac99f549548edb45a33afe71b231",
+        "src/lib.rs": "d790cd919e7d807c0e4a5eac4849b353390a67a04859fe3363f5e90acb932f14",
+        "src/model.rs": "4ff789a8243fb3f4d1559a31f3eb6d9bf9776a105d03f200182fc033cb5e4e80",
+        "src/release.rs": "8afe8dd29e3d1e4094ea921df40d86aa1087e10d02ca7edd24d8c00bb80214b4",
+        "tests/workflow.rs": "ebe5105b6b6063608e8aad407226a3272e0441e1c397b67e305631e57645ff8b"
+      },
+      "recorded_by": "dfd"
     }
   ],
   "refactor_notes": "Nuovo modulo epic.rs per tenere lib.rs leggibile; la decisione sull'epic riusa decision_record, decision_grant, autonomy_fingerprint e la forma SetupDecisions della 016. Strumentazione osservabilità: errori di review-design con il comando dfd decide --stage epic, avviso in testa a design-review.md e sezione Decisioni sull'epic, stage epic in pending_ratification, messaggi dedicati per le comunicazioni rifiutate. Green falliti tolti da evidence.json con i log conservati: 06-exec-green-task-3.log (exit 101: decide --stage epic usciva con 2 dopo changes-requested; corretto restituendo 0 con l'esito del gate nell'output, green ripetuto in 07) e 16-exec-green-task-7.log (mutante epic-agent-banner sopravvissuto: test rafforzato, green task-4 ripetuto in 17, run completa ripetuta in 18 con 121/121 uccisi). cargo fmt applicato prima della suite finale (solo formattazione). CI fallita tolta da evidence.json con il log conservato: 19-exec-ci.log (job mutations: il mutante communication-queue-reference non corrispondeva più al codice dopo cargo fmt; testo del mutante riallineato, run completa dei mutanti ripetuta)."
