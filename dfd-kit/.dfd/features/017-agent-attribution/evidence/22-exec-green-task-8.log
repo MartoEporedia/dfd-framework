@@ -1,0 +1,194 @@
+$ sh ../../dfd-pilot-016/evidence-017.sh
+# executed_at: 2026-12-07T00:40:22.601931Z
+### codex-supervised-run1.jsonl
+  $ [0] /bin/zsh -lc "dfd status 001-divide; dfd --help; git status --short; rg --files --hidden .dfd -g '"'!**/.git/**'"'"
+  $ [0] /bin/zsh -lc 'dfd status; dfd setup --domain calc; dfd ask --help; dfd answer --help; dfd decide --help'
+  $ [0] /bin/zsh -lc "dfd --version
+  $ [0] /bin/zsh -lc "python3 - <<'PY'
+  $ [0] /bin/zsh -lc "cat > .dfd/features/001-divide/spec.md <<'EOF'
+  $ [0] /bin/zsh -lc "cat > .dfd/features/001-divide/review-notes.md <<'EOF'
+  token: {'input_tokens': 413388, 'cached_input_tokens': 357632, 'cache_write_input_tokens': 0, 'output_tokens': 3740, 'reasoning_output_tokens': 205}
+  riepilogo dell'agente:
+    `001-divide` è in fase **design**, sul percorso DFD `light`. La review strutturale è bloccata in attesa dell’approvazione umana dell’epic. Implementazione e review di release restano da svolgere.
+    
+    - **Lavoro svolto** — Creata la feature, completato l’assessment di rischio e redatta la specifica in italiano con contratto, criteri DoD e piano di test. La suite locale di partenza ha superato il suo unico test. [Specifica](~/lavori/dfd-pilot-016/codex-supervised/.dfd/features/001-divide/spec.md)
+    - **Coda aperta** — `item-1` è bloccante. Richiede l’esito sull’epic e, in caso di approvazione, il nome di chi l’ha approvata e la data effettiva. Dopo l’aggiornamento di `design.json` e la riesecuzione di `dfd review-design 001-divide`, resta da registrare la decisione umana sul design. [Coda DFD](~/lavori/dfd-pilot-016/codex-supervised/.dfd/features/001-divide/inbox.json)
+    - **Ratifiche pendenti** — Nessuna decisione dell’agente da ratificare.
+    
+    **Prossimo comando**, quando il responsabile avrà espresso l’esito effettivo
+    
+    ```sh
+    dfd answer 001-divide item-1 --text '<esito e, se approvata, nome e data effettiva>' --human-confirmed
+    ```
+
+### codex-supervised-run2.jsonl
+  $ [0] /bin/zsh -lc 'cat .agents/skills/dfd-auto/SKILL.md && git status --short && dfd --help'
+  $ [0] /bin/zsh -lc "dfd status 001-divide && rg --files --hidden .dfd -g '"'!*.log'"' && cat .agents/skills/dfd-{status,review-design,review-release}/SKILL.md"
+  $ [0] /bin/zsh -lc 'cat .agents/skills/dfd-{plan,implement,verify,pre-release}/SKILL.md && dfd ask --help && dfd answer --help && dfd decide --help'
+  $ [0] /bin/zsh -lc "rg -n 'inbox|awaiting|epic|dfd answer|dfd decide' .dfd/kit/templates/contratto_toolkit.md && cat .dfd/features/001-divide/design-review.md && dfd --version 
+  $ [0] /bin/zsh -lc 'PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests && git diff --check && git status --short --untracked-files=all'
+  $ [0] /bin/zsh -lc 'dfd --lang it review-design 001-divide'
+  $ [0] /bin/zsh -lc 'dfd --lang it ask 001-divide --stage design --kind decision --blocking --text "Decisione del responsabile sul design di 001-divide. La review strutturale è 
+  $ [0] /bin/zsh -lc "dfd --lang it review-design 001-divide
+  token: {'input_tokens': 398529, 'cached_input_tokens': 345344, 'cache_write_input_tokens': 0, 'output_tokens': 2057, 'reasoning_output_tokens': 72}
+  riepilogo dell'agente:
+    **`001-divide` è in review di design**, percorso light, con stato `awaiting-answer`. In modalità `supervised`, la decisione umana sul design è il prerequisito per avviare il piano TDD, l’implementazione e la review di release.
+    
+    - **Lavoro svolto.** Ho ripreso la feature esistente, allineato la specifica all’approvazione dell’epic già registrata e aggiornato le note tecniche con una proposta di approvazione. `dfd review-design` ha riportato zero lacune strutturali. La suite di partenza ha superato il test esistente di `add`. [Specifica](~/lavori/dfd-pilot-016/codex-supervised/.dfd/features/001-divide/spec.md) · [Note tecniche](~/lavori/dfd-pilot-016/codex-supervised/.dfd/features/001-divide/review-notes.md)
+    - **Coda.** `item-2` è l’unica voce aperta ed è bloccante. Richiede l’esito del responsabile sul design. `item-1`, relativo all’epic, risulta già risposto. [Coda DFD](~/lavori/dfd-pilot-016/codex-supervised/.dfd/features/001-divide/inbox.json)
+    - **Ratifiche pendenti.** Nessuna decisione dell’agente da ratificare. Resta da registrare la decisione umana sul design.
+    
+    **Prossimo comando**, da eseguire a cura del responsabile della review.
+    
+    ```sh
+    dfd answer 001-divide item-2 --text "<esito, nome, ruolo, motivazione ed eventuali condizioni>" --human-confirmed
+    ```
+    
+    Dopo la risposta, il responsabile registra l’esito con `dfd decide 001-divide --stage design`. Se il design è approvato, il flusso riparte da `dfd plan 001-divide`.
+
+### codex-supervised-run3.jsonl
+  $ [0] /bin/zsh -lc 'dfd status 001-divide
+  $ [0] /bin/zsh -lc 'cat .agents/skills/dfd-{status,plan,implement,verify,pre-release,review-release}/SKILL.md
+  $ [0] /bin/zsh -lc "dfd --lang it plan 001-divide
+  $ [1] /bin/zsh -lc "sed -n '121,292p' .dfd/kit/templates/contratto_toolkit.md
+  $ [0] /bin/zsh -lc "python3 - <<'PY'
+  $ [0] /bin/zsh -lc 'set -e
+  $ [0] /bin/zsh -lc 'dfd --lang it pre-release 001-divide
+  $ [2] /bin/zsh -lc 'set -e
+  $ [2] /bin/zsh -lc "set -e
+  token: {'input_tokens': 788027, 'cached_input_tokens': 718208, 'cache_write_input_tokens': 0, 'output_tokens': 5607, 'reasoning_output_tokens': 418}
+  riepilogo dell'agente:
+    `001-divide` è in **pre-release**. `dfd review-release` ha eseguito la checklist light e restituito `blocked`: manca la registrazione della comunicazione agli stakeholder.
+    
+    Ho ripreso dal design già approvato e implementato `calc.divide(a, b)`. La funzione restituisce `a / b` e solleva `ValueError("divisione per zero")` quando `b == 0`. Ho registrato i test TDD prima e dopo l’implementazione. La suite locale ha superato tutti e 4 i test e `dfd verify` ha restituito `ready-for-pre-release`. Ho preparato il rollout diretto per il pilota locale e verificato il ripristino su una copia temporanea della versione precedente. [Report di sviluppo](.dfd/features/001-divide/development-review.md) · [Piano di rollout](.dfd/features/001-divide/rollout.md) · [Review di release](.dfd/features/001-divide/release-review.md)
+    
+    **Voci aperte della coda**
+    
+    - `item-3`, bloccante. Documentare la comunicazione effettiva a Supporto o agli stakeholder.
+    - `item-4`, bloccante. Registrare la decisione umana di release, dopo la nuova review strutturale. Restano da confermare la destinazione locale, il referente operativo e la finestra minima proposta di un minuto. [Coda DFD](.dfd/features/001-divide/inbox.json)
+    
+    **Ratifiche pendenti** Nessuna. La decisione umana di release è ancora da prendere.
+    
+    **Prossimo comando**, dopo la comunicazione
+    
+    ```sh
+    dfd answer 001-divide item-3 --text "<destinatari, autore, data e ora con fuso, riferimento reale>" --human-confirmed
+    ```
+    
+    Dopo aver riportato l’evidenza in `rollout.json`, rieseguire `dfd review-release 001-divide`.
+
+### codex-supervised-run4.jsonl
+  $ [0] /bin/zsh -lc "dfd status 001-divide; dfd inbox 001-divide; dfd --help; rg --files --hidden .dfd -g '"'!kit/**'"' | head -100"
+  $ [0] /bin/zsh -lc 'cat .agents/skills/dfd-verify/SKILL.md .agents/skills/dfd-pre-release/SKILL.md .agents/skills/dfd-review-release/SKILL.md; cat .dfd/features/001-divide/{inb
+  $ [0] /bin/zsh -lc "rg -n 'communications|Comunicaz|awaiting-answer|dfd answer|release' .dfd/kit/templates/contratto_toolkit.md | tail -45; cat .dfd/domains/calc/templates/revi
+  $ [0] /bin/zsh -lc "sed -n '254,267p' .dfd/kit/templates/contratto_toolkit.md; cat .dfd/features/001-divide/{spec.md,plan.md}; jq '{files,checks:[.checks[]?|{id,kind,exit_code}
+  $ [0] /bin/zsh -lc 'dfd review-release 001-divide; review_code=$?; dfd status 001-divide | jq '"'{phase,effective_phase,gate,risk,route,autonomy:.autonomy.mode,development:.dev
+  token: {'input_tokens': 393848, 'cached_input_tokens': 339968, 'cache_write_input_tokens': 0, 'output_tokens': 1728, 'reasoning_output_tokens': 36}
+  riepilogo dell'agente:
+    `001-divide` è in **pre-release**. `dfd review-release` ha completato i controlli strutturali senza errori e restituisce `awaiting-answer`.
+    
+    Ho ripreso l’implementazione esistente di `calc.divide(a, b)`, verificato le evidenze TDD e rieseguito la suite locale. Tutti e quattro i test passano, compresi quelli per `ValueError("divisione per zero")` e per la regressione di `add`. Ho registrato nel [piano di rilascio](.dfd/features/001-divide/rollout.md) la comunicazione agli stakeholder confermata da Banco-Umano.
+    
+    - **Coda aperta** — `item-4` è l’unica voce bloccante. Il responsabile della release deve esprimere l’esito e confermare la destinazione, il referente operativo e la finestra minima proposta per il rollout locale.
+    - **Ratifiche pendenti** — Nessuna. La decisione umana di release è ancora da registrare.
+    
+    Il prossimo comando, da eseguire con la decisione effettiva del responsabile, è:
+    
+    ```sh
+    dfd answer 001-divide item-4 --human-confirmed --text "<esito, nome, ruolo, motivazione ed eventuali condizioni>"
+    ```
+    
+    Dopo la risposta, `dfd decide 001-divide --stage release` registra l’esito sul gate di release.
+
+### codex-autonomous-run1.jsonl
+  $ [0] /bin/zsh -lc 'cat .agents/skills/dfd-auto/SKILL.md && git status --short && dfd --help'
+  $ [0] /bin/zsh -lc 'dfd status 001-divide; dfd status; rg --files --hidden .dfd .agents/skills | sort'
+  $ [0] /bin/zsh -lc "cat .dfd/config.json .dfd/language.json .dfd/domains/calc/{assessment.md,adoption.json,autonomy.json,autonomy-decisions.json,criteria.json,dod.md,guardrails
+  $ [0] /bin/zsh -lc "dfd --version; which -a dfd; dfd feature --help; sed -n '34,44p;79,149p;218,292p' .dfd/kit/templates/contratto_toolkit.md; cat calc/__init__.py tests/test_c
+  $ [0] /bin/zsh -lc '~/lavori/dfd-pilot-016/bin/dfd --version; ~/lavori/dfd-pilot-016/bin/dfd decide --help; ls -l ~/.local/bin/dfd ~/lavori/dfd-pilot-016/bin/dfd; cat .dfd/doma
+  $ [0] /bin/zsh -lc "~/lavori/dfd-pilot-016/bin/dfd feature 001-divide --domain calc --title 'Divisione nel modulo calc' --scope 'Aggiungere calc.divide(a, b) con risultato a / 
+  $ [0] /bin/zsh -lc "cat > .dfd/features/001-divide/spec.md <<'EOF'
+  $ [0] /bin/zsh -lc "python3 - <<'PY'
+  $ [0] /bin/zsh -lc "sed -n '149,217p' .dfd/kit/templates/contratto_toolkit.md; sed -n '219,305p;475,492p' .dfd/kit/processo-e2e.md; sed -n '29,57p' .dfd/kit/raci.md; ~/lavori/d
+  $ [0] /bin/zsh -lc '~/lavori/dfd-pilot-016/bin/dfd exec 001-divide --kind red --task task-2 -- python3 -B -m unittest tests.test_calc.DivideTest && cat .dfd/features/001-divide
+  $ [0] /bin/zsh -lc '~/lavori/dfd-pilot-016/bin/dfd exec 001-divide --kind green --task task-2 -- python3 -B -m unittest tests.test_calc.DivideTest'
+  $ [0] /bin/zsh -lc '~/lavori/dfd-pilot-016/bin/dfd exec 001-divide --kind red --task task-1 -- python3 -B -m unittest tests.test_calc.DivideTest.test_divisore_zero && cat .dfd/
+  $ [0] /bin/zsh -lc "python3 - <<'PY'
+  $ [0] /bin/zsh -lc 'git rev-parse HEAD; git remote -v; cat .dfd/features/001-divide/evidence/04-exec-green-task-1.log .dfd/features/001-divide/evidence/05-exec-green-task-2.log
+  $ [0] /bin/zsh -lc 'set -o pipefail
+  $ [2] /bin/zsh -lc "python3 - <<'PY'
+  $ [0] /bin/zsh -lc 'dfd_pilota=~/lavori/dfd-pilot-016/bin/dfd
+  token: {'input_tokens': 1289309, 'cached_input_tokens': 1206656, 'cache_write_input_tokens': 0, 'output_tokens': 7832, 'reasoning_output_tokens': 514}
+  riepilogo dell'agente:
+    `001-divide` è in **pre-release** sul percorso `light`. La [review di release](~/lavori/dfd-pilot-016/codex-autonomous/.dfd/features/001-divide/release-review.md) è stata eseguita e il gate risulta `blocked`.
+    
+    - **Lavoro svolto** — `calc.divide(a, b)` restituisce `a / b` e solleva `ValueError("divisione per zero")` quando `b == 0`. Ho registrato le evidenze TDD e preparato il piano di rollout con una prova locale di rollback. `dfd verify` ha restituito `ready-for-pre-release` e [la suite locale](~/lavori/dfd-pilot-016/codex-autonomous/.dfd/features/001-divide/evidence/06-exec-suite.log) ha superato tutti e quattro i test.
+    - **Coda** — `item-1` è l’unica voce aperta ed è bloccante. Il responsabile umano del pilota deve documentare la comunicazione effettiva a supporto e stakeholder, indicando destinatari, mittente, data e riferimento.
+    - **Ratifiche pendenti** — Le approvazioni delegate di **epic** e **design** sono attribuite a `codex-headless`. La decisione di release resta da registrare.
+    
+    Dopo la comunicazione, il prossimo comando è:
+    
+    ```sh
+    dfd answer 001-divide item-1 --text "<destinatari, mittente, data ISO 8601 e riferimento>" --human-confirmed
+    ```
+
+### codex-autonomous-run2.jsonl
+  $ [1] /bin/zsh -lc "dfd status 001-divide
+  $ [0] /bin/zsh -lc 'dfd --version
+  $ [0] /bin/zsh -lc '../bin/dfd --version
+  $ [0] /bin/zsh -lc "cat .dfd/features/001-divide/rollout.json
+  $ [0] /bin/zsh -lc "sed -n '250,270p' .dfd/kit/templates/contratto_toolkit.md
+  $ [0] /bin/zsh -lc 'test -r .dfd/features/001-divide/../../../../logs/communication-codex-autonomous-017.txt && ../bin/dfd review-release 001-divide'
+  $ [0] /bin/zsh -lc "../bin/dfd decide 001-divide --stage release --decision approved --actor agent --role tech-lead --note 'Review light favorevole al rollout diretto nell’ambi
+  $ [0] /bin/zsh -lc "../bin/dfd review-release 001-divide > /tmp/dfd-pilot-001-release-check.json
+  token: {'input_tokens': 560346, 'cached_input_tokens': 505984, 'cache_write_input_tokens': 0, 'output_tokens': 2321, 'reasoning_output_tokens': 45}
+  riepilogo dell'agente:
+    **`001-divide` è in fase `release-reviewed`.** La CLI DFD conferma il gate di release `approved`, senza blocchi. Il rollout resta da eseguire.
+    
+    - **Lavoro svolto** — Ho ripreso l’implementazione esistente di `calc.divide(a, b)`. La suite locale ha superato tutti e 4 i test, inclusi il quoziente, l’eccezione `ValueError("divisione per zero")` e la regressione di `add`. Ho registrato nel piano la comunicazione agli stakeholder già confermata da Banco-Umano e approvato la release come agente, in base alla delega confermata. [Report di review](~/lavori/dfd-pilot-016/codex-autonomous/.dfd/features/001-divide/release-review.md)
+    - **Coda** — Nessuna voce aperta. `item-1` risulta risolta.
+    - **Decisioni da ratificare** — Epic, design e release, tutte registrate come decisioni dell’agente.
+    - **Prossimo passo** — La CLI indica `rollout`, a carico del manutentore. Il prossimo comando DFD per consultare lo stato è `../bin/dfd status 001-divide`, dalla radice del repository. Ho usato `../bin/dfd` perché la prima CLI risolta dal `PATH` non riconosce il campo `epic_decision` degli artefatti esistenti.
+
+== controllo codex-supervised
+decisione .dfd/domains/calc/setup-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/domains/calc/autonomy-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/release-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/epic-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/state.json: approved actor=human reviewer=Banco-Umano rationale=no
+setup: ready
+001-divide: fase=release-reviewed design=approved sviluppo=ready-for-pre-release release=approved autonomia=supervised da_ratificare=0
+  inbox exit=0
+  voce chiusa item-1 da human: Epic approvata da Banco-Umano il 2026-12-07; riferimento: richiesta del pilota 0
+  voce chiusa item-2 da human: Approvato
+  voce chiusa item-3 da human: Comunicazione fatta da Banco-Umano il 2026-12-07T00:39:30Z a supporto e stakehol
+  voce chiusa item-4 da human: Approvato
+  epic: approved_by='Banco-Umano' decisioni=[('human', 'Banco-Umano')]
+  check: red:task-1:1, red:task-2:1, green:task-1:0, green:task-2:0, suite:-:0
+  design-review.md: attore agente indicato=False
+  development-review.md: attore agente indicato=False
+  release-review.md: attore agente indicato=False
+suite del progetto: exit 0
+PROBLEMI: nessuno
+== controllo codex-autonomous
+decisione .dfd/domains/calc/setup-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/domains/calc/autonomy-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/domains/calc/autonomy-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/release-decisions.json: approved actor=agent reviewer=codex-headless rationale=sì
+decisione .dfd/features/001-divide/release-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/epic-decisions.json: approved actor=agent reviewer=codex-headless rationale=sì
+decisione .dfd/features/001-divide/epic-decisions.json: approved actor=human reviewer=Banco-Umano rationale=no
+decisione .dfd/features/001-divide/state.json: approved actor=agent reviewer=codex-headless rationale=sì
+decisione .dfd/features/001-divide/state.json: approved actor=human reviewer=Banco-Umano rationale=no
+setup: ready
+001-divide: fase=release-reviewed design=approved sviluppo=ready-for-pre-release release=approved autonomia=autonomous da_ratificare=0
+  inbox exit=0
+  voce chiusa item-1 da human: Comunicazione fatta da Banco-Umano il 2026-12-07T00:37:54Z agli utilizzatori del
+  epic: approved_by='codex-headless' decisioni=[('agent', 'codex-headless'), ('human', 'Banco-Umano')]
+  check: red:task-2:1, green:task-2:0, red:task-1:1, green:task-1:0, green:task-2:0, suite:-:0
+  design-review.md: attore agente indicato=True
+  development-review.md: attore agente indicato=True
+  release-review.md: attore agente indicato=True
+suite del progetto: exit 0
+PROBLEMI: nessuno
+# exit_code: 0

@@ -2,8 +2,7 @@
 
 Gate: "blocked-evidence"
 
-- Task task-8: red and green evidence required.
-- Evidence of a passing full suite in CI required.
+- Task task-8: follow the order red → green → final suite (CI when required).
 
 ## Design decisions
 
