@@ -142,7 +142,14 @@
   "rollback_procedure": "gh release delete v0.6.0 --cleanup-tag --yes; correggere sul ramo; pubblicare v0.6.1 con la sua sezione nel changelog. La v0.5.0 resta disponibile; un progetto con feature create dalla 0.6.0, decisioni sull'epic o ruolo product-owner deve restare sulla 0.6.x perché la 0.5.0 rifiuta quei campi.",
   "rollback_verification": "gh release view v0.6.0 fallisce e la pagina Releases non mostra la v0.6.0; la release successiva supera la promozione",
   "on_call": "Marco Martorana",
-  "communications": [],
+  "communications": [
+    {
+      "audience": "manutentore e chi segue il repository",
+      "owner": "Marco Martorana",
+      "informed_at": "2026-12-06T21:51:47Z",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/pull/29"
+    }
+  ],
   "non_functional_tests": [
     {
       "area": "load",

@@ -1,8 +1,7 @@
 # DFD release review
 
-Gate: "blocked"
+Gate: "awaiting-human-review"
 
-- Record communication to Support / stakeholders.
 
 ## Design decisions
 

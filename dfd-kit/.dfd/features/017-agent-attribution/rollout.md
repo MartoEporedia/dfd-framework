@@ -85,4 +85,4 @@ Pilota headless Codex con la CLI candidata (task-8, log 22), sullo stesso proget
 
 ## 8. Comunicazioni
 
-La comunicazione a chi segue il repository la fa il manutentore: è chiesta nella coda (voce bloccante di stage release) e va registrata in rollout.json solo dopo la sua risposta. La PR #29, aperta dall'agente, non vale come comunicazione del manutentore.
+La PR #29, pubblica e con piano, implementazione ed evidenze, vale come comunicazione del manutentore: lo ha dichiarato in chat il 2026-12-07 (voce item-3).

@@ -57,7 +57,10 @@
         ".dfd/features/017-agent-attribution/rollout.md"
       ],
       "created_at": "2026-12-07T00:53:10.906765Z",
-      "status": "open"
+      "status": "answered",
+      "answer": "La PR #29 vale come comunicazione del manutentore (risposta in chat: 'La pr 29 vale come mia comunicazione'), pubblica dal 2026-12-06T21:51:47Z",
+      "answered_by": "human",
+      "answered_at": "2026-12-07T01:18:43.146437Z"
     }
   ]
 }
