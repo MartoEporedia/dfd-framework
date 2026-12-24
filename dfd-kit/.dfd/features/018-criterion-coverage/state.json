@@ -5,7 +5,7 @@
   "domain": "dfd-kit",
   "kind": "feature",
   "scope": "CLI e skill di dfd-kit: ogni criterio applicabile dichiara nel piano i test che lo verificano; verify controlla che il log green del task mostri l'esecuzione di quei test e produce una matrice di copertura (criterio, task, test, red/green, log) con gap e orfani, riportata nelle review di sviluppo e di release",
-  "phase": "pre-release",
+  "phase": "release-reviewed",
   "created_at": "2026-12-24T11:17:54.657988Z",
   "risk": "medium",
   "route": "full-proportional",
