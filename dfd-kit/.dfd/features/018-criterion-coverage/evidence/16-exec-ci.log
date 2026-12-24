@@ -1,0 +1,8 @@
+$ sh -c until [ "$(gh run view 51608972379 --json status --jq .status 2>/dev/null)" = completed ]; do sleep 30; done; gh run view 51608972379 --log 2>/dev/null | grep -E 'Results:|test result: ok. 1[0-9][0-9]|errors$' | tail -12; [ "$(gh run view 51608972379 --json conclusion --jq .conclusion 2>/dev/null)" = success ]
+# executed_at: 2026-12-24T15:07:14.505396Z
+binaries (windows-2025, x86_64-pc-windows-msvc, dfd-windows-x86_64, dfd.exe)	Run cargo test --locked --target x86_64-pc-windows-msvc	2026-12-24T14:57:55.8269296Z test result: ok. 131 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 180.89s
+mutations	Run python3 scripts/mutation_test.py --online	2026-12-24T15:06:55.0186394Z Results: {'killed': 126}; report: /home/runner/work/dfd-framework/dfd-framework/dfd-kit/target/mutation-results/report.json
+binaries (ubuntu-24.04, x86_64-unknown-linux-musl, dfd-linux-x86_64, dfd)	Run cargo test --locked --target x86_64-unknown-linux-musl	2026-12-24T14:54:27.8018014Z test result: ok. 132 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.38s
+binaries (macos-15-intel, x86_64-apple-darwin, dfd-macos-x86_64, dfd)	Run cargo test --locked --target x86_64-apple-darwin	2026-12-24T14:57:44.4080010Z test result: ok. 132 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 102.90s
+binaries (macos-15, aarch64-apple-darwin, dfd-macos-arm64, dfd)	Run cargo test --locked --target aarch64-apple-darwin	2026-12-24T14:54:43.5492980Z test result: ok. 132 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.92s
+# exit_code: 0

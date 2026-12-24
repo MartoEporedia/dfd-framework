@@ -1,8 +1,7 @@
 # DFD development verification
 
-Gate: "blocked-evidence"
+Gate: "ready-for-pre-release"
 
-- Evidence of a passing full suite in CI required.
 
 ## Design decisions
 
