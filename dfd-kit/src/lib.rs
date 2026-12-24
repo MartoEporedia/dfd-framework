@@ -869,6 +869,7 @@ fn new_feature(
         decisions: vec![],
         selective_review,
         epic_decision: selective_review,
+        criterion_tests: selective_review,
     };
     let dimensions = DIMENSIONS
         .iter()
@@ -1336,6 +1337,14 @@ fn validate_design(store: &Store, state: &State) -> Result<Vec<String>> {
                         item.id
                     ));
                 }
+                if state.criterion_tests && item.tests.is_empty() && !nonblank(&item.justification)
+                {
+                    errors.push(crate::localized_format!(
+                        "Criterio {}: dichiarare i test (criteria[].tests) o giustificare la verifica senza test automatici (justification).",
+                        "Criterion {}: declare its tests (criteria[].tests) or justify verification without automated tests (justification).",
+                        item.id
+                    ));
+                }
                 if !spec_ids.contains(&item.id) {
                     errors.push(crate::localized_format!(
                         "Criterio {} non citato in spec.md.",
@@ -1359,6 +1368,24 @@ fn validate_design(store: &Store, state: &State) -> Result<Vec<String>> {
                 "Criterion {}: acceptance files are allowed only for applicable criteria.",
                 item.id
             ));
+        }
+        if !item.tests.is_empty() && !matches!(item.applicability, Applicability::Applicable) {
+            errors.push(crate::localized_format!(
+                "Criterio {}: test ammessi solo per criteri applicabili.",
+                "Criterion {}: tests are allowed only for applicable criteria.",
+                item.id
+            ));
+        }
+        let mut tests = BTreeSet::new();
+        for test in &item.tests {
+            if !nonblank(test) || !tests.insert(test.as_str()) {
+                errors.push(crate::localized_format!(
+                    "Criterio {id}: identificatore di test vuoto o duplicato: «{test}».",
+                    "Criterion {id}: empty or duplicate test identifier: “{test}”.",
+                    id = item.id,
+                    test = test
+                ));
+            }
         }
         let mut declared = BTreeSet::new();
         for path in &item.acceptance {
@@ -1788,6 +1815,41 @@ fn decisions_report(stage: ReviewStage, decisions: &[Decision]) -> String {
     report
 }
 
+/// Applicable criteria verified without automated tests and their justification,
+/// for the design review of features with criterion_tests (feature 018, Q1).
+fn untested_report(store: &Store, state: &State) -> Result<String> {
+    if !state.criterion_tests {
+        return Ok(String::new());
+    }
+    let Ok(design) = store.json::<Design>(&format!(".dfd/features/{}/design.json", state.id))
+    else {
+        return Ok(String::new());
+    };
+    let untested: Vec<_> = design
+        .criteria
+        .iter()
+        .filter(|criterion| {
+            criterion.applicability == Applicability::Applicable
+                && criterion.tests.is_empty()
+                && nonblank(&criterion.justification)
+        })
+        .collect();
+    if untested.is_empty() {
+        return Ok(String::new());
+    }
+    let mut report = crate::localized_format!(
+        "\n## Criteri senza test automatici\n\n",
+        "\n## Criteria without automated tests\n\n"
+    );
+    for criterion in untested {
+        report.push_str(&format!(
+            "- {}: {}\n",
+            criterion.id, criterion.justification
+        ));
+    }
+    Ok(report)
+}
+
 fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
     let state = state(store, id)?;
     let errors = review_errors(store, &state)?;
@@ -1832,6 +1894,7 @@ fn review_design(store: &Store, id: &str) -> Result<(Value, i32)> {
             item.text
         ));
     }
+    report.push_str(&untested_report(store, &state)?);
     report.push_str(&decisions_report(ReviewStage::Epic, &epics));
     report.push_str(&decisions_report(ReviewStage::Design, &state.decisions));
     report.push_str(&crate::i18n::text(

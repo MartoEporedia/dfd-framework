@@ -978,6 +978,11 @@ impl Project {
     }
     fn developed(&self) {
         self.ready();
+        self.develop_approved("Fixture green: risultato 0\n");
+    }
+    /// Approves the design and records plan and evidence; the green log has the given
+    /// content (feature 018 looks for declared tests in it).
+    fn develop_approved(&self, green_log: &str) {
         self.approve();
         assert_eq!(self.run(&["status", "001-paypal"], 0)["next"], "dfd-plan");
         self.run(&["plan", "001-paypal"], 0);
@@ -997,7 +1002,11 @@ impl Project {
             ("ci", 0, "10:02:00"),
         ] {
             let log = format!(".dfd/features/001-paypal/evidence/{kind}.log");
-            self.write(&log, &format!("Fixture {kind}: risultato {exit}\n"));
+            if kind == "green" {
+                self.write(&log, green_log);
+            } else {
+                self.write(&log, &format!("Fixture {kind}: risultato {exit}\n"));
+            }
             checks.push(json!({"kind":kind,"task":if kind == "ci" {None} else {Some("task-1")},"command":"cargo test","executed_at":format!("2026-01-01T{time}Z"),"exit_code":exit,"log":self.file_evidence(&log)}));
         }
         evidence["checks"] = json!(checks);
@@ -1178,6 +1187,9 @@ fn development_conditions_are_not_silently_resolved() {
 impl Project {
     fn pre_release_ready(&self) {
         self.developed();
+        self.prepare_release();
+    }
+    fn prepare_release(&self) {
         self.run(&["verify", "001-paypal"], 0);
         self.run(&["pre-release", "001-paypal"], 0);
         let mut rollout = self.read(".dfd/features/001-paypal/rollout.json");
@@ -3041,12 +3053,8 @@ impl Project {
 #[test]
 fn log_markers_warn_on_passing_logs_without_changing_the_gate() {
     // Issue #4, faults F03 (skipped test) and F05 (FAILED with exit 0).
-    let warnings = |output: &Value| {
-        output["development"]["warnings"]
-            .as_array()
-            .unwrap()
-            .clone()
-    };
+    // The feature 018 summary for legacy criteria without tests is not a log marker.
+    let warnings = |output: &Value| without_coverage_summary(&output["development"]["warnings"]);
     let p = Project::new();
     p.developed();
     assert!(warnings(&p.run(&["verify", "001-paypal"], 0)).is_empty());
@@ -3095,7 +3103,7 @@ fn log_markers_warn_on_passing_logs_without_changing_the_gate() {
     r.run(&["pre-release", "001-paypal", "--refresh"], 0);
     let release = r.run(&["review-release", "001-paypal"], 0)["release"].clone();
     assert_eq!(
-        release["warnings"].as_array().unwrap().len(),
+        without_coverage_summary(&release["warnings"]).len(),
         1,
         "{release}"
     );
@@ -3234,10 +3242,7 @@ fn source_roots_bind_the_final_suite_to_the_current_files() {
     let p = Project::new();
     p.bound();
     let ready = p.run(&["verify", "001-paypal"], 0);
-    assert!(ready["development"]["warnings"]
-        .as_array()
-        .unwrap()
-        .is_empty());
+    assert!(without_coverage_summary(&ready["development"]["warnings"]).is_empty());
     // F01b: code changed after the suite, hashes recomputed by hand.
     p.write("src/checkout.rs", "// Regressione dopo la suite\n");
     let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
@@ -5341,7 +5346,7 @@ impl Project {
             "schema_version":1,"owner":"checkout-team","objective":"Pagare con PayPal",
             "business_metrics":["Tasso di completamento checkout"],
             "epic":{"reference":"ticket-123","approved_by":"PM","approved_at":Utc::now().to_rfc3339()},
-            "criteria":[{"id":"OBS-01","applicability":"applicable","implementation":"Contatore errori","verification":"Test di integrazione"}],
+            "criteria":[{"id":"OBS-01","applicability":"applicable","implementation":"Contatore errori","verification":"Test di integrazione","tests":["checkout_errors"]}],
             "test_plan":"Test del nuovo flusso", "guardrails":"Usare il provider esistente","open_questions":[]
         }));
     }
@@ -5598,6 +5603,281 @@ fn skills_describe_epic_decisions_and_real_communications() {
         assert!(skill("dfd-auto").contains(queue), "{lang}");
         for name in ["dfd-auto", "dfd-pre-release"] {
             assert!(skill(name).contains(communication), "{lang} {name}");
+        }
+    }
+}
+
+// Feature 018: criterion → test → evidence coverage.
+
+/// Warnings other than the feature 018 summary of legacy criteria without tests.
+fn without_coverage_summary(warnings: &Value) -> Vec<Value> {
+    warnings
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|warning| {
+            !warning
+                .as_str()
+                .unwrap_or_default()
+                .starts_with("Applicable criteria without declared tests")
+        })
+        .cloned()
+        .collect()
+}
+
+fn declare_tests(p: &Project, tests: Value) {
+    let mut design = p.read(".dfd/features/001-paypal/design.json");
+    design["criteria"][0]["tests"] = tests;
+    p.save(".dfd/features/001-paypal/design.json", &design);
+}
+
+#[test]
+fn design_tests_are_validated_and_bound_to_the_criterion_fingerprint() {
+    // Feature 018, task-1: the tests field of the design contract.
+    let p = Project::new();
+    p.ready_with_epic_gate();
+    assert_eq!(
+        p.read(".dfd/features/001-paypal/state.json")["criterion_tests"],
+        true
+    );
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    declare_tests(&p, json!(["checkout_errors", "checkout_errors"]));
+    let errors = review_errors(&p);
+    assert!(
+        errors.contains("empty or duplicate test identifier: “checkout_errors”"),
+        "{errors}"
+    );
+    declare_tests(&p, json!(["", "checkout_errors"]));
+    let errors = review_errors(&p);
+    assert!(
+        errors.contains("empty or duplicate test identifier: “”"),
+        "{errors}"
+    );
+    declare_tests(&p, json!(["checkout_errors"]));
+    let mut design = p.read(".dfd/features/001-paypal/design.json");
+    design["criteria"].as_array_mut().unwrap().push(json!({
+        "id":"SLO-01","applicability":"excluded","justification":"Baseline","tests":["slo_test"]
+    }));
+    p.save(".dfd/features/001-paypal/design.json", &design);
+    let errors = review_errors(&p);
+    assert!(
+        errors.contains("Criterion SLO-01: tests are allowed only for applicable criteria"),
+        "{errors}"
+    );
+    design["criteria"].as_array_mut().unwrap().pop();
+    p.save(".dfd/features/001-paypal/design.json", &design);
+    let review = p.run(&["review-design", "001-paypal"], 0);
+    assert_eq!(review["errors"], json!([]), "{review}");
+    p.approve();
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "approved");
+    declare_tests(&p, json!(["checkout_errors", "checkout_retries"]));
+    assert_eq!(p.run(&["status", "001-paypal"], 0)["gate"], "stale-review");
+    // Legacy features carry no flag.
+    let legacy = Project::new();
+    legacy.ready();
+    let state = legacy.read(".dfd/features/001-paypal/state.json");
+    assert!(state.get("criterion_tests").is_none(), "{state}");
+}
+
+#[test]
+fn new_features_need_declared_tests_per_criterion() {
+    // Feature 018, task-2: tests or a justification for each applicable criterion.
+    let p = Project::new();
+    p.ready_with_epic_gate();
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    declare_tests(&p, json!([]));
+    let errors = review_errors(&p);
+    assert!(
+        errors.contains("Criterion OBS-01: declare its tests (criteria[].tests) or justify verification without automated tests"),
+        "{errors}"
+    );
+    let mut design = p.read(".dfd/features/001-paypal/design.json");
+    design["criteria"][0]["justification"] =
+        json!("Verificato con revisione manuale della dashboard");
+    p.save(".dfd/features/001-paypal/design.json", &design);
+    let review = p.run(&["review-design", "001-paypal"], 0);
+    assert_eq!(review["errors"], json!([]), "{review}");
+    let report = fs::read_to_string(p.path(".dfd/features/001-paypal/design-review.md")).unwrap();
+    assert!(
+        report.contains("Criteria without automated tests"),
+        "{report}"
+    );
+    assert!(
+        report.contains("OBS-01: Verificato con revisione manuale"),
+        "{report}"
+    );
+    declare_tests(&p, json!(["checkout_errors"]));
+    design = p.read(".dfd/features/001-paypal/design.json");
+    design["criteria"][0]["justification"] = json!("");
+    p.save(".dfd/features/001-paypal/design.json", &design);
+    let review = p.run(&["review-design", "001-paypal"], 0);
+    assert_eq!(review["errors"], json!([]), "{review}");
+    // Legacy features keep the previous design gate.
+    let legacy = Project::new();
+    legacy.ready();
+    let review = legacy.run(&["review-design", "001-paypal"], 0);
+    assert_eq!(review["errors"], json!([]), "{review}");
+}
+
+fn set_green_log(p: &Project, content: &str) {
+    let log = ".dfd/features/001-paypal/evidence/green.log";
+    p.write(log, content);
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    for check in evidence["checks"].as_array_mut().unwrap() {
+        if check["kind"] == "green" {
+            check["log"] = p.file_evidence(log);
+        }
+    }
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+}
+
+#[test]
+fn missing_declared_test_blocks_new_features_and_warns_legacy_ones() {
+    // Feature 018, task-3: declared tests must appear in the green log.
+    let p = Project::new();
+    p.ready_with_epic_gate();
+    epic_decision(&p, "001-paypal", "PM", "approved", 0);
+    p.develop_approved("running 1 test\ntest parse_only ... ok\n");
+    let result = p.run(&["verify", "001-paypal"], 2);
+    assert_eq!(
+        result["development"]["gate"], "blocked-evidence",
+        "{result}"
+    );
+    let errors = result["development"]["errors"].to_string();
+    assert!(
+        errors.contains(
+            "Criterion OBS-01: test checkout_errors missing from the green log of tasks task-1"
+        ),
+        "{errors}"
+    );
+    assert_eq!(
+        result["development"]["coverage"][0]["tests"][0]["status"], "missing",
+        "{result}"
+    );
+    set_green_log(&p, "running 1 test\ntest checkout_errors ... ok\n");
+    let result = p.run(&["verify", "001-paypal"], 0);
+    assert_eq!(result["development"]["errors"], json!([]), "{result}");
+    // A red log naming the test does not count.
+    let mut evidence = p.read(".dfd/features/001-paypal/evidence.json");
+    let red = ".dfd/features/001-paypal/evidence/red.log";
+    p.write(red, "test checkout_errors ... FAILED\n");
+    for check in evidence["checks"].as_array_mut().unwrap() {
+        if check["kind"] == "red" {
+            check["log"] = p.file_evidence(red);
+        }
+    }
+    p.save(".dfd/features/001-paypal/evidence.json", &evidence);
+    set_green_log(&p, "test parse_only ... ok\n");
+    p.run(&["verify", "001-paypal"], 2);
+
+    // Legacy feature: the same gaps are warnings, gate and exit code unchanged.
+    let legacy = Project::new();
+    legacy.ready();
+    declare_tests(&legacy, json!(["checkout_errors"]));
+    legacy.develop_approved("test parse_only ... ok\n");
+    let result = legacy.run(&["verify", "001-paypal"], 0);
+    let warnings = result["development"]["warnings"].to_string();
+    assert!(
+        warnings.contains(
+            "Criterion OBS-01: test checkout_errors missing from the green log of tasks task-1"
+        ),
+        "{warnings}"
+    );
+    let untested = Project::new();
+    untested.developed();
+    let result = untested.run(&["verify", "001-paypal"], 0);
+    let warnings = result["development"]["warnings"].to_string();
+    assert!(
+        warnings.contains("Applicable criteria without declared tests: OBS-01"),
+        "{warnings}"
+    );
+}
+
+#[test]
+fn coverage_matrix_is_reported_in_development_and_release_reviews() {
+    // Feature 018, task-3: matrix in status, verify and both reports.
+    let p = Project::new();
+    p.ready();
+    declare_tests(&p, json!(["checkout_errors"]));
+    p.develop_approved("test checkout_errors ... ok\n");
+    let status = p.run(&["status", "001-paypal"], 0);
+    let entry = &status["development"]["coverage"][0];
+    assert_eq!(entry["criterion"], "OBS-01", "{status}");
+    assert_eq!(entry["tests"][0]["test"], "checkout_errors", "{status}");
+    assert_eq!(entry["tests"][0]["status"], "ok", "{status}");
+    assert_eq!(entry["tests"][0]["task"], "task-1", "{status}");
+    assert_eq!(
+        entry["tests"][0]["log"], ".dfd/features/001-paypal/evidence/green.log",
+        "{status}"
+    );
+    p.prepare_release();
+    let development =
+        fs::read_to_string(p.path(".dfd/features/001-paypal/development-review.md")).unwrap();
+    assert!(
+        development.contains("## Criterion coverage"),
+        "{development}"
+    );
+    assert!(
+        development.contains(
+            "- OBS-01, checkout_errors: ok (task-1, .dfd/features/001-paypal/evidence/green.log)"
+        ),
+        "{development}"
+    );
+    p.run(&["review-release", "001-paypal"], 0);
+    let release = fs::read_to_string(p.path(".dfd/features/001-paypal/release-review.md")).unwrap();
+    assert!(release.contains("## Criterion coverage"), "{release}");
+    // A criterion justified without tests is listed as manual.
+    let manual = Project::new();
+    manual.ready_with_epic_gate();
+    epic_decision(&manual, "001-paypal", "PM", "approved", 0);
+    let mut design = manual.read(".dfd/features/001-paypal/design.json");
+    design["criteria"][0]["tests"] = json!([]);
+    design["criteria"][0]["justification"] = json!("Revisione manuale");
+    manual.save(".dfd/features/001-paypal/design.json", &design);
+    epic_decision(&manual, "001-paypal", "PM", "approved", 0);
+    manual.develop_approved("test parse_only ... ok\n");
+    let result = manual.run(&["verify", "001-paypal"], 0);
+    assert_eq!(
+        result["development"]["coverage"][0]["status"], "manual",
+        "{result}"
+    );
+}
+
+#[test]
+fn skills_describe_criterion_tests() {
+    // Feature 018, task-4: skills and contract describe criteria[].tests in both languages.
+    for lang in ["en", "it"] {
+        let p = Project::new();
+        p.run(
+            &[
+                "--lang",
+                lang,
+                "init",
+                "--harness",
+                "codex",
+                "--domain",
+                "checkout",
+            ],
+            0,
+        );
+        for name in [
+            "dfd-specify",
+            "dfd-review-design",
+            "dfd-plan",
+            "dfd-implement",
+        ] {
+            let skill =
+                fs::read_to_string(p.path(&format!(".agents/skills/{name}/SKILL.md"))).unwrap();
+            assert!(skill.contains("criteria[].tests"), "{lang} {name}");
+        }
+        let contract =
+            fs::read_to_string(p.path(".dfd/kit/templates/contratto_toolkit.md")).unwrap();
+        for needle in [
+            "criteria[].tests",
+            "criterion_tests",
+            "development.coverage",
+        ] {
+            assert!(contract.contains(needle), "{lang} {needle}");
         }
     }
 }

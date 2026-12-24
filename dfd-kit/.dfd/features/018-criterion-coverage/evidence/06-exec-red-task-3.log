@@ -1,0 +1,59 @@
+$ cargo test --locked --offline --test workflow -- missing_declared_test coverage_matrix
+# executed_at: 2026-12-24T14:07:40.203653Z
+
+running 2 tests
+test coverage_matrix_is_reported_in_development_and_release_reviews ... FAILED
+test missing_declared_test_blocks_new_features_and_warns_legacy_ones ... FAILED
+
+failures:
+
+---- coverage_matrix_is_reported_in_development_and_release_reviews stdout ----
+
+thread 'coverage_matrix_is_reported_in_development_and_release_reviews' (58273787) panicked at tests/workflow.rs:5774:5:
+assertion `left == right` failed: {"adoption":{"areas":{"cost":{"evidence":[],"notes":"","status":"unknown"},"culture":{"evidence":[],"notes":"","status":"unknown"},"observability":{"evidence":[],"notes":"","status":"unknown"},"process":{"evidence":[],"notes":"","status":"unknown"},"reliability":{"evidence":[],"notes":"","status":"unknown"},"security":{"evidence":[],"notes":"","status":"unknown"}},"baseline_gaps":[],"current_level":0,"next_steps":[],"pilot":true,"schema_version":1,"target_level":1},"assessment_hash":"67030909f20e2e0a2ca756359512e442df5c16b5533fa691be9fa165855a2d8c","autonomy":{"agent":"","confirmed":false,"declared":"interactive","escalate":null,"fingerprint":null,"mode":"interactive","stages":null,"stale":false},"blocking":[],"collaboration":null,"created_at":"2026-12-24T14:07:39.941857Z","decisions":[{"conditions":[],"decision":"approved","fingerprint":"33b212ec8d3347a494eff5180f0ac4bbe6a40e7efe40b34f5643e77790c6dad9","note":"Review semantica effettuata","recorded_at":"2026-12-24T14:07:40.046115Z","reviewer":"TL","role":"tech-lead","snapshot":{".dfd/config.json":"55c90390133016a997cbdbe5af0a4bdb1f61bbd43118df4d15d8d04a285fafc3",".dfd/domains/checkout/adoption.json":"fdfd357848fd00d7bbf37dc8d1ef2cab6bc3ff8bb7f6441efebca630b078960e",".dfd/domains/checkout/criteria.json":"c6ba22ca0b6cd73823cbade57ae0e4aa84adb1c3c87ae3a74686b9e6caeed1a4",".dfd/domains/checkout/dod.md":"37d89dcecdf1fcc2ffe51f88e28b2d0190c9fd7de7f6a526ca580cbbd1aa9727",".dfd/domains/checkout/guardrails.md":"32740b6ddd1f9b2555d6eb1a4f7b98256ed7282e3ed9f177cebfa3fa7e019894",".dfd/domains/checkout/process.md":"8d5cbbff40b6e373350ff416a3526958131feca1fea6a0c50d45798e42f2561e",".dfd/domains/checkout/templates/configurazione_rollout.md":"1d9df689d6923811627e76820abcc31812f3fe1233cf111b40df901beb501524",".dfd/domains/checkout/templates/dod-estesa.md":"5cd9614d2a0c6987855a085688e630dc34c79db6736c1fde4372ab3b300bcbef",".dfd/domains/checkout/templates/review_design.md":"454711feb54c853848c4e83ae19cb59cfdb3584c5da44c4356d0863d3289fd84",".dfd/domains/checkout/templates/review_design_light.md":"76d84175bc688552b2c8c4e79ae2765a5f50222ab5bbb0b68f6a7cc0a7117448",".dfd/domains/checkout/templates/review_indice.md":"c2293757b00eafd92e6aa16faeedfc005eefa43f381cc3e472381a13499bf17e",".dfd/domains/checkout/templates/review_release.md":"b1ed34e6640b7e9dc625403b1e99a82dda9fb199e989f6113998f869a2658278",".dfd/domains/checkout/templates/review_release_light.md":"cac8528ac631d5e6a06f9f7e65d65e89daafec015ab3339f93729d80c5aa91a7",".dfd/domains/checkout/templates/specifica_feature.md":"94d1cc6363d359a08308a92bbb73d8d23c08f643f3afbae6a2d72dfa47a067b6",".dfd/features/001-paypal/design.json":"bb6b5fdd6e73e5caf5875054930ba55cc31c31d67a45f0ff9cc3f1d0fe27519a",".dfd/features/001-paypal/review-notes.md":"absent",".dfd/features/001-paypal/risk.json":"ed6654e3085104030703bd860fe74d624355a0c432ec1c0ae3b78f4d5a5f21f2",".dfd/features/001-paypal/spec.md":"e26c09755685460b04b3f7160cf87a50ddb78f1278f497ab3b3f596ba4600581",".dfd/guardrails.md":"3d3513d577a51ff6eee5eba9415f5675321e5e8f248dabace5d590ab7ffbf719","context":"18b06544f21fb4973e1526b3027076632851e1e46cd99e8a0a9d1c3a9f0ce0cd"}}],"development":{"criteria_fingerprints":{"OBS-01":"9a4d9a7bd9b719ac0e6759db8c6d846a85f60e53587ad135e7deef500c0b31ac"},"design_fingerprint":"33b212ec8d3347a494eff5180f0ac4bbe6a40e7efe40b34f5643e77790c6dad9","errors":[],"gate":"ready-for-pre-release","lifecycle":{"ci_required":true,"mode":"release-preparation","rationale":"Legacy compatibility: CI required before pre-release.","schema_version":1},"next":"dfd-pre-release","plan_hash":"587a2968892423ab647e0d6d64c897eb15a4639ac81a48143fc3fa5b67b8eae7","undeclared_files":[],"warnings":[]},"domain":"checkout","effective_phase":"development-verified","errors":[],"gate":"approved","id":"001-paypal","kind":"feature","next":"dfd-pre-release","pending_ratification":[],"phase":"development","release":{"decisions":[],"errors":[],"gate":"not-started","next":"dfd-pre-release"},"risk":"low","route":"light","schema_version":1,"scope":"Nuovo pagamento","setup":{"decisions":[{"conditions":[],"decision":"approved","fingerprint":"42284d27de7c971437b55bc7e6508fd600ae0d003af5bfc6e597ee788f28e67c","note":"DoD, guardrail e processo rivisti","recorded_at":"2026-12-24T14:07:40.013216Z","reviewer":"TL","role":"tech-lead","snapshot":{".dfd/domains/checkout/criteria.json":"c6ba22ca0b6cd73823cbade57ae0e4aa84adb1c3c87ae3a74686b9e6caeed1a4",".dfd/domains/checkout/dod.md":"37d89dcecdf1fcc2ffe51f88e28b2d0190c9fd7de7f6a526ca580cbbd1aa9727",".dfd/domains/checkout/guardrails.md":"32740b6ddd1f9b2555d6eb1a4f7b98256ed7282e3ed9f177cebfa3fa7e019894",".dfd/domains/checkout/lifecycle.json":"absent",".dfd/domains/checkout/process.md":"8d5cbbff40b6e373350ff416a3526958131feca1fea6a0c50d45798e42f2561e",".dfd/guardrails.md":"3d3513d577a51ff6eee5eba9415f5675321e5e8f248dabace5d590ab7ffbf719"}}],"domain":"checkout","errors":[],"gate":"ready","lifecycle":{"ci_required":true,"mode":"release-preparation","rationale":"Legacy compatibility: CI required before pre-release.","schema_version":1},"next":"dfd-assess","phase":"domain-setup","warnings":["Missing .dfd/domains/checkout/lifecycle.json: the default release-preparation with CI required before pre-release applies. Create the file to declare the domain policy."]},"title":"PayPal"}
+  left: Null
+ right: "OBS-01"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- missing_declared_test_blocks_new_features_and_warns_legacy_ones stdout ----
+
+thread 'missing_declared_test_blocks_new_features_and_warns_legacy_ones' (58273788) panicked at tests/workflow.rs:5716:20:
+assertion `left == right` failed: args: ["verify", "001-paypal"]
+stdout: {
+  "development": {
+    "criteria_fingerprints": {
+      "OBS-01": "38d68e9e92f3b2333887299b1a20b3791aa9beaf5a6d5024077919609575c19e"
+    },
+    "design_fingerprint": "4020ab15b3210768b1bf90087c897bcd02c62823178b6d4735074db45e869c87",
+    "errors": [],
+    "gate": "ready-for-pre-release",
+    "lifecycle": {
+      "ci_required": true,
+      "mode": "release-preparation",
+      "rationale": "Legacy compatibility: CI required before pre-release.",
+      "schema_version": 1
+    },
+    "next": "dfd-pre-release",
+    "plan_hash": "e8554e8806c42a1c876a5cb6263cccf91b21385adc27d2132bd2b6f660dfd36f",
+    "undeclared_files": [],
+    "warnings": []
+  },
+  "feature": "001-paypal",
+  "phase": "development-verified"
+}
+
+stderr: 
+  left: Some(0)
+ right: Some(2)
+
+
+failures:
+    coverage_matrix_is_reported_in_development_and_release_reviews
+    missing_declared_test_blocks_new_features_and_warns_legacy_ones
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 129 filtered out; finished in 1.21s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-2159b9e38aa3e3f0)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

@@ -1212,5 +1212,56 @@
       "communications_cannot_be_the_queue_or_the_agent"
     ],
     "purpose": "L'agente della policy non può essere owner di una comunicazione."
+  },
+  {
+    "id": "criterion-tests-block",
+    "file": "src/development.rs",
+    "before": "    if state.criterion_tests {\n        errors.extend(missing);",
+    "after": "    if false {\n        errors.extend(missing);",
+    "tests": [
+      "missing_declared_test_blocks_new_features_and_warns_legacy_ones"
+    ],
+    "purpose": "Un test dichiarato assente dal log green blocca le feature con criterion_tests (feature 018)."
+  },
+  {
+    "id": "criterion-tests-green-only",
+    "file": "src/development.rs",
+    "before": "            check.kind == CheckKind::Green,\n            check.exit_code == 0,",
+    "after": "            check.kind == CheckKind::Red,\n            check.exit_code == 0,",
+    "tests": [
+      "missing_declared_test_blocks_new_features_and_warns_legacy_ones",
+      "coverage_matrix_is_reported_in_development_and_release_reviews"
+    ],
+    "purpose": "I test si cercano solo nel log del green riuscito, mai nel red (feature 018)."
+  },
+  {
+    "id": "criterion-tests-design-required",
+    "file": "src/lib.rs",
+    "before": "                if state.criterion_tests && item.tests.is_empty() && !nonblank(&item.justification)",
+    "after": "                if false && item.tests.is_empty() && !nonblank(&item.justification)",
+    "tests": [
+      "new_features_need_declared_tests_per_criterion"
+    ],
+    "purpose": "Le feature nuove dichiarano test o una giustificazione per ogni criterio applicabile (feature 018)."
+  },
+  {
+    "id": "criterion-tests-flag-at-creation",
+    "file": "src/lib.rs",
+    "before": "        criterion_tests: selective_review,",
+    "after": "        criterion_tests: false,",
+    "tests": [
+      "design_tests_are_validated_and_bound_to_the_criterion_fingerprint"
+    ],
+    "purpose": "Le feature non legacy nascono con criterion_tests (feature 018)."
+  },
+  {
+    "id": "criterion-tests-duplicates",
+    "file": "src/lib.rs",
+    "before": "            if !nonblank(test) || !tests.insert(test.as_str()) {",
+    "after": "            if !nonblank(test) || (!tests.insert(test.as_str()) && false) {",
+    "tests": [
+      "design_tests_are_validated_and_bound_to_the_criterion_fingerprint"
+    ],
+    "purpose": "Identificatori di test duplicati sono un errore di design (feature 018)."
   }
 ]

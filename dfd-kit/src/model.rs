@@ -288,6 +288,10 @@ pub struct State {
     /// Created by 0.6.0+: the epic needs a recorded decision (feature 017, A2).
     #[serde(default, skip_serializing_if = "is_false")]
     pub epic_decision: bool,
+    /// Created by 0.7.0+: applicable criteria declare their tests and the development
+    /// gate looks for them in the green logs (feature 018). Absent: warnings only.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub criterion_tests: bool,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -366,6 +370,11 @@ pub struct CriterionReference {
     /// approved at design review. Absent means true, keeping older fingerprints.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub regression: Option<bool>,
+    /// Identifiers of the tests verifying the criterion, looked for in the green logs
+    /// of the tasks covering it (feature 018). Not serialized when empty, so that
+    /// fingerprints of designs without tests do not change.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tests: Vec<String>,
 }
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

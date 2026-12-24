@@ -680,7 +680,8 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
     let state = state(store, id)?;
     let mut output = status(store, &state)?;
     // Development log warnings stay visible at the release review (issue #4).
-    output["warnings"] = development::status(store, &state)?
+    let development = development::status(store, &state)?;
+    output["warnings"] = development
         .get("warnings")
         .cloned()
         .unwrap_or_else(|| json!([]));
@@ -725,6 +726,8 @@ pub(super) fn review(store: &Store, id: &str) -> Result<(Value, i32)> {
             pending.as_str().unwrap()
         ));
     }
+    // Feature 018: the criterion coverage matrix stays visible at the release review.
+    report.push_str(&development::coverage_report(&development["coverage"]));
     if let Ok(plan) = store.json::<Plan>(&format!(".dfd/features/{id}/plan.json")) {
         report.push_str(&development::without_red_report(&plan));
     }

@@ -4,6 +4,17 @@
 
 Tutte le modifiche rilevanti di DFD Kit. Il formato segue [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e le versioni seguono il [versionamento semantico](https://semver.org/lang/it/). Ogni versione è pubblicata come [release GitHub](https://github.com/MartoEporedia/dfd-framework/releases) con i binari e i checksum.
 
+## [0.7.0] - 2026-12-24
+
+### Aggiunto
+
+- Test dei criteri (feature 018): i criteri applicabili possono dichiarare `criteria[].tests`, gli identificatori dei test che li verificano. Il campo entra nel fingerprint del criterio. `status` e `verify` espongono `development.coverage`, una matrice criterio → test → log del green (ok, missing, no-green, manual), riportata anche in development-review.md e release-review.md.
+
+### Modificato
+
+- Le feature create da questa versione (`criterion_tests` in state.json) devono dichiarare i test di ogni criterio applicabile, o giustificare la verifica senza test automatici, prima della review di design; in sviluppo un test dichiarato assente dai log del green dei task che coprono il suo criterio blocca il gate. Le feature esistenti ricevono solo avvisi, con gate ed exit code invariati.
+- Nota di upgrade: feature con `criterion_tests` e design con `criteria[].tests` sono rifiutati dalle CLI 0.6.x.
+
 ## [0.6.0] - 2026-12-07
 
 ### Aggiunto

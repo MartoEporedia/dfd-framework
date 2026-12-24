@@ -513,6 +513,23 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
             }
         }
     }
+    // Feature 018: declared tests must appear in the latest green log of a task covering
+    // the criterion; blocking for features with criterion_tests, warnings otherwise.
+    let design: Design = store.json(&format!("{root}/design.json"))?;
+    let (coverage, missing, undeclared_tests) =
+        criterion_coverage(store, &design, &plan, &evidence)?;
+    if state.criterion_tests {
+        errors.extend(missing);
+    } else {
+        warnings.extend(missing);
+        if !undeclared_tests.is_empty() {
+            warnings.push(crate::localized_format!(
+                "Criteri applicabili senza test dichiarati: {}.",
+                "Applicable criteria without declared tests: {}.",
+                undeclared_tests.join(", ")
+            ));
+        }
+    }
     // Acceptance files nobody declares are not protected by any review: warn.
     if !policy.acceptance_roots.is_empty() {
         let mut files = BTreeMap::new();
@@ -661,11 +678,131 @@ pub(super) fn status(store: &Store, state: &State) -> Result<Value> {
         "ready-for-pre-release"
     };
     let mut output = json!({"gate":gate, "errors":errors,"lifecycle":policy,
-        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"undeclared_files":undeclared,"criteria_fingerprints":current_criteria,"next":if awaiting.is_some() {"dfd-answer"} else if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}});
+        "design_fingerprint":fingerprint,"plan_hash":plan_hash(store, &state.id)?,"warnings":warnings,"coverage":coverage,"undeclared_files":undeclared,"criteria_fingerprints":current_criteria,"next":if awaiting.is_some() {"dfd-answer"} else if !ready {"dfd-implement"} else if policy.mode == LifecycleMode::DevelopmentOnly {"development-complete"} else {"dfd-pre-release"}});
     if let Some(item) = awaiting {
         output["awaiting"] = json!(item);
     }
     Ok(output)
+}
+
+/// Coverage of each applicable criterion (feature 018): one entry per criterion with
+/// declared tests (status per test: ok, missing, no-green) and one per criterion
+/// justified without automated tests (manual). Returns the matrix, the messages for
+/// missing tests and the applicable criteria with neither tests nor justification.
+fn criterion_coverage(
+    store: &Store,
+    design: &Design,
+    plan: &Plan,
+    evidence: &Evidence,
+) -> Result<(Vec<Value>, Vec<String>, Vec<String>)> {
+    // Latest passing green per task whose log is present and unchanged.
+    let mut greens: BTreeMap<&str, (DateTime<chrono::FixedOffset>, &TestEvidence)> =
+        BTreeMap::new();
+    for check in &evidence.checks {
+        let (Some(task), true, true) = (
+            check.task.as_deref(),
+            check.kind == CheckKind::Green,
+            check.exit_code == 0,
+        ) else {
+            continue;
+        };
+        let Some(date) = DateTime::parse_from_rfc3339(&check.executed_at).ok() else {
+            continue;
+        };
+        if greens.get(task).is_none_or(|(latest, _)| date > *latest) {
+            greens.insert(task, (date, check));
+        }
+    }
+    let mut logs: BTreeMap<&str, (&str, String)> = BTreeMap::new();
+    for (task, (_, check)) in &greens {
+        if file_errors(store, &check.log)?.is_empty() {
+            logs.insert(
+                task,
+                (check.log.path.as_str(), store.read(&check.log.path)?),
+            );
+        }
+    }
+    let mut matrix = vec![];
+    let mut missing = vec![];
+    let mut undeclared = vec![];
+    for criterion in design
+        .criteria
+        .iter()
+        .filter(|criterion| criterion.applicability == Applicability::Applicable)
+    {
+        if criterion.tests.is_empty() {
+            if nonblank(&criterion.justification) {
+                matrix.push(json!({"criterion":criterion.id,"status":"manual","justification":criterion.justification}));
+            } else {
+                undeclared.push(criterion.id.clone());
+            }
+            continue;
+        }
+        let tasks: Vec<&str> = plan
+            .tasks
+            .iter()
+            .filter(|task| task.criteria.contains(&criterion.id))
+            .map(|task| task.id.as_str())
+            .collect();
+        let mut tests = vec![];
+        for test in &criterion.tests {
+            let found = tasks.iter().find_map(|task| {
+                logs.get(task)
+                    .filter(|(_, body)| body.contains(test.as_str()))
+                    .map(|(log, _)| (*task, *log))
+            });
+            let entry = match found {
+                Some((task, log)) => json!({"test":test,"status":"ok","task":task,"log":log}),
+                None if tasks.iter().any(|task| logs.contains_key(task)) => {
+                    missing.push(crate::localized_format!(
+                        "Criterio {}: test {} assente dal log green dei task {}.",
+                        "Criterion {}: test {} missing from the green log of tasks {}.",
+                        criterion.id,
+                        test,
+                        tasks.join(", ")
+                    ));
+                    json!({"test":test,"status":"missing","tasks":tasks})
+                }
+                None => json!({"test":test,"status":"no-green","tasks":tasks}),
+            };
+            tests.push(entry);
+        }
+        matrix.push(json!({"criterion":criterion.id,"tests":tests}));
+    }
+    Ok((matrix, missing, undeclared))
+}
+
+/// Coverage matrix section for development and release reviews (feature 018).
+pub(crate) fn coverage_report(coverage: &Value) -> String {
+    let entries = coverage.as_array().cloned().unwrap_or_default();
+    if entries.is_empty() {
+        return String::new();
+    }
+    let mut report = crate::localized_format!(
+        "\n## Copertura dei criteri\n\n",
+        "\n## Criterion coverage\n\n"
+    );
+    for entry in &entries {
+        let criterion = entry["criterion"].as_str().unwrap_or_default();
+        if entry["status"] == "manual" {
+            report.push_str(&format!(
+                "- {criterion}: manual ({})\n",
+                entry["justification"].as_str().unwrap_or_default()
+            ));
+            continue;
+        }
+        for test in entry["tests"].as_array().into_iter().flatten() {
+            let name = test["test"].as_str().unwrap_or_default();
+            let status = test["status"].as_str().unwrap_or_default();
+            match (test["task"].as_str(), test["log"].as_str()) {
+                (Some(task), Some(log)) => report.push_str(&format!(
+                    "- {criterion}, {name}: {status} ({task}, {log})\n"
+                )),
+                _ => report.push_str(&format!("- {criterion}, {name}: {status}\n")),
+            }
+        }
+    }
+    report
 }
 
 /// Tasks verified without red and their justification, for development and release
@@ -717,6 +854,7 @@ pub(super) fn verify(store: &Store, id: &str) -> Result<(Value, i32)> {
             report.push_str(&format!("- {}\n", warning.as_str().unwrap_or_default()));
         }
     }
+    report.push_str(&coverage_report(&output["coverage"]));
     let plan: Plan = store.json(&format!(".dfd/features/{id}/plan.json"))?;
     report.push_str(&without_red_report(&plan));
     report.push_str(&crate::decisions_report(
