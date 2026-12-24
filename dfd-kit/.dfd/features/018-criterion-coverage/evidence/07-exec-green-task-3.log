@@ -1,0 +1,12 @@
+$ cargo test --locked --offline --test workflow -- missing_declared_test coverage_matrix
+# executed_at: 2026-12-24T14:11:16.930028Z
+
+running 2 tests
+test coverage_matrix_is_reported_in_development_and_release_reviews ... ok
+test missing_declared_test_blocks_new_features_and_warns_legacy_ones ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 129 filtered out; finished in 2.20s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.09s
+     Running tests/workflow.rs (target/debug/deps/workflow-2159b9e38aa3e3f0)
+# exit_code: 0

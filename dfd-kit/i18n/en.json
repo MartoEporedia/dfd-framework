@@ -354,5 +354,12 @@
   "> Epic approvata dall'agente {} ({}): in attesa di ratifica umana.\n\n": "> Epic approved by the agent {} ({}): pending human ratification.\n\n",
   "L'epic si approva con --stage epic e l'ID di una feature, senza --domain; i record rapidi non hanno epic.": "The epic is approved with --stage epic and a feature ID, without --domain; quick records have no epic.",
   "La coda DFD non è un canale verso supporto o stakeholder: registrare la comunicazione effettivamente fatta da una persona.": "The DFD queue is not a channel to support or stakeholders: record the communication a person actually made.",
-  "L'agente non comunica con supporto o stakeholder: indicare la persona che ha comunicato ({}).": "The agent does not communicate with support or stakeholders: name the person who communicated ({})."
+  "L'agente non comunica con supporto o stakeholder: indicare la persona che ha comunicato ({}).": "The agent does not communicate with support or stakeholders: name the person who communicated ({}).",
+  "Criteri applicabili senza test dichiarati: {}.": "Applicable criteria without declared tests: {}.",
+  "Criterio {}: test {} assente dal log green dei task {}.": "Criterion {}: test {} missing from the green log of tasks {}.",
+  "\n## Copertura dei criteri\n\n": "\n## Criterion coverage\n\n",
+  "Criterio {}: dichiarare i test (criteria[].tests) o giustificare la verifica senza test automatici (justification).": "Criterion {}: declare its tests (criteria[].tests) or justify verification without automated tests (justification).",
+  "Criterio {}: test ammessi solo per criteri applicabili.": "Criterion {}: tests are allowed only for applicable criteria.",
+  "Criterio {id}: identificatore di test vuoto o duplicato: «{test}».": "Criterion {id}: empty or duplicate test identifier: “{test}”.",
+  "\n## Criteri senza test automatici\n\n": "\n## Criteria without automated tests\n\n"
 }

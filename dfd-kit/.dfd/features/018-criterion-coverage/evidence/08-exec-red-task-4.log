@@ -1,0 +1,25 @@
+$ cargo test --locked --offline --test workflow skills_describe_criterion_tests
+# executed_at: 2026-12-24T14:21:54.261882Z
+
+running 1 test
+test skills_describe_criterion_tests ... FAILED
+
+failures:
+
+---- skills_describe_criterion_tests stdout ----
+
+thread 'skills_describe_criterion_tests' (58335840) panicked at tests/workflow.rs:5832:13:
+en dfd-specify
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    skills_describe_criterion_tests
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 131 filtered out; finished in 0.89s
+
+   Compiling dfd-kit v0.6.0 (/Users/martoeporedia/lavori/dfd-framework/dfd-kit)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.42s
+     Running tests/workflow.rs (target/debug/deps/workflow-2159b9e38aa3e3f0)
+error: test failed, to rerun pass `--test workflow`
+# exit_code: 101

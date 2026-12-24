@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "decision": "approved",
+      "reviewer": "Marco",
+      "role": "product-owner",
+      "note": "Epic approvata in chat il 2026-12-24: 'si' alla domanda 'Approvi l'epic della 018 e vuoi che la registri a tuo nome come product owner'; scelte: 'blocco, test per criterio nel design, avviso per le feature vecchie'",
+      "conditions": [],
+      "recorded_at": "2026-12-24T13:56:04.366189Z",
+      "fingerprint": "e5e190dae8d1f01c58bba0098b0a52cba7874e854880e0abfd54f3a0981a2bd0",
+      "snapshot": {
+        ".dfd/features/018-criterion-coverage/design.json#epic": "e5e190dae8d1f01c58bba0098b0a52cba7874e854880e0abfd54f3a0981a2bd0"
+      }
+    }
+  ]
+}

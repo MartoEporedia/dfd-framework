@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "design_fingerprint": "f30830c429b7bfbc6571bc12cccdb3730aea67b75b8f82d7fd2e68bd51743484",
+  "tasks": [
+    {
+      "id": "task-1",
+      "owner": "manutentore del repository",
+      "description": "Contratto del design: campo tests per criterio e flag di creazione.",
+      "criteria": [
+        "SEC-03",
+        "SLO-01"
+      ],
+      "implementation": "CriterionReference.tests (Vec<String>, non serializzato se vuoto, quindi nel fingerprint del criterio solo quando dichiarato); errori di design per tests su criterio escluso, identificatore vuoto o duplicato; State.criterion_tests impostato alla creazione delle feature non legacy (come epic_decision).",
+      "verification": "Test workflow design_tests_are_validated_and_bound_to_the_criterion_fingerprint: errori su escluso/vuoto/duplicato, flag presente sulle feature nuove e assente su --legacy-review, cambiare tests dopo l'approvazione dà stale-review, design senza tests con fingerprint invariato. Red prima del codice, green dopo, con dfd exec."
+    },
+    {
+      "id": "task-2",
+      "owner": "manutentore del repository",
+      "description": "Gate di design: ogni criterio applicabile delle feature nuove dichiara test o una giustificazione.",
+      "criteria": [
+        "OBS-01"
+      ],
+      "implementation": "In design_errors, con state.criterion_tests: criterio applicabile con tests vuoto e justification vuota è un errore che nomina il criterio; con justification il criterio è elencato in design-review.md come 'Criteri senza test automatici'. Nessun errore per le feature senza flag.",
+      "verification": "Test workflow new_features_need_declared_tests_per_criterion: errore senza test né giustificazione, review pulita con test o con giustificazione, feature legacy invariata. Red/green con dfd exec."
+    },
+    {
+      "id": "task-3",
+      "owner": "manutentore del repository",
+      "description": "Gate di sviluppo e matrice di copertura.",
+      "criteria": [
+        "OBS-02",
+        "SLO-02"
+      ],
+      "implementation": "In development::status: per ogni criterio applicabile e ogni test dichiarato, ricerca a sottostringa esatta nel log dell'ultimo green riuscito dei task che coprono il criterio; matrice coverage con ok/missing/no-green/manual; con flag, missing è un errore (criterio, test, task); senza flag è un avviso, più un avviso riassuntivo per i criteri senza test dichiarati. Matrice in development-review.md e release-review.md. Mutanti curati: blocco rimosso, flag ignorato, ricerca nel log red.",
+      "verification": "Test workflow missing_declared_test_blocks_new_features_and_warns_legacy_ones e coverage_matrix_is_reported: blocked-evidence ed exit 2 con il messaggio, gate pronto quando i test compaiono, solo avvisi per la feature legacy, matrice nell'output e nei report. Red/green con dfd exec, suite finale cargo test, fmt, Clippy, mutanti mirati."
+    },
+    {
+      "id": "task-4",
+      "owner": "manutentore del repository",
+      "description": "Documentazione e skill.",
+      "criteria": [
+        "UX-01",
+        "UX-02"
+      ],
+      "implementation": "Contratto del toolkit, skill dfd-specify, dfd-review-design, dfd-plan, dfd-implement e CHANGELOG, in inglese e italiano, descrivono criteria[].tests, la giustificazione per i criteri senza test automatici, la ricerca nel log del green, la matrice e la compatibilità.",
+      "verification": "Test workflow skills_describe_criterion_tests (le skill e il contratto citano criteria[].tests in IT/EN), check_translations.py, dfd doctor. Red/green con dfd exec."
+    }
+  ],
+  "open_questions": []
+}

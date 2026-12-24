@@ -98,8 +98,8 @@
     },
     "dfd-kit/CHANGELOG.md": {
       "italian": "dfd-kit/it/CHANGELOG.md",
-      "en_sha256": "c300d32b93d8adb3bddfce6722e516ecaa574019b1910da15046f474142f0dac",
-      "it_sha256": "bcc60c539271090bbc9ced31cfb104890558729a1fda2acfc78ad99844ad137a"
+      "en_sha256": "4fd034f6e52003bf3f4822361bd5a502b1900e97d478ec96cf9e4af01375f690",
+      "it_sha256": "f0f760ff7d6f47639277a8ac5955fff835584ae4ccec75ff2151cd19611ad358"
     },
     "dfd-kit/CONTRIBUTING.md": {
       "italian": "dfd-kit/it/CONTRIBUTING.md",
@@ -168,8 +168,8 @@
     },
     "dfd-kit/skills/dfd-implement/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-implement/SKILL.md",
-      "en_sha256": "589295e04bd0bda786bbb6c730d25d2d93a69be89f7ce5752da2e455092ba37d",
-      "it_sha256": "cc7319cea0396792cf12948cafa9b73a0466934b4a7a6b001ed9fb643bba42ee"
+      "en_sha256": "77c39131f04b8124cf3cf7a76184af84c238dee98e156b983fdb39b7810d50ed",
+      "it_sha256": "715a41c87b9c9c192fd01a05864b563f07dfae490d28f56900b31f7aa0cbd0e8"
     },
     "dfd-kit/skills/dfd-init/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-init/SKILL.md",
@@ -178,8 +178,8 @@
     },
     "dfd-kit/skills/dfd-plan/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-plan/SKILL.md",
-      "en_sha256": "86a55c37ca0b060cc179c11c3c398df492cef302b78a19ab1ca35abe576af9a2",
-      "it_sha256": "b3d7159c5ff729c79b24c59c1823400ffadc615319f24bd730e029a727a54f04"
+      "en_sha256": "48e542889218a216712080b56ce0910a89eba41a7a432ddae6df90ade1ce4028",
+      "it_sha256": "ffc1c2e1372e36e834bfe5d88cd8ebec89571abd5fd14ea8c0e90b1ff8b4b77a"
     },
     "dfd-kit/skills/dfd-pre-release/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-pre-release/SKILL.md",
@@ -188,8 +188,8 @@
     },
     "dfd-kit/skills/dfd-review-design/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-review-design/SKILL.md",
-      "en_sha256": "53e0a48d6fa476af21bc732faaaaa8799da0d2e732bfdfe31d2895a091c6afd5",
-      "it_sha256": "f61da5ca060aae4bb07346b836d65ac56864bef636f7e98571561b1d14b0816e"
+      "en_sha256": "7433442dc6bd215bf14d8054cb911c60ac393fad3554891b1e9b26d0efd6a716",
+      "it_sha256": "3302d8ecc7789abd166d7b828871a1087f7c7a851be5fdbf5e6551e9c9df8317"
     },
     "dfd-kit/skills/dfd-review-release/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-review-release/SKILL.md",
@@ -203,8 +203,8 @@
     },
     "dfd-kit/skills/dfd-specify/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-specify/SKILL.md",
-      "en_sha256": "af263d5497d26edf8174fa98a53665426b6d6f546c20cf72653a00f32e4680ce",
-      "it_sha256": "fb4263758ebdd8f0bcc5c4d50d9c50f1ec448ab9eb2f9f03e29c23e0a422279e"
+      "en_sha256": "b51635949c827c196bcf48254d59b38e27c251e79a43841387b5fbe1fd2588e2",
+      "it_sha256": "23b0edc979400f114724f62d04d4a7388009d06681c6e488b09b1846733f078b"
     },
     "dfd-kit/skills/dfd-status/SKILL.md": {
       "italian": "dfd-kit/it/skills/dfd-status/SKILL.md",
@@ -238,8 +238,8 @@
     },
     "dfd-kit/templates/contratto_toolkit.md": {
       "italian": "dfd-kit/it/templates/contratto_toolkit.md",
-      "en_sha256": "51d7dd9478fd54865bbf96e465e953bde1efa68cd9e0a680f856284daf61584f",
-      "it_sha256": "960435989d5e42da55b6b313a396afe6260b2ccf19d6f7902144af62a700109a"
+      "en_sha256": "a4bf61fe76121e5ca68c0a8f1dce7ede59b9cbe09a0be6bcf7c079141b9daef2",
+      "it_sha256": "d3a6b7aa789ece3a29a7c7639c353f8866f0b2d6b24ea0a09258edb0dd64f7e3"
     },
     "dfd-kit/templates/dod-estesa.md": {
       "italian": "dfd-kit/it/templates/dod-estesa.md",

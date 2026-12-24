@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dimensions": {
+    "architecture": {
+      "level": "medium",
+      "rationale": "Nuovo campo facoltativo nel contratto condiviso design.json (test per criterio, incluso nel fingerprint del criterio), nuova regola bloccante nel gate di sviluppo e nuova sezione matrice nell'output di status/verify e nei report di review di sviluppo e release."
+    },
+    "business": {
+      "level": "medium",
+      "rationale": "Il toolkit è distribuito come release GitHub (feature 011): un nuovo blocco cambia il comportamento per chi adotta. Mitigato dal solo avviso per le feature con design senza test dichiarati."
+    },
+    "cost": {
+      "level": "low",
+      "rationale": "Lettura di log già presenti e hashati; nessuna dipendenza né esecuzione di comandi del progetto."
+    },
+    "reliability": {
+      "level": "medium",
+      "rationale": "La corrispondenza dei nomi di test nei log è euristica: formati diversi dei runner possono dare falsi negativi che bloccano un gate legittimo; dichiarare i test cambia il fingerprint di design e invalida review esistenti."
+    },
+    "security": {
+      "level": "low",
+      "rationale": "Controllo di integrità delle evidenze, non di accesso: non concede approvazioni; un log costruito apposta per contenere i nomi resta fuori scope (offuscamento deliberato), come per i marcatori della 008."
+    }
+  }
+}

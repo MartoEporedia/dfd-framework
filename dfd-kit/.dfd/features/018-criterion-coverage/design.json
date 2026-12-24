@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "owner": "manutentore del repository",
+  "objective": "Rendere verificabile il collegamento criterio→test→evidenza: test dichiarati per criterio nel design, cercati nei log green dei task, con blocco per le feature nuove, avvisi per le esistenti e matrice di copertura nelle review.",
+  "business_metrics": [
+    "Feature nuova con test dichiarato assente dal log green: gate blocked-evidence con criterio, test e task nel messaggio",
+    "Feature nuova con criterio applicabile senza test né giustificazione: review-design con errore",
+    "Feature 001-017 del dominio dfd-kit: solo avvisi, nessun gate cambiato",
+    "Matrice di copertura presente in status, verify, development-review.md e release-review.md"
+  ],
+  "epic": {
+    "reference": "Richiesta del manutentore in chat il 2026-12-24 dopo il confronto con AI-DLC: 'apri la feature per il sensore di copertura criterio→test→evidenza'; scelte: 'blocco, test per criterio nel design, avviso per le feature vecchie'; approvata dal manutentore in chat il 2026-12-24 ('si')",
+    "approved_by": "Marco",
+    "approved_at": "2026-12-24"
+  },
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "applicability": "applicable",
+      "implementation": "Errori (feature con criterion_tests) e avvisi (feature esistenti) nominano criterio, test e task; gate ed exit code coerenti.",
+      "verification": "Test workflow red/green in tests/workflow.rs, suite locale, mutanti mirati."
+    },
+    {
+      "id": "OBS-02",
+      "applicability": "applicable",
+      "implementation": "criteria[].tests collega ogni criterio applicabile a test cercati nei log hashati dell'ultimo green riuscito dei task che lo coprono; matrice development.coverage con ok/missing/no-green/manual.",
+      "verification": "Test workflow red/green in tests/workflow.rs, suite locale, mutanti mirati."
+    },
+    {
+      "id": "SEC-03",
+      "applicability": "applicable",
+      "implementation": "tests entra nel fingerprint del criterio: cambiarlo dopo l'approvazione rende il design stale-review; nessuna approvazione concessa dal controllo.",
+      "verification": "Test workflow red/green in tests/workflow.rs, suite locale, mutanti mirati."
+    },
+    {
+      "id": "SLO-01",
+      "applicability": "applicable",
+      "implementation": "Campi facoltativi (criteria[].tests, state.criterion_tests), schema 1, campi sconosciuti rifiutati; fingerprint invariati senza tests; feature esistenti solo avvisi; nota di upgrade.",
+      "verification": "Test di compatibilità su design senza tests e feature senza flag."
+    },
+    {
+      "id": "SLO-02",
+      "applicability": "applicable",
+      "implementation": "Red/green per ogni task, suite, fmt, Clippy, doctor, check_translations, mutanti su blocco, flag e scelta del log green.",
+      "verification": "Log in evidence/ registrati con dfd exec."
+    },
+    {
+      "id": "UX-01",
+      "applicability": "applicable",
+      "implementation": "Contratto del toolkit, guide e CHANGELOG IT/EN descrivono tests, matrice, blocco e compatibilità.",
+      "verification": "Revisione documenti, check_translations.py."
+    },
+    {
+      "id": "UX-02",
+      "applicability": "applicable",
+      "implementation": "Skill dfd-specify, dfd-review-design, dfd-plan e dfd-implement chiedono di dichiarare i test per criterio e di farli comparire nel log del green.",
+      "verification": "Revisione skill, dfd doctor."
+    },
+    {
+      "id": "SEC-01",
+      "applicability": "excluded",
+      "justification": "Nessun percorso nuovo: si leggono solo log di evidenze già validati da Store."
+    },
+    {
+      "id": "SEC-02",
+      "applicability": "excluded",
+      "justification": "Nessuna scrittura nuova oltre ai report già rigenerati."
+    },
+    {
+      "id": "SLO-03",
+      "applicability": "excluded",
+      "justification": "Scritture atomiche e lock invariati."
+    },
+    {
+      "id": "SLO-04",
+      "applicability": "excluded",
+      "justification": "Baseline: CI già attiva per il dominio, invariata."
+    },
+    {
+      "id": "COST-01",
+      "applicability": "excluded",
+      "justification": "Nessuna dipendenza né runtime nuovo."
+    },
+    {
+      "id": "COST-02",
+      "applicability": "excluded",
+      "justification": "Lettura degli stessi log già letti dalla feature 008; nessuna soglia di prestazioni."
+    },
+    {
+      "id": "UX-03",
+      "applicability": "excluded",
+      "justification": "Baseline: nessun cambiamento di harness o adapter."
+    }
+  ],
+  "test_plan": "Red/green: criterio senza test né giustificazione in review-design; test dichiarato assente dal log green con blocked-evidence; tutti presenti con matrice ok; feature senza flag con soli avvisi; tests su criterio escluso, vuoto o duplicato come errore; tests cambiato dopo approvazione con stale-review; design senza tests con fingerprint invariato. fmt, Clippy, suite, doctor, check_translations, mutanti. Questa feature è creata da 0.6.0 (senza flag) e non può ancora dichiarare tests: la nuova regola si applica alle feature create dalla versione che la introduce.",
+  "guardrails": "La CLI non esegue comandi del progetto; nessuna dipendenza; percorsi solo dentro la radice; schema_version 1; decisioni umane solo se espresse. Q1-Q3 risolte con i default proposti: risposta 'si' del manutentore in chat il 2026-12-24 (criteri senza test ammessi con justification come manual; sottostringa esatta nel log; matrice solo in output e report).",
+  "open_questions": []
+}

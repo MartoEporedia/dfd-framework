@@ -1,0 +1,11 @@
+$ cargo test --locked --offline --test workflow design_tests_are_validated
+# executed_at: 2026-12-24T14:03:21.183819Z
+
+running 1 test
+test design_tests_are_validated_and_bound_to_the_criterion_fingerprint ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 127 filtered out; finished in 1.30s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.07s
+     Running tests/workflow.rs (target/debug/deps/workflow-2159b9e38aa3e3f0)
+# exit_code: 0
