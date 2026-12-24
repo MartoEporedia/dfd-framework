@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "development_fingerprint": "e02128bf712cb76d9b22ebd725f47d4a065bd34d098750853a448c5e1580bf0c",
+  "development_fingerprint": "0ff092ef8aaa3f33a8b884c7114e9b1b573204cbfba69bc13ced64640e0b0911",
   "owner": "manutentore del repository",
   "artifact": "Release GitHub v0.7.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
   "revision": "Commit di merge della PR #31 su main; il workflow Release riesegue la CI completa sul commit del tag v0.7.0",
@@ -106,7 +106,14 @@
   "rollback_procedure": "gh release delete v0.7.0 --cleanup-tag --yes; correggere sul ramo; pubblicare v0.7.1 con la sua sezione nel changelog. La v0.6.0 resta disponibile; un progetto con feature create dalla 0.7.0 o design con criteria[].tests deve restare sulla 0.7.x perché la 0.6.0 rifiuta quei campi.",
   "rollback_verification": "gh release view v0.7.0 fallisce e la pagina Releases non mostra la v0.7.0; la release successiva supera la promozione",
   "on_call": "Marco Martorana",
-  "communications": [],
+  "communications": [
+    {
+      "audience": "manutentore e chi segue il repository",
+      "owner": "Marco Martorana",
+      "informed_at": "2026-12-24T17:13:40Z",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/pull/31"
+    }
+  ],
   "non_functional_tests": [
     {
       "area": "load",
@@ -143,7 +150,5 @@
       }
     }
   ],
-  "open_questions": [
-    "Comunicazione: registrare solo una comunicazione realmente fatta dal manutentore (per esempio la PR #31 come per la 017, se il manutentore lo dichiara)."
-  ]
+  "open_questions": []
 }

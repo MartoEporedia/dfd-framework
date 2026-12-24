@@ -75,4 +75,4 @@ La strategia è diretta, in una sola fase al 100%.
 
 ## 8. Comunicazioni
 
-Da registrare solo quando il manutentore dichiara una comunicazione realmente fatta.
+La PR #31, pubblica e con piano, implementazione ed evidenze, vale come comunicazione del manutentore: lo ha dichiarato in chat il 2026-12-24 ("si, registra la PR #31 come comunicazione").
