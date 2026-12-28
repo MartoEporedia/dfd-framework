@@ -38,7 +38,7 @@ The dfd-kit domain is adopted in brownfield mode and, since 2026-11-12, in relea
 
 ## Try the toolkit
 
-The Rust executable embeds skills/templates; users need no Python, Node, jq or other runtime. The CLI covers adoption, domain setup, risk, specification, design review, TDD development, pre-release and release review, plus an optional agentic mode (0.5.0). Rollout execution/post-release learning are later phases.
+The Rust executable embeds skills/templates; users need no Python, Node, jq or other runtime. The CLI covers adoption, domain setup, risk, specification, design review, TDD development, pre-release and release review, plus an optional agentic mode (0.5.0), epic decisions (0.6.0) and criterion tests with coverage (0.7.0). The current release is 0.8.0, a maintenance release from main with no functional changes since 0.7.0. Rollout execution/post-release learning are later phases.
 
 Binaries for Linux x86_64 (musl), macOS arm64 and x86_64 and Windows x86_64 are published as [GitHub releases](https://github.com/MartoEporedia/dfd-framework/releases), with SHA256SUMS and the [changelog](CHANGELOG.md) notes. On other systems build with cargo build --locked --release. Put the correct binary in PATH as dfd or invoke its path; macOS/Linux may need chmod +x, Windows uses dfd.exe.
 
@@ -82,6 +82,8 @@ dfd status 001-paypal
 ```
 
 The CLI checks criteria/task coverage, design/plan references, outcomes and file/log hashes; it runs a project command only through an explicitly requested dfd exec and never authenticates claimed results. With source_roots the final suite is bound to the file snapshot and each green to its criteria fingerprints. development-only closes with a traced final local suite; CI is required only by policy. Design/code/plan/log changes require relevant reverification; after renewed approval plan --refresh preserves tasks while updating references. ready-for-pre-release is structural readiness, not approval. status exits 2 when a displayed gate is blocked and lists it in blocking; effective_phase derives the phase from current gates. For a stale-review, changes lists components and files changed since the last decision; warnings reports suspicious markers in passing logs (skipped tests, FAILED with exit 0). Use the updated binary/install command for updated skills.
+
+Since 0.7.0, features created by that version (`criterion_tests` in state.json) must declare at least one test in `criteria[].tests` for each applicable criterion, or `tests: []` with a justification for manual verification, before design review; design review blocks when that declaration is missing. During development, a declared test missing from the latest green log of the tasks covering its criterion blocks the gate. `status` and `verify` expose `development.coverage`, a criterion → test → green log matrix also reported in development and release reviews; features created earlier receive warnings only. See the [contract](templates/contratto_toolkit.md) for the exact schema and lookup rules.
 
 ## Pre-release and release review
 
