@@ -1,0 +1,18 @@
+$ sh -c python3 -m unittest discover -s tests -p "test_release_notes.py" -v && python3 scripts/check_translations.py && python3 scripts/release_notes.py --check v0.8.0
+# executed_at: 2026-12-28T08:25:39.966195Z
+57 document pairs; 363 messages; 0 errors
+release: v0.8.0 pronto
+test_agent_approval_with_conditions_is_declared_in_both_languages (test_release_notes.ReleaseNotesTest.test_agent_approval_with_conditions_is_declared_in_both_languages) ... ok
+test_agent_approved_release_is_declared_before_the_sections (test_release_notes.ReleaseNotesTest.test_agent_approved_release_is_declared_before_the_sections) ... ok
+test_check_accepts_a_consistent_tag (test_release_notes.ReleaseNotesTest.test_check_accepts_a_consistent_tag) ... ok
+test_check_rejects_bad_tags_versions_and_sections (test_release_notes.ReleaseNotesTest.test_check_rejects_bad_tags_versions_and_sections) ... ok
+test_command_line_exit_codes (test_release_notes.ReleaseNotesTest.test_command_line_exit_codes) ... ok
+test_later_human_decision_supersedes_agent_approval (test_release_notes.ReleaseNotesTest.test_later_human_decision_supersedes_agent_approval) ... ok
+test_notes_take_the_section_in_both_languages (test_release_notes.ReleaseNotesTest.test_notes_take_the_section_in_both_languages) ... ok
+test_section_stops_at_the_next_version (test_release_notes.ReleaseNotesTest.test_section_stops_at_the_next_version) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.301s
+
+OK
+# exit_code: 0

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "dimensions": {
+    "architecture": {
+      "level": "low",
+      "rationale": "Nessuna modifica a codice, schemi, comandi o skill: solo versione e changelog della release."
+    },
+    "business": {
+      "level": "low",
+      "rationale": "Release di manutenzione da main senza cambi funzionali rispetto alla 0.7.0; il canale di distribuzione riceve una nuova versione con le stesse capacità."
+    },
+    "cost": {
+      "level": "low",
+      "rationale": "Nessuna dipendenza, servizio o costo aggiuntivo; la CI rieseguirà la suite già esistente."
+    },
+    "reliability": {
+      "level": "low",
+      "rationale": "Il binario cambia solo per la stringa di versione; suite, mutanti e workflow Release restano invariati."
+    },
+    "security": {
+      "level": "low",
+      "rationale": "Nessun cambiamento a gate, permessi, percorsi o gestione delle decisioni."
+    }
+  }
+}

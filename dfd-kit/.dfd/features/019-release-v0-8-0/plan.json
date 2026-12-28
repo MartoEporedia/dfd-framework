@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "design_fingerprint": "0571f5a70e2d39fd6970c91f944f57421fd2b964f74451539099a33436b8460b",
+  "tasks": [
+    {
+      "id": "task-1",
+      "owner": "manutentore del repository",
+      "description": "Aggiornare versione e changelog 0.8.0",
+      "criteria": [
+        "SLO-01",
+        "UX-01"
+      ],
+      "implementation": "Portare Cargo.toml e Cargo.lock a 0.8.0; aggiungere la sezione ## [0.8.0] - 2026-12-28 in CHANGELOG.md e it/CHANGELOG.md dichiarando l'assenza di modifiche funzionali rispetto alla 0.7.0; riallineare i18n/documents.json con check_translations --update-manifest. Nessuna modifica a codice, skill, template o schemi.",
+      "verification": "python3 -m unittest discover -s tests -p 'test_release_notes.py' -v; python3 scripts/check_translations.py; python3 scripts/release_notes.py --check v0.8.0. Green senza red: criteri regression false approvati nel design.",
+      "regression": false,
+      "regression_justification": "Solo versione e changelog: nessun comportamento nuovo da far fallire prima; verifica con test Python -v, release_notes --check e check_translations."
+    },
+    {
+      "id": "task-2",
+      "owner": "manutentore del repository",
+      "description": "Verificare suite, mutanti e CI della release",
+      "criteria": [
+        "SLO-02",
+        "SLO-04"
+      ],
+      "implementation": "Eseguire suite completa (fmt, Clippy, test Rust, doctor, test Python, traduzioni), mutanti curati e CI reale della PR; registrare le evidenze e preparare la release v0.8.0. Nessuna modifica funzionale.",
+      "verification": "dfd exec green task-2 con la suite, suite finale con --kind suite, CI reale della PR con --kind ci; dfd verify arriva a ready-for-pre-release. Green senza red: criteri regression false approvati nel design.",
+      "regression": false,
+      "regression_justification": "Nessuna modifica funzionale: la suite e la CI esistenti devono restare verdi; nessun red significativo."
+    }
+  ],
+  "open_questions": []
+}

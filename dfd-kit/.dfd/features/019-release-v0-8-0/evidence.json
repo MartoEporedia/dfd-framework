@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "design_fingerprint": "0571f5a70e2d39fd6970c91f944f57421fd2b964f74451539099a33436b8460b",
+  "plan_hash": "5a0f3a4dff58a43c617baa1622fb132069c22312af647d7be6530a7734fbf998",
+  "files": [
+    {
+      "path": "Cargo.toml",
+      "sha256": "53c6330cc4e56d0cc82241b23663da14dcc2ae6007878dfd626b069a9f584ae4"
+    },
+    {
+      "path": "Cargo.lock",
+      "sha256": "dcceedcd63d98ce2f00e2bd4a4a3acb7823175587d02c01d8face044d4819a1a"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sha256": "431758989126fdac7f7ba3284ddd109e2fb2895a8470283b4040a511d2ece37c"
+    },
+    {
+      "path": "it/CHANGELOG.md",
+      "sha256": "5f7cbedc4a90c5d8d1b5eb228dc7894a1839a89abeff8c7e23bc67fd218516b8"
+    },
+    {
+      "path": "i18n/documents.json",
+      "sha256": "793309d551a3deb833d2533d5128f7895d3c50960a3febb3a5092e8e4b84e5ca"
+    }
+  ],
+  "checks": [
+    {
+      "task": "task-1",
+      "kind": "green",
+      "command": "sh -c python3 -m unittest discover -s tests -p \"test_release_notes.py\" -v && python3 scripts/check_translations.py && python3 scripts/release_notes.py --check v0.8.0",
+      "executed_at": "2026-12-28T08:25:39.966195Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/019-release-v0-8-0/evidence/01-exec-green-task-1.log",
+        "sha256": "35265ec8a4d603edc1ebe9d5c5529ef838643d69f35d3df0dfd3516f0af37b09"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-01": "3d7bc76598146265eb90cad0f9c90ff4a55338cd3cee59cb7959fe7039e12173",
+        "UX-01": "8844420be43c34911592bd5ec77d9a360ca059cb98a2bae79b96e41f4d4d3fac"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": "task-2",
+      "kind": "green",
+      "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 scripts/check_translations.py",
+      "executed_at": "2026-12-28T08:26:51.653168Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/019-release-v0-8-0/evidence/02-exec-green-task-2.log",
+        "sha256": "f4d09de063c259b093733dc239f470dcaca11bc3b044f3b7402e914c89873c13"
+      },
+      "snapshot": {},
+      "criteria_fingerprints": {
+        "SLO-02": "a90c35577132c22694f743b6d73bf766c9f4a104ed025214d5c2883c9f73e091",
+        "SLO-04": "db7e40b32e87515af36791fc8643bbeb33e5e456ae448ab8fd0f5dc41311328a"
+      },
+      "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "suite",
+      "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 scripts/check_translations.py && python3 scripts/release_notes.py --check v0.8.0",
+      "executed_at": "2026-12-28T08:27:43.279534Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/019-release-v0-8-0/evidence/03-exec-suite.log",
+        "sha256": "1d3657302b4b23b5d013f5492c945041d1ae69856625e224b2ee3466eb44408b"
+      },
+      "snapshot": {},
+      "recorded_by": "dfd"
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "sh -c cd .. && gh run watch 52256904453 --exit-status --interval 20 && gh run view 52256904453 --log",
+      "executed_at": "2026-12-28T08:39:05.341788Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/features/019-release-v0-8-0/evidence/04-exec-ci.log",
+        "sha256": "aac8d0e63839451094ea1359eea986eeeacd46907b56927272e05cb484f3be9b"
+      },
+      "snapshot": {
+        "CHANGELOG.md": "431758989126fdac7f7ba3284ddd109e2fb2895a8470283b4040a511d2ece37c",
+        "Cargo.lock": "dcceedcd63d98ce2f00e2bd4a4a3acb7823175587d02c01d8face044d4819a1a",
+        "Cargo.toml": "53c6330cc4e56d0cc82241b23663da14dcc2ae6007878dfd626b069a9f584ae4",
+        "i18n/documents.json": "793309d551a3deb833d2533d5128f7895d3c50960a3febb3a5092e8e4b84e5ca",
+        "it/CHANGELOG.md": "5f7cbedc4a90c5d8d1b5eb228dc7894a1839a89abeff8c7e23bc67fd218516b8"
+      },
+      "recorded_by": "dfd"
+    }
+  ],
+  "refactor_notes": "Nessun refactor: release di manutenzione senza modifiche a codice o skill. Strumentazione: release_notes.py --check v0.8.0, check_translations, suite locale e log CI reali."
+}
