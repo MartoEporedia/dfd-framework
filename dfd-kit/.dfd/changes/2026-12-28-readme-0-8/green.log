@@ -1,0 +1,3 @@
+2026-12-28T14:16:28Z
+$ python3 scripts/check_translations.py
+57 document pairs; 363 messages; 0 errors

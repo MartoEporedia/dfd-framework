@@ -10,7 +10,7 @@ Il dominio `dfd-kit` è configurato in modalità brownfield nella directory `dfd
 
 ## Provare il toolkit
 
-La CLI `dfd` è un eseguibile Rust con skill e template incorporati. Per usarlo non servono Python, Node, jq o altri runtime. La CLI copre adozione, setup di dominio, rischio, specifica, review di design, sviluppo TDD, pre-release e review di release, più una modalità agentica opzionale (0.5.0). Esecuzione del rollout e apprendimento post-release saranno fasi successive.
+La CLI `dfd` è un eseguibile Rust con skill e template incorporati. Per usarlo non servono Python, Node, jq o altri runtime. La CLI copre adozione, setup di dominio, rischio, specifica, review di design, sviluppo TDD, pre-release e review di release, più una modalità agentica opzionale (0.5.0), decisioni sull'epic (0.6.0) e test dei criteri con copertura (0.7.0). La release corrente è 0.8.0, release di manutenzione da main senza modifiche funzionali rispetto alla 0.7.0. Esecuzione del rollout e apprendimento post-release saranno fasi successive.
 
 I binari per Linux x86_64 (musl), macOS arm64 e x86_64 e Windows x86_64 sono pubblicati nelle [release GitHub](https://github.com/MartoEporedia/dfd-framework/releases), con `SHA256SUMS` e le note del [changelog](CHANGELOG.md). Su altri sistemi compilare con `cargo build --locked --release`. Dopo aver ottenuto il binario per il proprio sistema, posizionarlo nel PATH con nome `dfd`, oppure invocarlo tramite il suo percorso.
 
@@ -68,6 +68,8 @@ dfd status 001-paypal
 
 Per installare le nuove skill in un progetto già inizializzato, usare il binario aggiornato ed eseguire `dfd install --harness <adapter>`.
 
+Dalla 0.7.0, le feature create da quella versione (`criterion_tests` in state.json) devono dichiarare almeno un test in `criteria[].tests` per ogni criterio applicabile, oppure `tests: []` con una giustificazione per la verifica manuale, prima della review di design; la review di design blocca se manca questa dichiarazione. In sviluppo, un test dichiarato assente dal log green più recente dei task che coprono il criterio blocca il gate. `status` e `verify` espongono `development.coverage`, una matrice criterio → test → log green riportata anche nelle review di sviluppo e di release; le feature create prima ricevono solo avvisi. Per schema e regole di ricerca esatte vedere il [contratto](templates/contratto_toolkit.md).
+
 ## Pre-release e review di release
 
 Con sviluppo verificato e attuale, usare `dfd-pre-release` per preparare artefatto, revisione, fasi di esposizione, criteri di promozione/stop, rollback, on-call, allarmi e dashboard. La skill usa il template locale e permette di chiarire i dubbi iterativamente. Registrare evidenze dei test non funzionali pertinenti e riferimenti alle comunicazioni realmente effettuate.
@@ -118,9 +120,9 @@ I gate non cambiano: impronte, evidenze, cronologia TDD, CI e condizioni valgono
 
 Il toolkit è contenuto in `dfd-kit/`; nella radice del repository restano i documenti originali del framework. I documenti DFD, i template e gli esempi in questa directory sono le copie usate dal toolkit, con gli adattamenti necessari al workflow. La build li incorpora nel binario.
 
-## Sviluppo prima della CI
+## Maturità e CI
 
-Il dominio di questo toolkit usa [lifecycle.json](../.dfd/domains/dfd-kit/lifecycle.json) in modalità solo sviluppo. La suite finale locale tracciata consente di chiudere lo sviluppo senza CI simulata. La preparazione al rilascio richiede una transizione esplicita, rivalutazione della scelta CI e riconferma delle review invalidate. Vedere il [contratto](templates/contratto_toolkit.md#policy-di-maturità-del-dominio).
+Il dominio `dfd-kit` è in `release-preparation`: la CI GitHub Actions è richiesta prima della pre-release e ogni versione è una release GitHub. La modalità `development-only` chiude con `development-complete` e nessuna pre-release; il passaggio a `release-preparation` rivaluta rischio e policy CI e richiede la riconferma di review, piano ed evidenze invalidati. Vedere il [contratto](templates/contratto_toolkit.md).
 
 ## Fix rapidi, singolo sviluppatore e team
 

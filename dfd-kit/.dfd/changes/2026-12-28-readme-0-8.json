@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "id": "2026-12-28-readme-0-8",
+  "domain": "dfd-kit",
+  "title": "README di dfd-kit allineati alla 0.8.0: versione corrente, test dei criteri e stato del dominio",
+  "owner": "manutentore del repository",
+  "kind": "editorial",
+  "problem": "Dopo la 0.8.0 i README di dfd-kit (EN/IT) non citano la versione corrente né le funzionalità 0.7.0 (test dei criteri e matrice di copertura); il README italiano descrive ancora il dominio come development-only con CI rinviata, in contrasto con lifecycle.json (release-preparation dal 2026-11-12). Il manutentore ha chiesto il 2026-12-28 di aggiornare il README della 0.8.0.",
+  "scope": "Solo documentazione: dfd-kit/README.md e dfd-kit/it/README.md (release corrente 0.8.0, funzionalità 0.5/0.6/0.7, paragrafo su criteria[].tests e development.coverage, sezione Maturità e CI allineata a release-preparation) e i18n/documents.json (manifest). Nessuna modifica a CLI, skill, template, schemi o dist.",
+  "known_contract": "Comportamento della 0.7.0/0.8.0 da CHANGELOG, contratto del toolkit (templates/contratto_toolkit.md) e specifica della feature 018; stato del dominio da .dfd/domains/dfd-kit/lifecycle.json.",
+  "scope_bounded": true,
+  "changes_contract": false,
+  "critical": false,
+  "open_questions": [],
+  "risk": {
+    "schema_version": 1,
+    "dimensions": {
+      "architecture": {
+        "level": "low",
+        "rationale": "Solo testo dei README e manifest traduzioni; nessun codice o risorsa incorporata cambia."
+      },
+      "business": {
+        "level": "low",
+        "rationale": "Allinea la documentazione alla release 0.8.0 e alle capacità 0.7.0 già pubblicate."
+      },
+      "cost": {
+        "level": "low",
+        "rationale": "Nessun costo di esecuzione o nuova dipendenza."
+      },
+      "reliability": {
+        "level": "low",
+        "rationale": "Nessun comportamento cambia; coppie EN/IT, link e ancore restano coerenti e verificati."
+      },
+      "security": {
+        "level": "low",
+        "rationale": "Nessun cambiamento a gate, decisioni o percorsi; la documentazione conferma il comportamento esistente."
+      }
+    }
+  },
+  "criteria": [
+    "UX-01",
+    "SLO-02"
+  ],
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "08617c5840d99861bcbe28ca6656b5ad9643b9b8c6e4dd41a837492b3d31e957"
+    },
+    {
+      "path": "it/README.md",
+      "sha256": "a93d3275613eeebfbfdbec9d86addbd2e2c8366297981645826fada0c40ee86a"
+    },
+    {
+      "path": "i18n/documents.json",
+      "sha256": "36116381a8328b0bb35e09cb3bff94749fe8e04d4bf32112389feb9fc4fa04ac"
+    }
+  ],
+  "checks": [],
+  "verification_notes": "Modifica editoriale senza red artificiale: coppie EN/IT riviste semanticamente, check_translations 0 errori (57 coppie, 363 messaggi), link e ancore verificati dallo script; contenuti confrontati con contratto, CHANGELOG e specifica 018.",
+  "collaboration": null,
+  "decisions": []
+}
