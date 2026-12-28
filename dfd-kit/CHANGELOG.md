@@ -4,6 +4,12 @@
 
 All notable changes to DFD Kit. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). Each version is published as a [GitHub release](https://github.com/MartoEporedia/dfd-framework/releases) with binaries and checksums.
 
+## [0.8.0] - 2026-12-28
+
+### Changed
+
+- Maintenance release from `main`: no functional changes since 0.7.0. The package version is 0.8.0 to align the GitHub distribution channel with the current release line; project formats and behavior are identical to 0.7.0.
+
 ## [0.7.0] - 2026-12-24
 
 ### Added

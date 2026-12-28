@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "decision": "approved",
+      "reviewer": "Marco Martorana",
+      "role": "product-owner",
+      "note": "Epic di release richiesta in chat il 2026-12-28 ('Intendevo la 0.8.0, preparala tu da main') dopo l'approvazione della release v0.8.0 del 2026-12-25.",
+      "conditions": [],
+      "recorded_at": "2026-12-28T08:23:58.203615Z",
+      "fingerprint": "6d7a32441b9f469355abf66b6407c8d3b979a58936e891d3f076e66432c1e41c",
+      "snapshot": {
+        ".dfd/features/019-release-v0-8-0/design.json#epic": "6d7a32441b9f469355abf66b6407c8d3b979a58936e891d3f076e66432c1e41c"
+      }
+    }
+  ]
+}

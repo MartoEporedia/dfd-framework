@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "owner": "manutentore del repository",
+  "objective": "Pubblicare la release di manutenzione 0.8.0 da main con versione e changelog coerenti, senza modifiche funzionali rispetto alla 0.7.0.",
+  "business_metrics": [
+    "Cargo.toml e Cargo.lock dichiarano 0.8.0",
+    "release_notes.py --check v0.8.0 e check_translations passano",
+    "suite, mutanti e CI verdi",
+    "release GitHub v0.8.0 con quattro archivi, SHA256SUMS e binario 0.8.0"
+  ],
+  "epic": {
+    "reference": "Richiesta del manutentore in chat il 2026-12-28: 'Intendevo la 0.8.0, preparala tu da main', dopo l'approvazione della release v0.8.0 del 2026-12-25",
+    "approved_by": "Marco Martorana",
+    "approved_at": "2026-12-28"
+  },
+  "criteria": [
+    {
+      "id": "OBS-01",
+      "applicability": "excluded",
+      "justification": "Nessun cambiamento a diagnostica, exit code o stato dei gate."
+    },
+    {
+      "id": "OBS-02",
+      "applicability": "excluded",
+      "justification": "Nessun nuovo comportamento o criterio da verificare; le evidenze di release restano log reali."
+    },
+    {
+      "id": "SEC-01",
+      "applicability": "excluded",
+      "justification": "Nessun percorso, symlink o input nuovo."
+    },
+    {
+      "id": "SEC-02",
+      "applicability": "excluded",
+      "justification": "Nessuna installazione o scrittura utente nuova."
+    },
+    {
+      "id": "SEC-03",
+      "applicability": "excluded",
+      "justification": "Nessuna modifica a decisioni o policy di autonomia; la decisione di release resta umana."
+    },
+    {
+      "id": "SLO-01",
+      "applicability": "applicable",
+      "implementation": "Versione 0.8.0 in Cargo.toml/Cargo.lock e sezione 0.8.0 nei changelog EN/IT; release_notes.py verifica tag, versione e note.",
+      "verification": "python3 scripts/release_notes.py --check v0.8.0 e test Python di release_notes eseguiti con -v.",
+      "tests": [
+        "test_check_accepts_a_consistent_tag",
+        "test_command_line_exit_codes"
+      ],
+      "regression": false,
+      "justification": "Solo versione e changelog: nessun comportamento nuovo da far fallire prima; verifica con release_notes --check e test Python -v."
+    },
+    {
+      "id": "SLO-02",
+      "applicability": "applicable",
+      "implementation": "Nessuna modifica a codice o test: suite, fmt, Clippy, doctor, test Python, traduzioni, mutanti e CI devono restare verdi.",
+      "verification": "Suite locale completa, mutanti curati e CI reale della PR e del workflow Release.",
+      "regression": false,
+      "justification": "Nessuna modifica funzionale: la suite e la CI esistenti devono restare verdi; nessun red significativo."
+    },
+    {
+      "id": "SLO-03",
+      "applicability": "excluded",
+      "justification": "Nessuna scrittura nuova o concorrente."
+    },
+    {
+      "id": "COST-01",
+      "applicability": "excluded",
+      "justification": "Nessuna dipendenza, runtime o servizio nuovo."
+    },
+    {
+      "id": "COST-02",
+      "applicability": "excluded",
+      "justification": "Nessun nuovo controllo oltre a suite e CI già esistenti."
+    },
+    {
+      "id": "UX-01",
+      "applicability": "applicable",
+      "implementation": "Changelog EN e IT aggiornati con la stessa sezione 0.8.0; manifest i18n riallineato.",
+      "verification": "check_translations e test Python sulla sezione bilingue delle note.",
+      "tests": [
+        "test_notes_take_the_section_in_both_languages"
+      ],
+      "regression": false,
+      "justification": "Solo documenti di release: nessun comportamento nuovo; verifica con test Python e check_translations."
+    },
+    {
+      "id": "UX-02",
+      "applicability": "excluded",
+      "justification": "Skill e adapter non cambiano."
+    },
+    {
+      "id": "SLO-04",
+      "applicability": "applicable",
+      "implementation": "CI richiesta dalla policy di dominio: log reale su PR e tag, workflow Release verde.",
+      "verification": "dfd exec --kind ci sulla PR e workflow Release sul tag v0.8.0.",
+      "regression": false,
+      "justification": "Nessuna modifica a codice: la CI esistente deve restare verde; nessun red significativo."
+    },
+    {
+      "id": "UX-03",
+      "applicability": "excluded",
+      "justification": "Nessun cambiamento a skill o harness; i piloti esistenti non sono modificati."
+    }
+  ],
+  "test_plan": "Task 1: aggiornare versione e changelog EN/IT; verifica con test Python -v di release_notes, release_notes.py --check v0.8.0 e check_translations. Task 2: suite completa, mutanti e CI reale restano verdi.",
+  "guardrails": "Nessuna modifica funzionale a CLI e skill; nessuna nuova dipendenza; preservare formati e compatibilità 0.7.0; il workflow Release non sovrascrive release esistenti.",
+  "open_questions": []
+}
