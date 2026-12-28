@@ -55,7 +55,30 @@
       "sha256": "36116381a8328b0bb35e09cb3bff94749fe8e04d4bf32112389feb9fc4fa04ac"
     }
   ],
-  "checks": [],
+  "checks": [
+    {
+      "task": null,
+      "kind": "green",
+      "command": "python3 scripts/check_translations.py",
+      "executed_at": "2026-12-28T14:16:28Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/changes/2026-12-28-readme-0-8/green.log",
+        "sha256": "1d8b18d6704d98f1fa0d3aa830ed694ad211445fd00f47c3a8965a564cae7917"
+      }
+    },
+    {
+      "task": null,
+      "kind": "ci",
+      "command": "gh run view 52313290841 --log && [ \"$(gh run view 52313290841 --json conclusion --jq .conclusion)\" = success ]",
+      "executed_at": "2026-12-28T14:28:28Z",
+      "exit_code": 0,
+      "log": {
+        "path": ".dfd/changes/2026-12-28-readme-0-8/ci.log",
+        "sha256": "908d7c932f5ad47a2b3f57d6ae0bf503dbf4016ab17265e2d7ed235dbbf3f1f8"
+      }
+    }
+  ],
   "verification_notes": "Modifica editoriale senza red artificiale: coppie EN/IT riviste semanticamente, check_translations 0 errori (57 coppie, 363 messaggi), link e ancore verificati dallo script; contenuti confrontati con contratto, CHANGELOG e specifica 018.",
   "collaboration": null,
   "decisions": []
