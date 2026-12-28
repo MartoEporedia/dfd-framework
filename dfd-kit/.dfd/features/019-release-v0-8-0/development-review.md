@@ -1,8 +1,11 @@
 # DFD development verification
 
-Gate: "blocked-evidence"
+Gate: "ready-for-pre-release"
 
-- Evidence of a passing full suite in CI required.
+
+## Warnings
+
+- Log .dfd/features/019-release-v0-8-0/evidence/04-exec-ci.log (ci, exit 0) contains the marker “skipped”.
 
 ## Criterion coverage
 

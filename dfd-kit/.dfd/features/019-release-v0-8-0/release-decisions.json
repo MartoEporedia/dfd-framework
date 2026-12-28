@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "decisions": [
+    {
+      "decision": "approved",
+      "reviewer": "Marco Martorana",
+      "role": "tech-lead",
+      "note": "Release v0.8.0 approvata dal manutentore in chat: approvazione del 2026-12-25 ('Ok, approvo la release v0.8.0: procedi con la decisione e il tag') e richiesta di prepararla da main del 2026-12-28 ('Intendevo la 0.8.0, preparala tu da main').",
+      "conditions": [],
+      "recorded_at": "2026-12-28T08:40:28.223425Z",
+      "fingerprint": "d6341b35de2058b5694ce86c70258d1e87829a5b7731d5aa7c1230908becec73",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/pull/32",
+      "snapshot": {
+        ".dfd/features/019-release-v0-8-0/evidence.json": "1a777901bd25f9d2d9b44e6f02beaf9fcd90be5b9fcf8621d233c0e624c0715d",
+        ".dfd/features/019-release-v0-8-0/evidence/01-exec-green-task-1.log": "35265ec8a4d603edc1ebe9d5c5529ef838643d69f35d3df0dfd3516f0af37b09",
+        ".dfd/features/019-release-v0-8-0/evidence/02-exec-green-task-2.log": "f4d09de063c259b093733dc239f470dcaca11bc3b044f3b7402e914c89873c13",
+        ".dfd/features/019-release-v0-8-0/evidence/03-exec-suite.log": "1d3657302b4b23b5d013f5492c945041d1ae69856625e224b2ee3466eb44408b",
+        ".dfd/features/019-release-v0-8-0/evidence/04-exec-ci.log": "aac8d0e63839451094ea1359eea986eeeacd46907b56927272e05cb484f3be9b",
+        ".dfd/features/019-release-v0-8-0/plan.json": "88bb162df132329f4fb7c942d0a23cd1e20ddf091b7d851a7cf062effa8c9ec3",
+        ".dfd/features/019-release-v0-8-0/plan.md": "42ca0cd6ce426bdb409ff0e98968647903e6eec167b72cb6a66bbe169070dbda",
+        ".dfd/features/019-release-v0-8-0/release-notes.md": "absent",
+        ".dfd/features/019-release-v0-8-0/rollout.json": "f44b8a4b80a691933c1a19638ceff8a037deedc92b4e7bdd5bda588e4a91f8fb",
+        ".dfd/features/019-release-v0-8-0/rollout.md": "af580199f9d653af75594d863ee62f51d9b978cab80469b1e774b74a3e121626",
+        "CHANGELOG.md": "431758989126fdac7f7ba3284ddd109e2fb2895a8470283b4040a511d2ece37c",
+        "Cargo.lock": "dcceedcd63d98ce2f00e2bd4a4a3acb7823175587d02c01d8face044d4819a1a",
+        "Cargo.toml": "53c6330cc4e56d0cc82241b23663da14dcc2ae6007878dfd626b069a9f584ae4",
+        "design": "0571f5a70e2d39fd6970c91f944f57421fd2b964f74451539099a33436b8460b",
+        "design-decision": "02d820f10a44389577196f3fd79b267a1b7a3c76cc3879867fe66b84b568edb3",
+        "i18n/documents.json": "793309d551a3deb833d2533d5128f7895d3c50960a3febb3a5092e8e4b84e5ca",
+        "it/CHANGELOG.md": "5f7cbedc4a90c5d8d1b5eb228dc7894a1839a89abeff8c7e23bc67fd218516b8"
+      }
+    }
+  ]
+}

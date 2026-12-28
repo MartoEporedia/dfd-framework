@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "development_fingerprint": "84942e81986cea57507309ca030da2cc5b7cf1b9a1d46678088ba50f6ff36e10",
+  "owner": "manutentore del repository",
+  "artifact": "Release GitHub v0.8.0 di dfd-kit: dfd-linux-x86_64.tar.gz, dfd-macos-arm64.tar.gz, dfd-macos-x86_64.tar.gz, dfd-windows-x86_64.tar.gz e SHA256SUMS, costruiti da .github/workflows/release.yml",
+  "revision": "Commit di merge della PR #32 su main; il workflow Release riesegue la CI completa sul commit del tag v0.8.0",
+  "environment": "GitHub Releases del repository pubblico MartoEporedia/dfd-framework",
+  "strategy": "direct",
+  "strategy_rationale": "Un binario scaricabile non ha traffico da frazionare: l'esposizione è la pubblicazione della release al push del tag, preceduta dalla CI completa nello stesso run; il rollback elimina release e tag.",
+  "steps": [
+    {
+      "id": "release-v0-8-0",
+      "audience": "chi scarica dfd-kit dall'ultima release, compreso il prompt di installazione",
+      "percentage": 100,
+      "duration_minutes": 60,
+      "promotion": "workflow Release verde; quattro archivi e SHA256SUMS nella release; dfd-macos-arm64 scaricato, checksum verificato, dfd --version 0.8.0 e dfd doctor riuscito; note EN e IT della 0.8.0",
+      "stop": "workflow Release fallito, archivio mancante, checksum non corrispondente o doctor fallito sul binario scaricato"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "SLO-01",
+      "signal": "versione, tag e note di release",
+      "threshold": "Cargo.toml/Cargo.lock 0.8.0; sezioni EN e IT 0.8.0; release_notes.py --check v0.8.0 verde; test Python di release_notes verdi",
+      "verification": "Green task-1 con unittest -v, check_translations e release_notes --check; workflow Release sul tag"
+    },
+    {
+      "id": "SLO-02",
+      "signal": "suite, fmt, Clippy, doctor, mutanti e binari",
+      "threshold": "suite locale e CI verdi; 126 mutanti curati invariati; quattro archivi costruiti",
+      "verification": "Green task-2 e suite finale (log 02 e 03); CI reale della PR #32 (log 04); job mutations e binaries del workflow Release"
+    },
+    {
+      "id": "UX-01",
+      "signal": "changelog e traduzioni",
+      "threshold": "sezione 0.8.0 identica in EN e IT; check_translations 0 errori; manifest riallineato",
+      "verification": "check_translations e test Python sulla sezione bilingue delle note"
+    },
+    {
+      "id": "SLO-04",
+      "signal": "CI reale",
+      "threshold": "run CI verde della PR e del tag, registrato come kind ci",
+      "verification": "dfd exec --kind ci sul run 52256904453; workflow Release sul tag v0.8.0"
+    }
+  ],
+  "alarms": [
+    {
+      "name": "Notifica di fallimento del workflow Release",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "Notifiche GitHub Actions per i workflow falliti avviati dal proprio push (impostazioni di notifica dell'account)",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/013-unforeseen-states-kit/evidence/11-actions-notifications.log",
+          "sha256": "3bc3b71c1dc6fe736b8efb3ec8f2b88d4b3f115d6c4024806de9fe1f895624f3"
+        }
+      ]
+    }
+  ],
+  "dashboards": [
+    {
+      "name": "Pagine Actions e Releases del repository",
+      "owner": "Marco Martorana",
+      "status": "ready",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/actions e https://github.com/MartoEporedia/dfd-framework/releases",
+      "activation_plan": "",
+      "justification": "",
+      "evidence": [
+        {
+          "path": ".dfd/features/019-release-v0-8-0/evidence/03-exec-suite.log",
+          "sha256": "1d3657302b4b23b5d013f5492c945041d1ae69856625e224b2ee3466eb44408b"
+        }
+      ]
+    }
+  ],
+  "feature_flag": {
+    "name": "Controllo dell'esposizione tramite tag",
+    "owner": "Marco Martorana",
+    "status": "excluded",
+    "reference": "",
+    "activation_plan": "",
+    "justification": "Senza tag v0.8.0 non esiste release: il push del tag è il controllo dell'esposizione e il rollback è eliminare release e tag.",
+    "evidence": []
+  },
+  "rollback_trigger": "Workflow Release fallito dopo la creazione della release, archivio mancante, checksum non corrispondente, doctor fallito sul binario scaricato o regressione bloccante rispetto alla 0.7.0",
+  "rollback_procedure": "gh release delete v0.8.0 --cleanup-tag --yes; correggere sul ramo; pubblicare v0.8.1 con la sua sezione nel changelog. La v0.7.0 resta disponibile e i formati di progetto sono invariati.",
+  "rollback_verification": "gh release view v0.8.0 fallisce e la pagina Releases non mostra la v0.8.0; la release successiva supera la promozione",
+  "on_call": "Marco Martorana",
+  "communications": [
+    {
+      "audience": "manutentore e chi segue il repository",
+      "owner": "Marco Martorana",
+      "informed_at": "2026-12-28T08:28:38Z",
+      "reference": "https://github.com/MartoEporedia/dfd-framework/pull/32"
+    }
+  ],
+  "non_functional_tests": [
+    {
+      "area": "load",
+      "applicability": "excluded",
+      "justification": "Nessun servizio: comandi locali della CLI; GitHub serve i file della release.",
+      "execution": null
+    },
+    {
+      "area": "resilience",
+      "applicability": "applicable",
+      "justification": "",
+      "execution": {
+        "command": "sh -c cargo fmt --all --check && cargo clippy --locked --offline --all-targets -- -D warnings && cargo test --locked --offline && cargo build --locked --offline --release && ./target/release/dfd doctor && python3 -m unittest discover -s tests -p \"test_*.py\" && python3 scripts/check_translations.py && python3 scripts/release_notes.py --check v0.8.0",
+        "executed_at": "2026-12-28T08:27:43.279534Z",
+        "exit_code": 0,
+        "log": {
+          "path": ".dfd/features/019-release-v0-8-0/evidence/03-exec-suite.log",
+          "sha256": "1d3657302b4b23b5d013f5492c945041d1ae69856625e224b2ee3466eb44408b"
+        }
+      }
+    },
+    {
+      "area": "security",
+      "applicability": "excluded",
+      "justification": "Nessuna modifica a gate, percorsi, decisioni o permessi: la release cambia solo versione e changelog.",
+      "execution": null
+    }
+  ],
+  "open_questions": []
+}

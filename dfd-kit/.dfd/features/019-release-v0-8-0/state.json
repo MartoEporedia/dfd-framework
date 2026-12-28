@@ -5,7 +5,7 @@
   "domain": "dfd-kit",
   "kind": "feature",
   "scope": "Versione 0.8.0 da main: aggiornamento Cargo.toml/Cargo.lock, sezione CHANGELOG EN/IT, configurazione di rollout e decisione di release; nessuna modifica funzionale a CLI o skill",
-  "phase": "development",
+  "phase": "release-reviewed",
   "created_at": "2026-12-28T08:22:11.989911Z",
   "risk": "low",
   "route": "light",
